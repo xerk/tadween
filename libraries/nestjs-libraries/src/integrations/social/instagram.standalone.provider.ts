@@ -298,6 +298,7 @@ export class InstagramStandaloneProvider
       id,
       accessToken,
       date,
+      0,
       'graph.instagram.com'
     );
   }
@@ -313,6 +314,7 @@ export class InstagramStandaloneProvider
       accessToken,
       postId,
       date,
+      undefined,
       'graph.instagram.com'
     );
   }

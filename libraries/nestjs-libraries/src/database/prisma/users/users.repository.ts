@@ -137,6 +137,23 @@ export class UsersRepository {
     });
   }
 
+  // The same person signed up another way (Google, ...) with this email
+  getOtherProviderUserByEmail(email: string, excludeUserId: string) {
+    return this._user.model.user.findFirst({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+        id: { not: excludeUserId },
+        providerName: { not: Provider.LOCAL },
+        activated: true,
+        deletedAt: null,
+        organizations: { some: { disabled: false } },
+      },
+    });
+  }
+
   getUserWithActiveSubscriptionByEmail(email: string, excludeUserId: string) {
     return this._user.model.user.findFirst({
       where: {

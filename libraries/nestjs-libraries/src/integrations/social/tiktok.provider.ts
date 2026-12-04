@@ -41,7 +41,9 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   isBetweenSteps = false;
   convertToJPEG = true;
   scopes = [
-    'video.list',
+    // not approved on our TikTok app yet (needs the video display product):
+    // asking for it makes TikTok refuse the login with invalid_scope
+    // 'video.list',
     'user.info.basic',
     'video.publish',
     'video.upload',

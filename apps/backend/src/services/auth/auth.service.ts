@@ -153,7 +153,7 @@ export class AuthService {
         throw new Error('User is not activated');
       }
 
-      return { addedOrg, jwt: await this.jwt(user) };
+      return { addedOrg, jwt: await this.jwt(await this.linkedUser(user)) };
     }
 
     const user = await this.loginOrRegisterProvider(
@@ -175,6 +175,23 @@ export class AuthService {
           )
         : false;
     return { addedOrg, jwt: await this.jwt(user) };
+  }
+
+  // Tadween: the same email can exist twice, once with a password and once
+  // through Google. A correct password proves the email, so when this account
+  // has no workspace of its own the sign-in continues in the one that does,
+  // instead of logging in and being refused on the first request.
+  private async linkedUser(user: User) {
+    const orgs = await this._organizationService.getOrgsByUserId(user.id);
+    if (orgs.some((org) => !org.users[0]?.disabled)) {
+      return user;
+    }
+    return (
+      (await this._userService.getOtherProviderUserByEmail(
+        user.email,
+        user.id
+      )) || user
+    );
   }
 
   // Tadween: how a new workspace gets in. A team invite (the teammate's own

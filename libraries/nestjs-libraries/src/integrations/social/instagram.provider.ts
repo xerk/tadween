@@ -1256,6 +1256,7 @@ export class InstagramProvider
     id: string,
     token: string,
     date: number,
+    offset = 0,
     type = 'graph.facebook.com'
   ): Promise<AnalyticsData[]> {
     const [accessToken, userToken] = token.split('___');
@@ -1377,6 +1378,7 @@ export class InstagramProvider
     token: string,
     postId: string,
     date: number,
+    integration?: Integration,
     type = 'graph.facebook.com'
   ): Promise<AnalyticsData[]> {
     const [accessToken, userToken] = token.split('___');

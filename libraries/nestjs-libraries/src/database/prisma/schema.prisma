@@ -258,6 +258,9 @@ model Media {
   @@index([organizationId])
   @@index([type])
   @@index([folderId])
+  // The media library: the count is answered from this index alone and the
+  // newest-first page is read in index order
+  @@index([organizationId, createdAt, deletedAt, status])
 }
 
 model SocialMediaAgency {
@@ -434,6 +437,7 @@ model Integration {
   posts                 Post[]
 
   @@unique([organizationId, internalId])
+  @@index([internalId])
   @@index([rootInternalId])
   @@index([organizationId])
   @@index([providerIdentifier])
@@ -536,6 +540,9 @@ model Post {
   @@index([publishDate])
   @@index([state])
   @@index([organizationId])
+  // deletedAt lets the calendar skip deleted posts inside the index
+  @@index([organizationId, publishDate, state, deletedAt])
+  @@index([organizationId, intervalInDays])
   @@index([parentPostId])
   @@index([submittedForOrderId])
   @@index([intervalInDays])
@@ -546,6 +553,7 @@ model Post {
   @@index([updatedAt])
   @@index([releaseURL])
   @@index([integrationId])
+  @@index([releaseId])
 }
 
 model Notifications {
@@ -561,6 +569,7 @@ model Notifications {
   @@index([createdAt])
   @@index([organizationId])
   @@index([deletedAt])
+  @@index([organizationId, createdAt, deletedAt])
 }
 
 /// Tadween: a phone the mobile app runs on, for push notifications (FCM).

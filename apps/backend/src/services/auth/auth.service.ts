@@ -189,7 +189,8 @@ export class AuthService {
     return (
       (await this._userService.getOtherProviderUserByEmail(
         user.email,
-        user.id
+        user.id,
+        user.createdAt
       )) || user
     );
   }

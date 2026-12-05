@@ -882,9 +882,13 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cta .pz-btn-ghost { color: var(--primary-foreground); }
 .pz-cta .pz-btn-ghost:hover { background: color-mix(in oklab, var(--primary-foreground) 12%, transparent); }
 .pz-foot { padding-block: 72px 40px; border-top: 1px solid var(--border); }
-.pz-foot-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 32px; }
+.pz-foot-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
 .pz-foot-brand { display: grid; gap: 14px; align-content: start; justify-items: start; }
 .pz-foot-brand p { margin: 0; max-width: 300px; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }
+.pz-foot-contact { display: grid; gap: 10px; margin-top: 6px; max-width: 300px; font-style: normal; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.pz-foot-contact > * { display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
+.pz-foot-contact .pz-icon { flex: none; margin-top: 2px; }
+.pz-foot-contact a:hover { color: var(--primary); }
 .pz-foot-col { display: grid; gap: 10px; align-content: start; }
 .pz-foot-col > span { margin-bottom: 4px; color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
 .pz-foot-col a { color: var(--foreground); font-size: 14px; text-decoration: none; }
@@ -931,7 +935,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .pz-foot-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pz-foot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pz-foot-brand { grid-column: 1 / -1; }
   .pz-nav-link { padding: 0 9px; }
   .pz-showcase .pz-callout.is-a { inset-inline-start: 12px; }
@@ -953,7 +957,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-pair, .pz-clients { grid-template-columns: minmax(0, 1fr); }
   .pz-chcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pz-callout { display: none; }
-  .pz-foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pz-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .pz-nav .pz-btn-primary { padding: 0 12px; }

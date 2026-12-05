@@ -445,6 +445,6 @@ export const en: Dict = {
         ],
       },
     ],
-    copyright: '© 2026 {company}. Tadween is a product of {company}.',
+    copyright: '© 2026 Tadween, a product of {company}.',
   },
 };

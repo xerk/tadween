@@ -13,6 +13,8 @@ import { FC, useEffect } from 'react';
 import Script from 'next/script';
 import { useTranslation } from 'react-i18next';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import { usePhoneLayout } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
 import {
   hasOpenOverlay,
@@ -52,6 +54,8 @@ export const CrispComponent: FC = () => {
   const { i18n } = useTranslation();
   const phone = usePhoneLayout();
   const overlay = useHasOpenOverlay();
+  const user = useUser();
+  const { data: integrations } = useIntegrationList();
 
   // Crisp reads these globals when its script loads, so set them first
   if (crispWebsiteId && typeof window !== 'undefined' && !window.$crisp) {
@@ -59,6 +63,41 @@ export const CrispComponent: FC = () => {
     window.CRISP_WEBSITE_ID = crispWebsiteId;
     window.CRISP_RUNTIME_CONFIG = { locale: i18n.language || 'en' };
   }
+
+  // Tell Crisp who is writing (name, email) and what their workspace looks
+  // like, so a conversation shows the account instead of an anonymous visitor.
+  // An admin acting as a customer is left out: it would tag the wrong person.
+  const channels = (integrations || [])
+    .filter((p: { disabled?: boolean }) => !p.disabled)
+    .map(
+      (p: { identifier: string; name: string }) => `${p.identifier}: ${p.name}`
+    )
+    .join(', ');
+  useEffect(() => {
+    if (!crispWebsiteId || !window.$crisp || !user?.id || user.impersonate) {
+      return;
+    }
+    if (user.email) {
+      window.$crisp.push(['set', 'user:email', [user.email]]);
+    }
+    const nickname = user.name || user.email;
+    if (nickname) {
+      window.$crisp.push(['set', 'user:nickname', [nickname]]);
+    }
+    window.$crisp.push([
+      'set',
+      'session:data',
+      [
+        [
+          ['user_id', user.id],
+          ['workspace_id', user.orgId],
+          ['plan', user.tier?.current || ''],
+          ['channels_count', String(user.totalChannels ?? 0)],
+          ['channels', channels],
+        ],
+      ],
+    ]);
+  }, [crispWebsiteId, user, channels]);
 
   // Crisp's own openings (a greeting, an operator's message) don't come up
   // over an open overlay; a chat closed on a phone hides its launcher again

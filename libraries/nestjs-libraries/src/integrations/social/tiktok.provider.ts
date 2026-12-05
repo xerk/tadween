@@ -43,14 +43,14 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   scopes = [
     // not approved on our TikTok app yet (needs the video display product):
     // asking for it makes TikTok refuse the login with invalid_scope
-    // 'video.list',
+    'video.list',
     'user.info.basic',
     'video.publish',
     'video.upload',
     // in the app's draft, not approved yet: same invalid_scope refusal. The
     // @handle comes from creator_info until then, and account stats are empty
     // 'user.info.profile',
-    // 'user.info.stats',
+    'user.info.stats',
   ];
   override maxConcurrentJob = 10000;
   dto = TikTokDto;

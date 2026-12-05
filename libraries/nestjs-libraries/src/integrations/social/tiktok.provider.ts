@@ -414,10 +414,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    // the post links need the @handle; never fails the connection
+    // the post links need the @handle; never fails the connection. Undefined
+    // (not '') when unknown, so a reconnect keeps the stored handle
     const username = await this.creatorInfo(access_token)
-      .then((creator) => creator.username)
-      .catch(() => '');
+      .then((creator) => creator.username || undefined)
+      .catch((): undefined => undefined);
 
     return {
       id: open_id.replace(/-/g, ''),

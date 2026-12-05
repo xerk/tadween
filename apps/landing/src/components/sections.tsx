@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq } from '@/content/types';
 import { AI_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
-import { LEGAL, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
@@ -521,6 +521,26 @@ export function Footer({ t }: { t: Dict }) {
           <div className="pz-foot-brand">
             <Logo size={28} href={t.base || '/'} label={t.nav.home} arabic={t.lang === 'ar'} />
             <p>{t.footer.tagline}</p>
+            <address className="pz-foot-contact">
+              {LEGAL.email ? (
+                <a href={`mailto:${LEGAL.email}`}>
+                  <Icon name="mail" />
+                  <bdi>{LEGAL.email}</bdi>
+                </a>
+              ) : null}
+              {LEGAL_PHONE ? (
+                <a href={`tel:${LEGAL_PHONE.replace(/[^+\d]/g, '')}`}>
+                  <Icon name="phone" />
+                  <bdi dir="ltr">{LEGAL_PHONE}</bdi>
+                </a>
+              ) : null}
+              {LEGAL.address ? (
+                <span>
+                  <Icon name="map-pin" />
+                  <bdi>{LEGAL.address}</bdi>
+                </span>
+              ) : null}
+            </address>
           </div>
           {columns.map((c) => (
             <nav key={c.title} className="pz-foot-col" aria-label={c.title}>

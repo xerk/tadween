@@ -449,6 +449,6 @@ export const ar: Dict = {
         ],
       },
     ],
-    copyright: '© ٢٠٢٦ {company}. تدوين منتج من {company}.',
+    copyright: '© ٢٠٢٦ تدوين، أحد منتجات {company}.',
   },
 };

@@ -137,6 +137,30 @@ export class UsersRepository {
     });
   }
 
+  // The same person signed up another way (Google, ...) with this email, after
+  // the password account. An account that is newer than the provider one must
+  // never reach into it, even with an activated email.
+  getOtherProviderUserByEmail(
+    email: string,
+    excludeUserId: string,
+    createdAfter: Date
+  ) {
+    return this._user.model.user.findFirst({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+        id: { not: excludeUserId },
+        providerName: { not: Provider.LOCAL },
+        createdAt: { gt: createdAfter },
+        activated: true,
+        deletedAt: null,
+        organizations: { some: { disabled: false } },
+      },
+    });
+  }
+
   getUserWithActiveSubscriptionByEmail(email: string, excludeUserId: string) {
     return this._user.model.user.findFirst({
       where: {

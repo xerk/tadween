@@ -180,7 +180,14 @@ export interface ProviderCredentials {
 export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   linkedin: { required: ['LINKEDIN_CLIENT_ID', 'LINKEDIN_CLIENT_SECRET'] },
   'linkedin-page': { required: ['LINKEDIN_CLIENT_ID', 'LINKEDIN_CLIENT_SECRET'] },
-  x: { required: ['X_API_KEY', 'X_API_SECRET'] },
+  x: {
+    required: [],
+    anyOf: [
+      ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
+      ['X_API_KEY', 'X_API_SECRET'],
+    ],
+    note: 'OAuth 2.0 (client id and secret) is used when set; X gives no OAuth 1.0a keys to apps created from December 2026.',
+  },
   reddit: { required: ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET'] },
   instagram: { required: ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'] },
   'instagram-standalone': { required: ['INSTAGRAM_APP_ID', 'INSTAGRAM_APP_SECRET'] },

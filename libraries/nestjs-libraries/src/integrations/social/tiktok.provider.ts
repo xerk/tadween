@@ -47,8 +47,10 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     'user.info.basic',
     'video.publish',
     'video.upload',
-    'user.info.profile',
-    'user.info.stats',
+    // in the app's draft, not approved yet: same invalid_scope refusal. The
+    // @handle comes from creator_info until then, and account stats are empty
+    // 'user.info.profile',
+    // 'user.info.stats',
   ];
   override maxConcurrentJob = 10000;
   dto = TikTokDto;
@@ -319,11 +321,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
 
     const {
       data: {
-        user: { avatar_url, display_name, open_id, username },
+        user: { avatar_url, display_name, open_id },
       },
     } = await (
       await fetch(
-        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id,username',
+        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id',
         {
           method: 'GET',
           headers: {
@@ -340,7 +342,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       id: open_id.replace(/-/g, ''),
       name: display_name,
       picture: avatar_url || '',
-      username: username,
+      username: '',
     };
   }
 
@@ -398,11 +400,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
 
     const {
       data: {
-        user: { avatar_url, display_name, open_id, username },
+        user: { avatar_url, display_name, open_id },
       },
     } = await (
       await fetch(
-        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id,username',
+        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id',
         {
           method: 'GET',
           headers: {
@@ -412,6 +414,11 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
+    // the post links need the @handle; never fails the connection
+    const username = await this.creatorInfo(access_token)
+      .then((creator) => creator.username)
+      .catch(() => '');
+
     return {
       id: open_id.replace(/-/g, ''),
       name: display_name,
@@ -419,7 +426,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       refreshToken: refresh_token,
       expiresIn: Math.min(Number(expires_in) || 7200, 7200),
       picture: avatar_url,
-      username: username,
+      username,
     };
   }
 

@@ -441,7 +441,7 @@ export const en: Dict = {
           { href: '/privacy', label: 'Privacy Policy' },
           { href: '/refund', label: 'Refund Policy' },
           { href: '/contact', label: 'Contact' },
-          { href: SOURCE_URL, label: 'Source code', external: true },
+          { href: SOURCE_URL, label: 'Open source', external: true },
         ],
       },
     ],

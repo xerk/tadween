@@ -445,7 +445,7 @@ export const ar: Dict = {
           { href: '/ar/privacy', label: 'سياسة الخصوصية' },
           { href: '/ar/refund', label: 'سياسة الاسترداد' },
           { href: '/ar/contact', label: 'تواصل معنا' },
-          { href: SOURCE_URL, label: 'الشيفرة المصدرية', external: true },
+          { href: SOURCE_URL, label: 'مفتوح المصدر', external: true },
         ],
       },
     ],

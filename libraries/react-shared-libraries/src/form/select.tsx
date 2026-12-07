@@ -26,7 +26,14 @@ import { TranslatedLabel } from '../translation/translated-label';
 // `onChange` and `<option>` children keep working unchanged at every call
 // site. A popover listbox, portalled to <body> so cards can't clip it, drives it.
 
-type Opt = { value: string; label: string; disabled: boolean; group?: string };
+// `title` on an <option> becomes its hover tooltip, like why it is disabled
+type Opt = {
+  value: string;
+  label: string;
+  disabled: boolean;
+  group?: string;
+  title?: string;
+};
 
 const readOptions = (el: HTMLSelectElement | null): Opt[] =>
   el
@@ -34,6 +41,7 @@ const readOptions = (el: HTMLSelectElement | null): Opt[] =>
         value: o.value,
         label: o.text,
         disabled: o.disabled,
+        title: o.title || undefined,
         group:
           o.parentElement instanceof HTMLOptGroupElement
             ? o.parentElement.label
@@ -300,6 +308,8 @@ export const Select: FC<
                     aria-selected={o.value === current}
                     aria-disabled={o.disabled || undefined}
                     data-active={i === active}
+                    data-tooltip-id={o.title ? 'tooltip' : undefined}
+                    data-tooltip-content={o.title}
                     className="tdw-option"
                     onPointerEnter={() => !o.disabled && setActive(i)}
                     onClick={() => choose(o)}

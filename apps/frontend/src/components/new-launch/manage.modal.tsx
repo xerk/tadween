@@ -26,6 +26,7 @@ import { getProviderSettingsMeta } from '@gitroom/frontend/components/new-launch
 import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
 import {
   hasUnsavedPostChanges,
+  publishBlocker,
   useLaunchStore,
 } from '@gitroom/frontend/components/new-launch/store';
 import {
@@ -140,6 +141,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     internal,
     serverChecks,
     setServerChecks,
+    blockers,
   } = useLaunchStore(
     useShallow((state) => ({
       hide: state.hide,
@@ -161,6 +163,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       internal: state.internal,
       serverChecks: state.serverChecks,
       setServerChecks: state.setServerChecks,
+      blockers: state.blockers,
     }))
   );
   // the date sheet applies its changes only on save
@@ -281,6 +284,14 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
 
   const schedule = useCallback(
     (type: 'draft' | 'now' | 'schedule' | 'update') => async () => {
+      // a channel's settings can hold publishing back; a draft still saves
+      const heldBack =
+        type !== 'draft' && publishBlocker(useLaunchStore.getState());
+      if (heldBack) {
+        toaster.show(heldBack, 'warning');
+        return;
+      }
+
       let republish = false;
       if (
         (type === 'now' || type === 'schedule') &&
@@ -669,6 +680,9 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
 
   const actionsDisabled =
     selectedIntegrations.length === 0 || loading || locked;
+
+  // why publishing is held back by a channel's settings, shown on the button
+  const blocker = publishBlocker({ selectedIntegrations, blockers });
 
   // ⌘/Ctrl+Enter does the main action, from the editor too; a dialog opened
   // above the composer keeps the keyboard
@@ -1090,9 +1104,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               <div
                 ref={postNowRef}
                 className="tdw-split"
+                data-tooltip-id={blocker ? 'tooltip' : undefined}
+                data-tooltip-content={blocker || undefined}
               >
                 <button
-                  disabled={actionsDisabled}
+                  disabled={actionsDisabled || !!blocker}
                   onClick={schedule('schedule')}
                   aria-keyshortcuts="Meta+Enter Control+Enter"
                   className="tdw-btn tdw-btn-primary tdw-split-main relative min-w-[180px]"
@@ -1140,7 +1156,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                           setShowPostNow(false);
                           schedule('now')();
                         }}
-                        disabled={actionsDisabled}
+                        disabled={actionsDisabled || !!blocker}
                         className="tdw-split-item post-now"
                       >
                         <TadweenIcon name="send" size={15} />

@@ -15,11 +15,12 @@ import { TadweenIcon } from '@gitroom/frontend/components/tadween/editor/icons';
 import { TadweenSheet } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
 
 export interface EditorIssue {
-  kind: 'empty' | 'too_long' | 'server';
+  kind: 'empty' | 'too_long' | 'server' | 'blocked';
   index: number;
   count?: number;
   limit?: number;
   // kind 'server': what `/posts/valid` said, and whether a setting is the cause
+  // kind 'blocked': why the channel's settings hold publishing back
   message?: string;
   settings?: boolean;
 }
@@ -33,18 +34,26 @@ export interface EditorIssue {
 // `blank` is a post nobody has started yet: no text or media anywhere, so the
 // editor stays quiet instead of flagging every channel at once.
 // What the last save got back from `/posts/valid` (serverChecks: settings
-// errors and provider rules) joins the list for the channel it belongs to.
+// errors and provider rules) joins the list for the channel it belongs to, and
+// so does what a channel's settings say holds publishing back (blockers).
 export const useEditorChecks = () => {
-  const { selectedIntegrations, global, internal, chars, serverChecks } =
-    useLaunchStore(
-      useShallow((state) => ({
-        selectedIntegrations: state.selectedIntegrations,
-        global: state.global,
-        internal: state.internal,
-        chars: state.chars,
-        serverChecks: state.serverChecks,
-      }))
-    );
+  const {
+    selectedIntegrations,
+    global,
+    internal,
+    chars,
+    serverChecks,
+    blockers,
+  } = useLaunchStore(
+    useShallow((state) => ({
+      selectedIntegrations: state.selectedIntegrations,
+      global: state.global,
+      internal: state.internal,
+      chars: state.chars,
+      serverChecks: state.serverChecks,
+      blockers: state.blockers,
+    }))
+  );
 
   return useMemo(() => {
     const checks = selectedIntegrations
@@ -78,12 +87,21 @@ export const useEditorChecks = () => {
               settings: p.settings,
             })
           );
+        if (blockers[integration.id]) {
+          issues.push({
+            kind: 'blocked',
+            index: 0,
+            message: blockers[integration.id],
+            settings: true,
+          });
+        }
         return { integration, issues, values };
       })
       .filter((p) => p.issues.length);
 
     const blank =
       !serverChecks.length &&
+      !checks.some((p) => p.issues.some((i) => i.kind === 'blocked')) &&
       checks.length === selectedIntegrations.length &&
       checks.every(
         (p) =>
@@ -91,12 +109,12 @@ export const useEditorChecks = () => {
       );
 
     return { checks: blank ? [] : checks, blank };
-  }, [selectedIntegrations, global, internal, chars, serverChecks]);
+  }, [selectedIntegrations, global, internal, chars, serverChecks, blockers]);
 };
 
 const IssueLabel: FC<{ issue: EditorIssue }> = ({ issue }) => {
   const t = useT();
-  if (issue.kind === 'server') {
+  if (issue.kind === 'server' || issue.kind === 'blocked') {
     return <span>{issue.message}</span>;
   }
 

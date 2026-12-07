@@ -499,7 +499,8 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
   const crumbs = trail(t, { name: t.footer.channelsTitle, href: localePath(t.lang, PATHS.channels) }, { name: networkName(t, facts.slug), href: localePath(t.lang, channelPath(slug)) });
   const faq = channelFaq(t, facts, copy);
   const comments = facts.comments === true ? p.commentsValue.yes : facts.comments === 'text-only' ? p.commentsValue.text : p.commentsValue.no;
-  // The guide that explains this network, in this language, when there is one.
+  // The guide that explains this network, in this language, when there is one (the first, if
+  // several list it).
   const guide = GUIDES.find((g) => g.channels?.includes(slug) && g.lang === t.lang);
   const fill = fillChannel(t, facts);
   return (
@@ -1451,7 +1452,7 @@ export function GuidesIndexPage({ t, g }: { t: Dict; g: GuidesDict }) {
 }
 
 /** One guide, in the legal pages' article layout: when it was updated, the short answer, the
-    contents, the sections, its sources with the date each was read, the FAQ and a link to the
+    contents, the sections, its sources with the date each was read, the FAQ and a link to each
     channel page it explains. */
 export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string }) {
   const facts = guideBySlug(slug)!;

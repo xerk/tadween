@@ -79,7 +79,7 @@ export const channelsEn: ChannelsDict = {
       media: 'A video must be the only attachment. A carousel needs two or more pictures and no video.',
       features: [
         { title: 'All your pages, one place', body: 'Pick the pages to post to when you connect. Agencies can group each client’s pages separately.' },
-        { title: 'Plugs that react to traction', body: 'Repost from another account, or add a follow-up comment, when a page post reaches the likes you set.' },
+        { title: 'Plugs that react to traction', body: 'Repost the page post, or add a follow-up comment, when it reaches the likes you set.' },
         { title: 'Profile and page together', body: 'Schedule the founder’s post and the company’s post side by side and space them out.' },
       ],
       faq: [

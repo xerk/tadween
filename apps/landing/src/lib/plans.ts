@@ -18,6 +18,10 @@ export const CARD_ROWS: readonly FeatureKey[] = ['channels', 'team', 'ai_images'
 /** The smallest AI credit pack, in US dollars (the app's aiCreditPacks in ai.config.ts). */
 export const CREDIT_PACK_FROM_USD = 5;
 
+/** How many founder spots must be taken before the pricing chip shows the count left (half
+    the spots when the cap is small): "300 founder spots left" of 300 says nobody has bought. */
+export const FOUNDER_COUNT_AFTER = 25;
+
 const isFeatureKey = (k: unknown): k is FeatureKey => typeof k === 'string' && (FEATURE_KEYS as readonly string[]).includes(k);
 
 /** A plan as the pricing cards show it. Prices are US dollars (Stripe bills in USD);

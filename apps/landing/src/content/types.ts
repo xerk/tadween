@@ -350,6 +350,8 @@ export interface Dict {
     description: string;
     pricingTitle: string;
     pricingDescription: string;
+    /** What Tadween is, in one sentence: the Organization description in structured data. */
+    organization: string;
     ogLocale: string;
     features: PageMeta;
     agent: PageMeta;
@@ -364,6 +366,9 @@ export interface Dict {
     signIn: string;
     startTrial: string;
     home: string;
+    /** The home page's name as the first breadcrumb and in BreadcrumbList data: the brand
+        alone ("Tadween"), where `home` is the logo link's accessible name. */
+    crumbHome: string;
     switchTo: { label: string; title: string; lang: Lang };
     theme: string;
     menu: string;
@@ -484,6 +489,9 @@ export interface Dict {
     regularYearly: string;
     /** The founder spots left, by plural form like `days`; "{n}" is the number. */
     spotsLeft: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+    /** The founder offer without a count, shown until enough spots are taken for the count
+        to help; "{cap}" is the number of founder spots. */
+    founderOffer: string;
     /** The plan CTA; "{days}" is the plan's trial length from `days`. */
     trial: string;
     /** The trial length by plural form (Intl.PluralRules); "{n}" is the number. `other`
@@ -510,6 +518,7 @@ export interface Dict {
         a description the admin changed shows as written. */
     descriptions: Record<string, string>;
     /** Short reassurances under the cards. */
+    /** The strip under the plans; "{days}" in a label is the refund window, by plural form. */
     trust: { icon: IconName; label: string }[];
     faqTitle: string;
     faq: Faq[];

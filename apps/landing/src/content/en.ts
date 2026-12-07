@@ -1,4 +1,4 @@
-import { REFERRAL_PROGRAM, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
+import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
 import { featuresEn } from './features.en';
@@ -14,12 +14,13 @@ export const en: Dict = {
   base: '',
   numberLocale: 'en-US',
   meta: {
-    title: 'Tadween — Social media scheduling, written in two languages',
+    title: 'Arabic and English social media scheduler | Tadween',
     description:
-      'Plan posts for Facebook, Instagram, LinkedIn, Threads and YouTube, preview each one as its network will show it and publish on time. In English and Arabic, from one calendar.',
-    pricingTitle: 'Pricing — Tadween',
+      'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in Arabic and English, with an AI agent. 7 days free.',
+    pricingTitle: 'Tadween pricing: Creator, Business and Agency, 7 days free',
     pricingDescription:
-      'Creator, Business and Agency plans for people, brands and agencies on social media. Founder prices for the first customers, seven days free, priced in US dollars.',
+      'Creator, Business and Agency plans for creators, brands and agencies. Founder prices for the first customers, 7 days free, in US dollars.',
+    organization: 'Tadween is a social media scheduler for Arabic and English: one calendar for Facebook, Instagram, LinkedIn, Threads and YouTube, with an AI agent and an MCP server.',
     ogLocale: 'en_US',
     features: {
       title: 'Features: calendar, board, composer and AI agent | Tadween',
@@ -27,9 +28,9 @@ export const en: Dict = {
         'Every tool in Tadween: calendar and board, a composer with network previews and Arabic writing, media library, analytics, team tools and an AI agent.',
     },
     agent: {
-      title: 'AI agent for social media scheduling | Tadween',
+      title: 'AI agent and MCP server for social scheduling | Tadween',
       description:
-        'Ask Tadween’s agent to write and schedule social posts in English or Arabic, or connect Claude, ChatGPT and Cursor to your calendar.',
+        'Ask Tadween’s agent to write and schedule posts in English or Arabic, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
     },
   },
   skip: 'Skip to content',
@@ -42,6 +43,7 @@ export const en: Dict = {
     signIn: 'Sign in',
     startTrial: 'Start free trial',
     home: 'Tadween home',
+    crumbHome: 'Tadween',
     switchTo: { label: 'ع', title: 'العربية', lang: 'ar' },
     theme: 'Switch between light and dark',
     menu: 'Menu',
@@ -83,7 +85,7 @@ export const en: Dict = {
   hero: {
     eyebrow: 'One calendar, fluent in Arabic',
     title: 'Your social week, written and scheduled.',
-    sub: 'Plan posts for Facebook, Instagram, LinkedIn, Threads and YouTube, see each one the way its network will show it, and publish at the hour you choose. Profiles, pages and channels share one calendar.',
+    sub: 'Tadween is a social media scheduler for Arabic and English. Plan posts for Facebook, Instagram, LinkedIn, Threads and YouTube, see each one the way its network will show it, and publish at the hour you choose, or ask the AI agent to do it.',
     primary: 'Start 7-day trial',
     secondary: 'See the product',
     fine: 'Seven days free · Cancel any time · Prices in US dollars',
@@ -311,6 +313,7 @@ export const en: Dict = {
     regularMonthly: 'Regular {price}/mo after the first {cap} customers',
     regularYearly: 'Regular {price}/yr after the first {cap} customers',
     spotsLeft: { one: '{n} founder spot left', other: '{n} founder spots left' },
+    founderOffer: 'Founder price for the first {cap} customers',
     trial: 'Start {days} free trial',
     days: { other: '{n}-day' },
     subscribe: 'Get started',
@@ -330,11 +333,12 @@ export const en: Dict = {
       picture_editor: 'Advanced picture editor',
       autopost: 'RSS auto-post',
       public_api: 'Public API · MCP · AI agent',
-      webhooks: 'Approvals & webhooks',
+      webhooks: 'Webhooks',
     },
     descriptions: {},
     trust: [
       { icon: 'circle-check', label: 'Cancel anytime' },
+      ...(REFUND_MODE === 'window' && LEGAL.refundDays ? [{ icon: 'repeat-2' as const, label: '{days} refund on your first payment' }] : []),
       { icon: 'shield-check', label: 'Secure payments by Stripe' },
       { icon: 'globe', label: 'Prices in US dollars, VAT added at checkout where it applies' },
     ],
@@ -419,7 +423,7 @@ export const en: Dict = {
   aiClients: aiClientsEn,
   legal: legalEn,
   footer: {
-    tagline: 'Social media scheduling for people and brands in Egypt and the region.',
+    tagline: 'Social media scheduling in Arabic and English, for creators, brands and agencies.',
     channelsTitle: 'Channels',
     columns: [
       {
@@ -440,6 +444,7 @@ export const en: Dict = {
           { href: '/terms', label: 'Terms of Service' },
           { href: '/privacy', label: 'Privacy Policy' },
           { href: '/refund', label: 'Refund Policy' },
+          { href: '/delete-account', label: 'Delete account' },
           { href: '/contact', label: 'Contact' },
           { href: SOURCE_URL, label: 'Source code', external: true },
         ],

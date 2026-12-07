@@ -29,8 +29,11 @@ export function initLanding(root: HTMLElement): () => void {
         root.querySelectorAll<HTMLElement>('[data-split]').forEach((el, i) => {
           gsap.from(el.querySelectorAll('.lw-i'), { yPercent: 115, opacity: 0, duration: 1.05, ease: 'expo.out', stagger: 0.05, delay: 0.1 + i * 0.15 });
         });
+        // `data-hero-in="rise"` was painted before the engine started (for Largest Contentful
+        // Paint), so it only rises; the rest fade up too.
         gsap.utils.toArray<HTMLElement>(root.querySelectorAll('[data-hero-in]')).forEach((el, i) => {
-          gsap.from(el, { y: 20, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.35 + i * 0.07 });
+          const painted = el.dataset.heroIn === 'rise';
+          gsap.from(el, { y: 20, ...(painted ? {} : { opacity: 0 }), duration: 0.9, ease: 'power3.out', delay: 0.35 + i * 0.07 });
         });
       }
 

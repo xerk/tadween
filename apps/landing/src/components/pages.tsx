@@ -4,7 +4,7 @@ import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clien
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
-import { breadcrumbs, faqPage, organization, softwareApplication } from '@/lib/jsonld';
+import { breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
 import { loadPricing } from '@/lib/plans';
 import { FEATURE_SLUGS, LEGAL_PAGES, PATHS, channelPath, clientPath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
@@ -35,7 +35,7 @@ function Shell({ t, path, children, jsonLd }: { t: Dict; path: string; children:
   );
 }
 
-const crumbHome = (t: Dict) => ({ name: t.nav.home, href: localePath(t.lang, PATHS.home) });
+const crumbHome = (t: Dict) => ({ name: t.nav.crumbHome, href: localePath(t.lang, PATHS.home) });
 
 /** Breadcrumb trail from home to `page`, as the page shows it and as BreadcrumbList data. */
 const trail = (t: Dict, ...pages: { name: string; href: string }[]) => [crumbHome(t), ...pages];
@@ -74,7 +74,7 @@ function PricingSection({ t, children }: { t: Dict; children: ReactNode }) {
 export async function LandingPage({ t }: { t: Dict }) {
   const pricing = await loadPricing();
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[organization(), softwareApplication(t)]}>
+    <Shell t={t} path={PATHS.home} jsonLd={[organization(t), website(), softwareApplication(t)]}>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />
@@ -95,10 +95,11 @@ export async function LandingPage({ t }: { t: Dict }) {
 /** The pricing page: the plans, what every plan includes and the FAQ. */
 export async function PricingPage({ t }: { t: Dict }) {
   const pricing = await loadPricing();
+  const crumbs = trail(t, { name: t.nav.pricing, href: localePath(t.lang, PATHS.pricing) });
   return (
     // No offers in structured data: prices change in Admin → Plans, and the data would lag.
-    <Shell t={t} path={PATHS.pricing} jsonLd={[faqPage(t.pricing.faq)]}>
-      <PageHead t={t} title={t.pricing.pageTitle} sub={t.pricing.pageSub} />
+    <Shell t={t} path={PATHS.pricing} jsonLd={[faqPage(t.pricing.faq), trailLd(crumbs)]}>
+      <PageHead t={t} title={t.pricing.pageTitle} sub={t.pricing.pageSub} crumbs={crumbs} />
       <section className="pz-sec" aria-label={t.pricing.pageTitle}>
         <div className="pz-container">
           <PricingTable p={t.pricing} numberLocale={t.numberLocale} pricing={pricing} agree={legalText(t, t.legal.pricingAgree)} />
@@ -254,10 +255,10 @@ export function AgentPage({ t }: { t: Dict }) {
                 {a.eyebrow}
               </Eyebrow>
             </span>
-            <h1 id="agent-title" className="t-hero" data-hero-in>
+            <h1 id="agent-title" className="t-hero" data-hero-in="rise">
               {a.title}
             </h1>
-            <p className="t-lead" data-hero-in>
+            <p className="t-lead" data-hero-in="rise">
               {a.sub}
             </p>
             <div data-hero-in>
@@ -750,7 +751,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
                 </span>
                 {fill(p.eyebrow)}
               </span>
-              <h1 id="client-title" className="display" data-hero-in>
+              <h1 id="client-title" className="display" data-hero-in="rise">
                 {copy.h1}
               </h1>
               <ul className="pz-aibullets" data-hero-in>

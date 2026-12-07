@@ -899,9 +899,14 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* Before the motion engine starts, hero copy that is about to animate stays hidden so it
    doesn't flash and then jump. The theme script adds `motion-ok` only when motion is
    allowed; if the engine never starts, the copy appears after 2.5s anyway. */
-.motion-ok:not(.motion-ready) [data-hero-in],
+.motion-ok:not(.motion-ready) [data-hero-in]:not([data-hero-in="rise"]),
 .motion-ok:not(.motion-ready) [data-split] .lw-i { opacity: 0; animation: pz-show 0s linear 2.5s forwards; }
 @keyframes pz-show { to { opacity: 1; } }
+/* `data-hero-in="rise"` marks the hero leads and the headings that aren't split into words
+   (the English home heading is): the largest text on the page, so it paints at once (Largest
+   Contentful Paint waits for hidden text), starting 20px low and only rising into place. */
+.motion-ok:not(.motion-ready) [data-hero-in="rise"] { transform: translateY(20px); animation: pz-settle 0s linear 2.5s forwards; }
+@keyframes pz-settle { to { transform: none; } }
 
 /* ── Arabic: Tajawal and the Arabic type styles take over in RTL ── */
 .is-ar { font-family: var(--font-arabic); }

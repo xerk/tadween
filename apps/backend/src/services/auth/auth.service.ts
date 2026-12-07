@@ -16,6 +16,7 @@ import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payme
 import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +29,8 @@ export class AuthService {
     private _partners: PartnersService,
     private _paymentService: PaymentService,
     private _mediaService: MediaService,
-    private _access: AccessService
+    private _access: AccessService,
+    private _trackService: TrackService
   ) {}
 
   // Tadween: the mode comes from the super-admin console, falling back to
@@ -97,6 +99,14 @@ export class AuthService {
           create.users[0].user.id,
           body.ref
         );
+
+        this._trackService
+          .capture(create.users[0].user.id, 'user_signed_up', {
+            provider,
+            invited: !!addToOrg && typeof addToOrg !== 'boolean',
+            organization_id: create.id,
+          })
+          .catch((err) => {});
 
         // an invited teammate joins a workspace that has its own plan
         if (!addToOrg || typeof addToOrg === 'boolean') {
@@ -443,6 +453,14 @@ export class AuthService {
     this._track('register', providerUser.email, body.datafast_visitor_id).catch(
       (err) => {}
     );
+
+    this._trackService
+      .capture(create.users[0].user.id, 'user_signed_up', {
+        provider,
+        invited: hasInvite,
+        organization_id: create.id,
+      })
+      .catch((err) => {});
 
     await NewsletterService.register(providerUser.email);
 

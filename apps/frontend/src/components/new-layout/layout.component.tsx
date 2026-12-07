@@ -59,6 +59,7 @@ import { BootScreen } from '@gitroom/frontend/components/tadween/shell/boot.scre
 import { WaitlistScreen } from '@gitroom/frontend/components/tadween/shell/waitlist.screen';
 import { TrialTracker } from '@gitroom/frontend/components/layout/gtm.component';
 import { setSentryUser } from '@gitroom/react/sentry/initialize.sentry.client';
+import { setPostHogUser } from '@gitroom/react/helpers/posthog';
 import { useFeatureRouteGuard } from '@gitroom/frontend/components/tadween/instance/instance.settings';
 
 
@@ -108,6 +109,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     setSentryUser(
       user ? { id: user.id, email: user.email, orgId: user.orgId } : null
     );
+    setPostHogUser(user);
   }, [user]);
 
   // As Postiz: a workspace without a plan sees the first billing screen in

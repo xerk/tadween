@@ -15,6 +15,7 @@ import {
   EmptyState,
   TadweenScope,
 } from '@gitroom/frontend/components/tadween/ui';
+import { capturePostHog } from '@gitroom/react/helpers/posthog';
 
 // Providers connected through the browser extension hand their cookies over in
 // this tab's sessionStorage instead of the URL (see AddProviderComponent). Read
@@ -223,6 +224,12 @@ export const ContinueIntegration: FC<{
         extensionToken,
       } = await data.json();
       const onboarding = resOnboarding || searchParams.onboarding === 'true';
+
+      // the connect request has no user on the server; a reconnect is not a
+      // new channel
+      if (!searchParams.refresh) {
+        capturePostHog('channel_connected', { provider });
+      }
 
       // Store refresh token in extension for background cookie refresh
       if (

@@ -23,10 +23,13 @@ COPY . /app
 COPY var/docker/nginx.conf /etc/nginx/nginx.conf
 
 # Optional, the Tadween image build passes them. NEXT_PUBLIC_GTM_ID makes the
-# install download the tag into public/g.js; SENTRY_ORG/PROJECT/RELEASE and the
-# sentry_auth_token secret let the frontend build upload its source maps. The
-# token is only mounted for the build step and never stored in the image.
+# install download the tag into public/g.js; NEXT_PUBLIC_FACEBOOK_PIXEL is read
+# by the browser pixel, which only sees the values of the build;
+# SENTRY_ORG/PROJECT/RELEASE and the sentry_auth_token secret let the frontend
+# build upload its source maps. The token is only mounted for the build step
+# and never stored in the image.
 ARG NEXT_PUBLIC_GTM_ID
+ARG NEXT_PUBLIC_FACEBOOK_PIXEL
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ARG SENTRY_RELEASE

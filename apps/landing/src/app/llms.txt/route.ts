@@ -1,10 +1,12 @@
 import { ar } from '@/content/ar';
+import { arabicSchedulerEn } from '@/content/arabicScheduler.en';
 import { en } from '@/content/en';
 import type { Dict } from '@/content/types';
 import { AI_CLIENTS } from '@/lib/aiClients';
 import { CHANNELS } from '@/lib/channels';
+import { COMPETITORS } from '@/lib/compare';
 import { APP_URL } from '@/lib/config';
-import { LEGAL_PAGES, PATHS, channelPath, clientPath, localePath, siteUrl } from '@/lib/routes';
+import { ARABIC_SCHEDULER_PATH, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, localePath, siteUrl } from '@/lib/routes';
 
 // /llms.txt (llmstxt.org): a short map of the site for AI assistants and agents, built from
 // the same page titles and routes as the pages themselves. No prices: those change in
@@ -31,6 +33,11 @@ export function GET() {
     link(name(en.channels.meta.title), url(en, PATHS.channels), en.channels.meta.description),
     link(name(en.meta.agent.title), url(en, PATHS.agent), en.meta.agent.description),
     link(name(en.meta.pricingTitle), url(en, PATHS.pricing), en.meta.pricingDescription),
+    link(name(arabicSchedulerEn.meta.title), url(en, ARABIC_SCHEDULER_PATH), arabicSchedulerEn.meta.description),
+    '',
+    '## Compare',
+    '',
+    ...COMPETITORS.map((c) => link(name(en.compare.items[c.slug].title), url(en, comparePath(c.slug)), en.compare.items[c.slug].description)),
     '',
     '## Connect an AI tool',
     '',
@@ -47,6 +54,7 @@ export function GET() {
     link(name(ar.channels.meta.title), url(ar, PATHS.channels)),
     link(name(ar.meta.agent.title), url(ar, PATHS.agent)),
     link(name(ar.meta.pricingTitle), url(ar, PATHS.pricing)),
+    ...COMPETITORS.map((c) => link(name(ar.compare.items[c.slug].title), url(ar, comparePath(c.slug)))),
     '',
     '## Optional',
     '',

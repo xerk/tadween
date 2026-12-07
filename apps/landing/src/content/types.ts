@@ -339,6 +339,70 @@ export interface ReferralCopy {
   };
 }
 
+/** One comparison page: Tadween against another tool, in one language. Facts about the other
+    tool live in lib/compare.ts with their source and date; Tadween's prices come from the live
+    plans at render time. */
+export interface CompareCopy {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  /** Who should pick which, the other tool first. */
+  chooseThem: { title: string; items: string[] };
+  chooseUs: { title: string; items: string[] };
+  /** The features table, the same shape as an AI client page's: `head` names the columns,
+      the first being the row labels. Only facts read on the other tool's own pages. */
+  compare: { title: string; sub: string; head: string[]; rows: string[][]; note: string };
+  /** The price table at three sizes. `sizes` label the rows (lib/compare.ts COMPARE_SIZES);
+      "{pct}" in `note` is Tadween's yearly saving and "{cap}" its founder spots. */
+  pricing: { title: string; sub: string; sizes: string[]; note: string };
+  sections: { title: string; body: string[] }[];
+  faq: Faq[];
+}
+
+export interface CompareDict {
+  /** The /compare index. */
+  meta: PageMeta;
+  index: Head;
+  /** Labels every comparison page shares. */
+  page: {
+    /** The breadcrumb and footer name of the /compare index. */
+    crumb: string;
+    start: string;
+    /** The price table's column heads: the size, Tadween, the other tool ("{name}"). */
+    pricingHead: [string, string, string];
+    /** A Tadween price cell: "{price}" a month on "{plan}", "{regular}" after the founder offer. */
+    tadweenCell: string;
+    /** A Tadween price cell when no founder price applies. */
+    tadweenCellRegular: string;
+    /** The other tool's cell: "{price}" a month on "{plan}", "{n}" channels at "{each}". */
+    themCell: string;
+    /** Under the page: who wrote it and where the facts came from ("{name}", "{source}", "{date}"). */
+    disclosure: string;
+    /** The source link's text. */
+    sourceLabel: string;
+  };
+  items: Record<string, CompareCopy>;
+}
+
+/** The English-only page about writing and scheduling in Arabic (/arabic-social-media-scheduler). */
+export interface ArabicSchedulerCopy {
+  meta: PageMeta;
+  /** The page's name in the breadcrumb. */
+  crumb: string;
+  /** The link from the home page's Arabic section. */
+  homeLink: string;
+  h1: string;
+  intro: string;
+  /** Where Arabic posts tend to break in a left-to-right editor. */
+  problems: Head & { items: { title: string; body: string }[] };
+  /** What Tadween does about it; the composer screenshot sits beside it. */
+  how: Head & { points: string[] };
+  /** The other pages to read next. */
+  next: Head & { links: { href: string; label: string; body: string }[] };
+  faq: Faq[];
+}
+
 export interface Dict {
   lang: Lang;
   dir: 'ltr' | 'rtl';
@@ -533,6 +597,7 @@ export interface Dict {
   channels: ChannelsDict;
   aiClients: AiClientsDict;
   legal: LegalCopy;
+  compare: CompareDict;
   footer: {
     tagline: string;
     channelsTitle: string;

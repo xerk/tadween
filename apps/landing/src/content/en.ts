@@ -1,6 +1,7 @@
 import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
+import { compareEn } from './compare.en';
 import { featuresEn } from './features.en';
 import { legalEn } from './legal.en';
 import type { Dict } from './types';
@@ -422,6 +423,7 @@ export const en: Dict = {
   channels: channelsEn,
   aiClients: aiClientsEn,
   legal: legalEn,
+  compare: compareEn,
   footer: {
     tagline: 'Social media scheduling in Arabic and English, for creators, brands and agencies.',
     channelsTitle: 'Channels',
@@ -433,6 +435,7 @@ export const en: Dict = {
           { href: '/ai-agent', label: 'AI agent' },
           { href: '/channels', label: 'Channels' },
           { href: '/pricing', label: 'Pricing' },
+          { href: '/compare', label: 'Compare' },
           ...(REFERRAL_PROGRAM ? [{ href: '/referral', label: 'Invite & earn' }] : []),
           { href: SIGN_UP_URL, label: 'Start free trial' },
           { href: SIGN_IN_URL, label: 'Sign in' },

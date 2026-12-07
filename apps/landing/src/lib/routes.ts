@@ -1,6 +1,7 @@
 import type { Lang } from '@/content/types';
 import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
+import { COMPETITORS } from './compare';
 import { REFERRAL_PROGRAM, SITE_URL } from './config';
 
 /** Paths of the pages that exist in both languages, without the /ar prefix. */
@@ -15,6 +16,8 @@ export const PATHS = {
   refund: '/refund',
   contact: '/contact',
   deleteAccount: '/delete-account',
+  /** Tadween against other tools; one page per tool in lib/compare.ts. */
+  compare: '/compare',
   /** Invite & earn; only built when REFERRAL_PROGRAM is on. */
   referral: '/referral',
 } as const;
@@ -29,6 +32,14 @@ export const FEATURE_SLUGS = ['calendar', 'board', 'composer', 'media-library', 
 export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 
 export const channelPath = (slug: string) => `${PATHS.channels}/${slug}`;
+export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
+
+/** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
+    scheduler in Arabic, which is what /ar is for. */
+export const ARABIC_SCHEDULER_PATH = '/arabic-social-media-scheduler';
+
+/** Both languages, the default for a page. */
+export const LANGS: Lang[] = ['en', 'ar'];
 /** A tool's section on /features. */
 export const featurePath = (slug: FeatureSlug) => `${PATHS.features}#${slug}`;
 /** AI client pages sit at the top level (/chatgpt, /ar/chatgpt), like Postiz's. lib/clientRoutes.ts
@@ -41,16 +52,19 @@ export const localePath = (lang: Lang, path: string) => (lang === 'ar' ? `/ar${p
 /** The absolute URL of a path that already carries its language prefix ('/' is the home page). */
 export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
 
-/** Every page, for the sitemap. */
-export const ALL_PAGES: { path: string; priority: number }[] = [
+/** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset). */
+export const ALL_PAGES: { path: string; priority: number; langs?: Lang[] }[] = [
   { path: PATHS.home, priority: 1 },
   { path: PATHS.pricing, priority: 0.9 },
   { path: PATHS.features, priority: 0.8 },
   { path: PATHS.agent, priority: 0.8 },
   { path: PATHS.channels, priority: 0.8 },
+  { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ['en'] },
   // The focus networks are equals, so every channel page gets the same priority.
   ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
   ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),
+  { path: PATHS.compare, priority: 0.6 },
+  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7 })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
   ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3 })),
 ];

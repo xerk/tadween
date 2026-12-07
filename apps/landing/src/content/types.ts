@@ -494,8 +494,8 @@ export interface Dict {
     founderOffer: string;
     /** The plan CTA; "{days}" is the plan's trial length from `days`. */
     trial: string;
-    /** The trial length by plural form (Intl.PluralRules); "{n}" is the number. `other`
-        covers any form left out. */
+    /** A number of days by plural form (Intl.PluralRules), for the trial length and the
+        refund window; "{n}" is the number. `other` covers any form left out. */
     days: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
     /** The plan CTA when a plan has no trial. */
     subscribe: string;
@@ -517,8 +517,8 @@ export interface Dict {
     /** Translations of the app's default plan descriptions (Admin → Plans text is English);
         a description the admin changed shows as written. */
     descriptions: Record<string, string>;
-    /** Short reassurances under the cards. */
-    /** The strip under the plans; "{days}" in a label is the refund window, by plural form. */
+    /** Short reassurances under the cards; "{days}" in a label is the refund window, filled
+        with `days`. */
     trust: { icon: IconName; label: string }[];
     faqTitle: string;
     faq: Faq[];

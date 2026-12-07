@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 /** Metadata for one page in one language: canonical URL, hreflang alternates to its twin,
     Open Graph and Twitter cards. `path` has no language prefix ('' is the home page),
     `og` names the generated card in app/og/[card], and `langs` lists the languages the page
-    exists in (both by default), so a page without a twin declares no alternate. */
+    exists in (both by default), so a page without a twin declares only its own language. */
 export function pageMetadata(t: Dict, { path, title, description, og, langs = LANGS }: { path: string; title: string; description: string; og: string; langs?: Lang[] }): Metadata {
   const languages = Object.fromEntries(langs.map((lang) => [lang, localePath(lang, path)]));
   const url = localePath(t.lang, path);

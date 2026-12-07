@@ -37,6 +37,7 @@ export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
 /** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
     scheduler in Arabic, which is what /ar is for. */
 export const ARABIC_SCHEDULER_PATH = '/arabic-social-media-scheduler';
+export const ARABIC_SCHEDULER_LANGS: Lang[] = ['en'];
 
 /** Both languages, the default for a page. */
 export const LANGS: Lang[] = ['en', 'ar'];
@@ -59,7 +60,7 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[] }[] = [
   { path: PATHS.features, priority: 0.8 },
   { path: PATHS.agent, priority: 0.8 },
   { path: PATHS.channels, priority: 0.8 },
-  { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ['en'] },
+  { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ARABIC_SCHEDULER_LANGS },
   // The focus networks are equals, so every channel page gets the same priority.
   ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
   ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),

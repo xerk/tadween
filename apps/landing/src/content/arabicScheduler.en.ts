@@ -10,7 +10,7 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
     description: 'Write Arabic posts right to left, see them as Facebook, Instagram, LinkedIn and YouTube will show them, and schedule Arabic and English from one calendar.',
   },
   crumb: 'Arabic scheduler',
-  homeLink: 'How Tadween handles Arabic',
+  faqTitle: 'Questions',
   h1: 'Schedule social media posts in Arabic, right to left',
   intro: 'Tadween is a social media scheduler built for Arabic as well as English. The editor and the previews turn right to left as soon as you write Arabic, and the whole app can run in Arabic.',
   problems: {
@@ -31,7 +31,7 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
       'Facebook, Instagram, LinkedIn and YouTube previews are drawn like their feeds, and so are Pinterest and TikTok.',
       'A full Arabic interface, in Tajawal, with English one switch away.',
       'An English post and an Arabic post for the same moment, on the same calendar.',
-      'A signature in Arabic and one in English, inserted where each post needs it.',
+      'A signature in Arabic and one in English; insert the one that matches the post.',
       'An AI agent that writes and schedules posts in Arabic or English.',
     ],
   },
@@ -41,8 +41,8 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
     links: [
       { href: '/features#composer', label: 'The composer and previews', body: 'Write once, adjust the post for each network and preview every version.' },
       { href: '/channels', label: 'Channels', body: 'The networks Tadween publishes to, with each one’s limits.' },
-      { href: '/compare/buffer', label: 'Tadween vs Buffer', body: 'Prices at 5, 15 and 40 channels, and how each one handles Arabic.' },
-      { href: '/ar', label: 'تدوين بالعربية', body: 'The Tadween site in Arabic.' },
+      { href: '/compare/buffer', label: 'Tadween vs Buffer', body: 'Prices at 5, 15 and 40 channels, and Arabic writing in Tadween.' },
+      { href: '/ar', label: 'تدوين بالعربية', body: 'The Tadween site in Arabic.', lang: 'ar' },
     ],
   },
   faq: [

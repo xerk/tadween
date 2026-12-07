@@ -128,6 +128,7 @@ export const en: Dict = {
     title: 'Arabic, done properly',
     sub: 'Write in Arabic and the editor and the previews turn right to left on their own. The whole interface speaks Arabic too, in Tajawal, the same face as this page.',
     bullets: ['Right-to-left editing and previews on every network', 'A full Arabic interface, and English when you switch', 'An English post and an Arabic post for the same moment'],
+    more: { href: '/arabic-social-media-scheduler', label: 'How Tadween handles Arabic' },
   },
   agentTeaser: {
     eyebrow: 'AI agent',

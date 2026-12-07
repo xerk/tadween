@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { arabicSchedulerEn } from '@/content/arabicScheduler.en';
 import type { ChatDemo, Dict, Faq } from '@/content/types';
 import { AI_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
 import { LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
-import { ARABIC_SCHEDULER_PATH, PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
+import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
 import { Accordion } from './Accordion';
 import { CalendarDemo } from './CalendarDemo';
@@ -209,9 +208,9 @@ export function ArabicSection({ t }: { t: Dict }) {
           </h2>
           <p className="t-body">{t.arabic.sub}</p>
           <CheckList items={t.arabic.bullets} />
-          {t.lang === 'en' ? (
-            <a className="pz-more-link" href={ARABIC_SCHEDULER_PATH}>
-              {arabicSchedulerEn.homeLink}
+          {t.arabic.more ? (
+            <a className="pz-more-link" href={t.arabic.more.href}>
+              {t.arabic.more.label}
               <Icon name="arrow-right" className="pz-flip-rtl" />
             </a>
           ) : null}

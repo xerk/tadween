@@ -10,7 +10,8 @@ import { ThemeToggle } from './ThemeToggle';
 /** The site bar: logo, the four main pages (AI agent opens a small menu of the AI tool
     pages, with their marks), the language switch, theme, sign in and trial.
     Below 960px the links move into a sheet that the menu button opens (NavController).
-    `altHref` is the same page in the other language; `current` is this page's path. */
+    `altHref` is the same page in the other language (its home page when this page has no
+    twin); `current` is this page's path. */
 export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; current: string }) {
   const lp = (path: string) => localePath(t.lang, path);
   const here = (href: string) => (current === href ? 'page' : current.startsWith(`${href}/`) ? 'true' : undefined);

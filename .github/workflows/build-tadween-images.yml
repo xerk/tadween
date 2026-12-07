@@ -61,15 +61,23 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      # The app shows the version, not the image tag
+      # The app shows the version, not the image tag. The repository secret
+      # SENTRY_AUTH_TOKEN (an org:ci token) uploads the frontend source maps to
+      # Sentry under the same version; without it the build skips the upload.
       - name: Build and push the app
         env:
           VERSION: ${{ needs.version.outputs.version }}
           IMAGE_TAG: ${{ needs.version.outputs.tag }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           docker buildx build --platform linux/amd64 \
             -f Dockerfile.dev \
             --build-arg NEXT_PUBLIC_VERSION="$VERSION" \
+            --build-arg NEXT_PUBLIC_GTM_ID=GTM-NBHBK5BD \
+            --build-arg SENTRY_ORG=xerk-llc \
+            --build-arg SENTRY_PROJECT=tadween-frontend \
+            --build-arg SENTRY_RELEASE="$VERSION" \
+            --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
             --provenance=false --sbom=false \
             -t ghcr.io/${{ github.repository_owner }}/tadween-app:"$IMAGE_TAG" \
             -t ghcr.io/${{ github.repository_owner }}/tadween-app:latest \

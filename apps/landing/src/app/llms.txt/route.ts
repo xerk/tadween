@@ -1,12 +1,13 @@
 import { ar } from '@/content/ar';
 import { arabicSchedulerEn } from '@/content/arabicScheduler.en';
+import { guidesAr } from '@/content/guides.ar';
 import { en } from '@/content/en';
 import type { Dict } from '@/content/types';
 import { AI_CLIENTS } from '@/lib/aiClients';
 import { CHANNELS } from '@/lib/channels';
 import { COMPETITORS } from '@/lib/compare';
-import { guidesIn } from '@/lib/guides';
 import { APP_URL } from '@/lib/config';
+import { guidesIn } from '@/lib/guides';
 import { ARABIC_SCHEDULER_PATH, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, siteUrl } from '@/lib/routes';
 
 // /llms.txt (llmstxt.org): a short map of the site for AI assistants and agents, built from
@@ -56,7 +57,7 @@ export function GET() {
     link(name(ar.meta.agent.title), url(ar, PATHS.agent)),
     link(name(ar.meta.pricingTitle), url(ar, PATHS.pricing)),
     ...COMPETITORS.map((c) => link(name(ar.compare.items[c.slug].title), url(ar, comparePath(c.slug)))),
-    ...guidesIn('ar').map((g) => link(name(ar.guides!.items[g.slug].title), url(ar, guidePath(g.slug)), ar.guides!.items[g.slug].description)),
+    ...guidesIn('ar').map((g) => link(name(guidesAr.items[g.slug].title), url(ar, guidePath(g.slug)))),
     '',
     '## Optional',
     '',

@@ -2,10 +2,11 @@ import type { Lang } from '@/content/types';
 import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
 import { COMPETITORS } from './compare';
-import { GUIDES } from './guides';
 import { REFERRAL_PROGRAM, SITE_URL } from './config';
+import { GUIDES } from './guides';
 
-/** Paths of the pages that exist in both languages, without the /ar prefix. */
+/** Paths of the pages, without the /ar prefix. Most exist in both languages; ALL_PAGES lists the
+    languages of those that don't. */
 export const PATHS = {
   home: '',
   features: '/features',
@@ -38,8 +39,9 @@ export const channelPath = (slug: string) => `${PATHS.channels}/${slug}`;
 export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
 export const guidePath = (slug: string) => `${PATHS.resources}/${slug}`;
 
-/** The languages that have guides: the guides index exists only in those. */
-export const GUIDE_LANGS: Lang[] = [...new Set(GUIDES.map((g) => g.lang))];
+/** The languages with a guides index (and a dictionary `guides`). Add one only together with
+    its index route and its first guide, or the sitemap would list a missing page. */
+export const GUIDE_LANGS: Lang[] = ['ar'];
 
 /** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
     scheduler in Arabic, which is what /ar is for. */

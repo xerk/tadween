@@ -423,6 +423,8 @@ export interface GuideCopy {
   description: string;
   h1: string;
   intro: string;
+  /** One line for the guides index card. */
+  blurb: string;
   /** The answer in two or three sentences, before the details. */
   summary: string;
   /** In reading order; `id` is the anchor the contents list links to. A section can hold

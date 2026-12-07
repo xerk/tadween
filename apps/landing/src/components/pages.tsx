@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import type { ArabicSchedulerCopy, ChannelCopy, Dict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
+import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientKind } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
-import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
+import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
 import { article, breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView } from '@/lib/plans';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
@@ -1427,9 +1427,9 @@ export function ArabicSchedulerPage({ t, c }: { t: Dict; c: ArabicSchedulerCopy 
   );
 }
 
-/** The guides index for one language: a card per guide written in it. */
-export function GuidesIndexPage({ t }: { t: Dict }) {
-  const g = t.guides!;
+/** The guides index for one language: a card per guide written in it. `g` is that language's
+    guides copy (Dict.guides), passed in like the Arabic scheduler page's. */
+export function GuidesIndexPage({ t, g }: { t: Dict; g: GuidesDict }) {
   const crumbs = trail(t, { name: g.page.crumb, href: localePath(t.lang, PATHS.resources) });
   return (
     <Shell t={t} path={PATHS.resources} langs={GUIDE_LANGS} jsonLd={[trailLd(crumbs)]}>
@@ -1439,7 +1439,7 @@ export function GuidesIndexPage({ t }: { t: Dict }) {
           <ul className="pz-chcards" data-stagger>
             {guidesIn(t.lang).map((guide) => (
               <li key={guide.slug}>
-                <LinkCard href={localePath(t.lang, guidePath(guide.slug))} title={g.items[guide.slug].h1} body={g.items[guide.slug].description} />
+                <LinkCard href={localePath(t.lang, guidePath(guide.slug))} title={g.items[guide.slug].h1} body={g.items[guide.slug].blurb} />
               </li>
             ))}
           </ul>
@@ -1453,9 +1453,8 @@ export function GuidesIndexPage({ t }: { t: Dict }) {
 /** One guide, in the legal pages' article layout: when it was updated, the short answer, the
     contents, the sections, its sources with the date each was read, the FAQ and a link to the
     channel page it explains. */
-export function GuidePage({ t, slug }: { t: Dict; slug: string }) {
+export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string }) {
   const facts = guideBySlug(slug)!;
-  const g = t.guides!;
   const copy = g.items[slug];
   const path = guidePath(slug);
   const crumbs = trail(t, { name: g.page.crumb, href: localePath(t.lang, PATHS.resources) }, { name: copy.h1, href: localePath(t.lang, path) });

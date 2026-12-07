@@ -87,7 +87,7 @@ export function Hero({ t }: { t: Dict }) {
             <Eyebrow icon="sparkles">{t.hero.eyebrow}</Eyebrow>
           </span>
           {rtl ? (
-            <h1 id="hero-title" className="t-hero" data-hero-in>
+            <h1 id="hero-title" className="t-hero" data-hero-in="rise">
               {t.hero.title}
             </h1>
           ) : (
@@ -97,7 +97,7 @@ export function Hero({ t }: { t: Dict }) {
               </span>
             </h1>
           )}
-          <p className="t-lead" data-hero-in>
+          <p className="t-lead" data-hero-in="rise">
             {t.hero.sub}
           </p>
           <div data-hero-in>
@@ -468,10 +468,10 @@ export function PageHead({ t, title, sub, eyebrow, crumbs, badge, children }: { 
           ) : null}
           {badge}
           {eyebrow ? <span data-hero-in>{eyebrow}</span> : null}
-          <h1 className="display" data-hero-in>
+          <h1 className="display" data-hero-in="rise">
             {title}
           </h1>
-          <p className="t-lead" data-hero-in>
+          <p className="t-lead" data-hero-in="rise">
             {sub}
           </p>
           {children ? <div data-hero-in>{children}</div> : null}

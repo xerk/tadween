@@ -1,7 +1,7 @@
 import type { Lang } from '@/content/types';
 import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
-import { REFERRAL_PROGRAM } from './config';
+import { REFERRAL_PROGRAM, SITE_URL } from './config';
 
 /** Paths of the pages that exist in both languages, without the /ar prefix. */
 export const PATHS = {
@@ -20,7 +20,7 @@ export const PATHS = {
 } as const;
 
 /** The legal pages, in the order the footer lists them. */
-export const LEGAL_PAGES = ['terms', 'privacy', 'refund', 'contact', 'deleteAccount'] as const;
+export const LEGAL_PAGES = ['terms', 'privacy', 'refund', 'deleteAccount', 'contact'] as const;
 export type LegalPageKey = (typeof LEGAL_PAGES)[number];
 
 /** The tools, in the order /features and the home page list them. Each is a section of
@@ -37,6 +37,9 @@ export const clientPath = (slug: string) => `/${slug}`;
 
 /** The URL of a page in one language: English has no prefix, Arabic lives under /ar. */
 export const localePath = (lang: Lang, path: string) => (lang === 'ar' ? `/ar${path}` : path || '/');
+
+/** The absolute URL of a path that already carries its language prefix ('/' is the home page). */
+export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
 
 /** Every page, for the sitemap. */
 export const ALL_PAGES: { path: string; priority: number }[] = [

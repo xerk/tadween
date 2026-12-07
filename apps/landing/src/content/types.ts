@@ -350,6 +350,8 @@ export interface Dict {
     description: string;
     pricingTitle: string;
     pricingDescription: string;
+    /** What Tadween is, in one sentence: the Organization description in structured data. */
+    organization: string;
     ogLocale: string;
     features: PageMeta;
     agent: PageMeta;
@@ -364,6 +366,9 @@ export interface Dict {
     signIn: string;
     startTrial: string;
     home: string;
+    /** The home page's name as the first breadcrumb and in BreadcrumbList data: the brand
+        alone ("Tadween"), where `home` is the logo link's accessible name. */
+    crumbHome: string;
     switchTo: { label: string; title: string; lang: Lang };
     theme: string;
     menu: string;
@@ -484,10 +489,13 @@ export interface Dict {
     regularYearly: string;
     /** The founder spots left, by plural form like `days`; "{n}" is the number. */
     spotsLeft: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+    /** The founder offer without a count, shown until enough spots are taken for the count
+        to help; "{cap}" is the number of founder spots. */
+    founderOffer: string;
     /** The plan CTA; "{days}" is the plan's trial length from `days`. */
     trial: string;
-    /** The trial length by plural form (Intl.PluralRules); "{n}" is the number. `other`
-        covers any form left out. */
+    /** A number of days by plural form (Intl.PluralRules), for the trial length and the
+        refund window; "{n}" is the number. `other` covers any form left out. */
     days: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
     /** The plan CTA when a plan has no trial. */
     subscribe: string;
@@ -509,7 +517,8 @@ export interface Dict {
     /** Translations of the app's default plan descriptions (Admin → Plans text is English);
         a description the admin changed shows as written. */
     descriptions: Record<string, string>;
-    /** Short reassurances under the cards. */
+    /** Short reassurances under the cards; "{days}" in a label is the refund window, filled
+        with `days`. */
     trust: { icon: IconName; label: string }[];
     faqTitle: string;
     faq: Faq[];

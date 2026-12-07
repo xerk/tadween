@@ -1,6 +1,7 @@
 import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
+import { compareAr } from './compare.ar';
 import { featuresAr } from './features.ar';
 import { legalAr } from './legal.ar';
 import type { Dict } from './types';
@@ -426,6 +427,7 @@ export const ar: Dict = {
   channels: channelsAr,
   aiClients: aiClientsAr,
   legal: legalAr,
+  compare: compareAr,
   footer: {
     tagline: 'جدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية، لصنّاع المحتوى والعلامات التجارية والوكالات.',
     channelsTitle: 'القنوات',
@@ -437,6 +439,7 @@ export const ar: Dict = {
           { href: '/ar/ai-agent', label: 'الوكيل الذكي' },
           { href: '/ar/channels', label: 'القنوات' },
           { href: '/ar/pricing', label: 'الأسعار' },
+          { href: '/ar/compare', label: 'مقارنات' },
           ...(REFERRAL_PROGRAM ? [{ href: '/ar/referral', label: 'ادعُ واكسب' }] : []),
           { href: SIGN_UP_URL, label: 'ابدأ التجربة المجانية' },
           { href: SIGN_IN_URL, label: 'تسجيل الدخول' },

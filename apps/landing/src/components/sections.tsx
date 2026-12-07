@@ -208,6 +208,12 @@ export function ArabicSection({ t }: { t: Dict }) {
           </h2>
           <p className="t-body">{t.arabic.sub}</p>
           <CheckList items={t.arabic.bullets} />
+          {t.arabic.more ? (
+            <a className="pz-more-link" href={t.arabic.more.href}>
+              {t.arabic.more.label}
+              <Icon name="arrow-right" className="pz-flip-rtl" />
+            </a>
+          ) : null}
         </div>
         <div className="pz-zoomable" data-reveal>
           <Shot t={t} id="composer-arabic" />

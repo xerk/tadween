@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import type { ChannelCopy, Dict, LegalBlock, LegalValueKey } from '@/content/types';
+import type { ArabicSchedulerCopy, ChannelCopy, Dict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientKind } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
+import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
-import { loadPricing } from '@/lib/plans';
-import { FEATURE_SLUGS, LEGAL_PAGES, PATHS, channelPath, clientPath, localePath, type LegalPageKey } from '@/lib/routes';
+import { loadPricing, type PlanView } from '@/lib/plans';
+import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
+import { fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import { JsonLd } from './JsonLd';
 import { LandingMotion } from './LandingMotion';
@@ -18,16 +20,18 @@ import { AgentChat, AgentTeaser, AllFeatures, ArabicSection, CheckList, CTA, Eye
 import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
-    and the motion engine. `path` has no language prefix. */
-function Shell({ t, path, children, jsonLd }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[] }) {
+    and the motion engine. `path` has no language prefix; `langs` lists the languages the page
+    exists in, and a page without a twin switches to the other language's home page. */
+function Shell({ t, path, children, jsonLd, langs = LANGS }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[]; langs?: Lang[] }) {
   const other = t.lang === 'ar' ? 'en' : 'ar';
+  const altHref = localePath(other, langs.includes(other) ? path : PATHS.home);
   return (
     <div className={cx('pz-landing', t.lang === 'ar' && 'is-ar')} data-landing>
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <a className="pz-skip" href="#main">
         {t.skip}
       </a>
-      <LandingNav t={t} altHref={localePath(other, path)} current={localePath(t.lang, path)} />
+      <LandingNav t={t} altHref={altHref} current={localePath(t.lang, path)} />
       <main id="main">{children}</main>
       <Footer t={t} />
       <LandingMotion />
@@ -704,6 +708,50 @@ function StepTop({ t, n, label, meta, live }: { t: Dict; n: number; label: strin
 }
 
 /** A table cell: addresses are code, always left to right. */
+/** A comparison table: `head` names the columns, the first being the row labels. Used by the
+    AI client pages and the /compare pages. */
+function CompareTable({ head, rows }: { head: ReactNode[]; rows: { label: string; cells: ReactNode[] }[] }) {
+  return (
+    <div className="pz-compare-scroll" data-reveal>
+      <table className="pz-compare-table is-text">
+        <thead>
+          <tr>
+            {head.map((h, i) => (
+              <th key={i} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              {row.cells.map((c, i) => (
+                <td key={i}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A link card with a title and one line, in the channel cards' style; `lang` marks a page in
+    the other language. */
+function LinkCard({ href, title, body, lang }: { href: string; title: string; body: string; lang?: Lang }) {
+  return (
+    <a className="pz-chcard" href={href} {...(lang ? { lang, dir: lang === 'ar' ? 'rtl' : 'ltr', hrefLang: lang } : {})}>
+      <span>
+        <strong>{title}</strong>
+        <span>{body}</span>
+      </span>
+      <Icon name="chevron-right" className="pz-flip-rtl pz-muted" />
+    </a>
+  );
+}
+
 const CompareCell = ({ text }: { text: string }) =>
   text.startsWith('{api}') ? (
     <code dir="ltr" className="pz-inline-code">
@@ -875,31 +923,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
         <section className="pz-sec" aria-labelledby="compare-title">
           <div className="pz-container">
             <SectionHead id="compare-title" start title={copy.compare.title} sub={copy.compare.sub} />
-            <div className="pz-compare-scroll" data-reveal>
-              <table className="pz-compare-table is-text">
-                <thead>
-                  <tr>
-                    {copy.compare.head.map((h, i) => (
-                      <th key={i} scope="col">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {copy.compare.rows.map(([label, ...cells]) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      {cells.map((c, i) => (
-                        <td key={i}>
-                          <CompareCell text={c} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CompareTable head={copy.compare.head} rows={copy.compare.rows.map(([label, ...cells]) => ({ label, cells: cells.map((c) => <CompareCell text={c} />) }))} />
             <p className="pz-fine pz-aifine">{copy.compare.note}</p>
             {facts.methods.slice(1).map((m) => {
               const words = copy.methods[m.auth]!;
@@ -1183,6 +1207,211 @@ export function LegalPage({ t, page }: { t: Dict; page: LegalPageKey }) {
           </div>
         </div>
       </section>
+    </Shell>
+  );
+}
+
+/** The /compare index: a card per tool in lib/compare.ts. */
+export function CompareIndexPage({ t }: { t: Dict }) {
+  const c = t.compare;
+  const crumbs = trail(t, { name: c.page.crumb, href: localePath(t.lang, PATHS.compare) });
+  return (
+    <Shell t={t} path={PATHS.compare} jsonLd={[trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={c.index.title} sub={c.index.sub} />
+      <section className="pz-sec" aria-label={c.index.title}>
+        <div className="pz-container">
+          <ul className="pz-chcards" data-stagger>
+            {COMPETITORS.map((x) => (
+              <li key={x.slug}>
+                <LinkCard href={localePath(t.lang, comparePath(x.slug))} title={c.items[x.slug].h1} body={c.items[x.slug].blurb} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+/** One comparison: who should pick which, the features side by side, what each costs at the
+    sizes in lib/compare.ts (Tadween's prices from the live plans, the other tool's from its
+    pricing page), the longer sections, the FAQ and where the facts came from. */
+export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
+  const facts = competitorBySlug(slug)!;
+  const copy = t.compare.items[slug];
+  const p = t.compare.page;
+  const pricing = await loadPricing();
+  const crumbs = trail(t, { name: p.crumb, href: localePath(t.lang, PATHS.compare) }, { name: facts.name, href: localePath(t.lang, comparePath(slug)) });
+  const fmt = new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 });
+  const [cheapest, team] = [facts.plans[0], facts.plans[facts.plans.length - 1]];
+  // The other tool's numbers, typed once in lib/compare.ts.
+  const fill = (s: string) =>
+    Object.entries({
+      name: facts.name,
+      trial: facts.trialDays,
+      freeChannels: facts.free?.channels ?? 0,
+      freePosts: facts.free?.scheduledPerChannel ?? 0,
+      essentials: cheapest.perChannelMonthly,
+      essentialsYearly: cheapest.perChannelYearly,
+      teamYearly: team.perChannelYearly,
+    }).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, typeof v === 'number' ? fmt.format(v) : v), s);
+  const usd = (n: number) => (
+    <bdi dir="ltr" className="pz-usd">
+      ${fmt.format(n)}
+    </bdi>
+  );
+  const founderOpen = pricing.founder.open && pricing.founder.cap > 0 && pricing.plans.some((plan) => plan.founderPrice);
+  const limit = (plan: PlanView, key: 'channels' | 'team') => plan.featureItems.find((f) => f.key === key)?.value ?? 0;
+  // The cheapest Tadween plan with enough channels and people (team 0 = just you, -1 = unlimited).
+  const tadweenPlan = (size: (typeof COMPARE_SIZES)[number]) =>
+    [...pricing.plans]
+      .sort((a, b) => a.usd.monthly - b.usd.monthly)
+      .find((plan) => {
+        const channels = limit(plan, 'channels');
+        const seats = limit(plan, 'team');
+        return (channels < 0 || channels >= size.channels) && (size.people < 0 ? seats < 0 : seats < 0 || Math.max(seats, 1) >= size.people);
+      });
+  const theirPlan = (size: (typeof COMPARE_SIZES)[number]) => facts.plans.find((plan) => plan.users < 0 || (size.people > 0 && plan.users >= size.people))!;
+  const tadweenCell = (plan: PlanView | undefined) =>
+    !plan
+      ? '—'
+      : plan.founderPrice && founderOpen
+        ? fillAll(p.tadweenCell, { price: usd(plan.usd.monthly), plan: plan.name, regular: usd(plan.list.monthly), cap: fmt.format(pricing.founder.cap) })
+        : fillAll(p.tadweenCellRegular, { price: usd(plan.usd.monthly), plan: plan.name });
+  const faq = copy.faq.map((f) => ({ title: fill(f.title), content: fill(f.content) }));
+  const date = new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(facts.source.checked));
+  return (
+    <Shell t={t} path={comparePath(slug)} jsonLd={[faqPage(faq), trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={copy.h1} sub={copy.intro}>
+        <TrialButtons t={t} primary={p.start} />
+      </PageHead>
+      <section className="pz-sec" aria-label={`${copy.chooseThem.title} · ${copy.chooseUs.title}`}>
+        <div className="pz-container">
+          <div className="pz-formats">
+            {[copy.chooseThem, copy.chooseUs].map((side) => (
+              <div key={side.title} data-reveal>
+                <h2 className="t-h3">{side.title}</h2>
+                <CheckList items={side.items.map(fill)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="pz-sec" aria-labelledby="compare-title">
+        <div className="pz-container">
+          <SectionHead id="compare-title" start title={copy.compare.title} sub={copy.compare.sub} />
+          <CompareTable head={copy.compare.head} rows={copy.compare.rows.map(([label, ...cells]) => ({ label, cells: cells.map(fill) }))} />
+          <p className="pz-fine pz-aifine">{copy.compare.note}</p>
+        </div>
+      </section>
+      <section className="pz-sec" aria-labelledby="prices-title">
+        <div className="pz-container">
+          <SectionHead id="prices-title" start title={copy.pricing.title} sub={copy.pricing.sub} />
+          <CompareTable
+            head={p.pricingHead.map(fill)}
+            rows={COMPARE_SIZES.map((size, i) => {
+              const theirs = theirPlan(size);
+              return {
+                label: copy.pricing.sizes[i],
+                cells: [tadweenCell(tadweenPlan(size)), fillAll(p.themCell, { price: usd(theirs.perChannelMonthly * size.channels), plan: theirs.name, n: fmt.format(size.channels), each: usd(theirs.perChannelMonthly) })],
+              };
+            })}
+          />
+          <p className="pz-fine pz-aifine">
+            {fill(copy.pricing.note)}
+            {pricing.yearlyDiscountPercent > 0 ? ` ${p.yearlyNote.replace('{pct}', fmt.format(pricing.yearlyDiscountPercent))}` : null}
+            {founderOpen ? ` ${p.founderNote.replace('{cap}', fmt.format(pricing.founder.cap))}` : null}
+          </p>
+        </div>
+      </section>
+      {copy.sections.map((section, i) => (
+        <section key={section.title} className="pz-sec is-tight" aria-labelledby={`compare-s${i}`}>
+          <div className="pz-container is-narrow pz-row-copy" data-reveal>
+            <h2 id={`compare-s${i}`} className="t-h3">
+              {section.title}
+            </h2>
+            {section.body.map((para) => (
+              <p key={para} className="t-body">
+                {fill(para)}
+              </p>
+            ))}
+          </div>
+        </section>
+      ))}
+      <FaqSection id="faq" title={p.faqTitle} items={faq} />
+      <section className="pz-sec is-tight" aria-label={p.about}>
+        <div className="pz-container is-narrow">
+          <p className="pz-fine">
+            {fillAll(fill(p.disclosure), {
+              date,
+              source: (
+                <a href={facts.source.url} rel="nofollow noopener" target="_blank">
+                  {fill(p.sourceLabel)}
+                </a>
+              ),
+              contact: <a href={localePath(t.lang, PATHS.contact)}>{p.contactLabel}</a>,
+            })}
+          </p>
+        </div>
+      </section>
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+/** The English page about writing and scheduling in Arabic (no Arabic twin). */
+export function ArabicSchedulerPage({ t, c }: { t: Dict; c: ArabicSchedulerCopy }) {
+  const crumbs = trail(t, { name: c.crumb, href: ARABIC_SCHEDULER_PATH });
+  return (
+    <Shell t={t} path={ARABIC_SCHEDULER_PATH} langs={ARABIC_SCHEDULER_LANGS} jsonLd={[faqPage(c.faq), trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={c.h1} sub={c.intro}>
+        <TrialButtons t={t} />
+      </PageHead>
+      <section className="pz-sec" aria-labelledby="problems-title">
+        <div className="pz-container">
+          <SectionHead id="problems-title" title={c.problems.title} sub={c.problems.sub} />
+          <ul className="pz-checks" data-stagger>
+            {c.problems.items.map((item) => (
+              <li key={item.title}>
+                <span className="pz-tile-ic">
+                  <Icon name="circle-alert" size={20} />
+                </span>
+                <strong>{item.title}</strong>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="pz-sec is-band" aria-labelledby="how-title">
+        <div className="pz-container pz-ar-band">
+          <div className="pz-row-copy" data-reveal>
+            <h2 id="how-title" className="t-h2">
+              {c.how.title}
+            </h2>
+            <p className="t-body">{c.how.sub}</p>
+            <CheckList items={c.how.points} />
+          </div>
+          <div className="pz-zoomable" data-reveal>
+            <Shot t={t} id="composer-arabic" />
+          </div>
+        </div>
+      </section>
+      <section className="pz-sec" aria-labelledby="next-title">
+        <div className="pz-container">
+          <SectionHead id="next-title" title={c.next.title} sub={c.next.sub} />
+          <ul className="pz-chcards" data-stagger>
+            {c.next.links.map((link) => (
+              <li key={link.href}>
+                <LinkCard href={link.href} title={link.label} body={link.body} lang={link.lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <FaqSection id="faq" title={c.faqTitle} items={c.faq} />
+      <CTA t={t} />
     </Shell>
   );
 }

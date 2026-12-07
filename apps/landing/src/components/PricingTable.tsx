@@ -1,23 +1,15 @@
 'use client';
 
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Dict } from '@/content/types';
 import { LEGAL, SIGN_UP_URL } from '@/lib/config';
 import { CARD_ROWS, CREDIT_PACK_FROM_USD, FEATURE_KEYS, FOUNDER_COUNT_AFTER, type FeatureKey, type Pricing, type PlanView } from '@/lib/plans';
 import { Accordion } from './Accordion';
+import { fill } from './fill';
 import { Icon, cx } from './Icon';
 import { Segmented } from './Segmented';
 
 type Period = 'monthly' | 'yearly';
-
-/** "{name}" in a template replaced with a node (an amount kept left-to-right in Arabic). */
-const fill = (template: string, name: string, node: ReactNode) =>
-  template.split(`{${name}}`).map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 ? node : null}
-      {part}
-    </Fragment>
-  ));
 
 /** One row of the cards: a generated feature line every plan shows in the same place. */
 interface Row {

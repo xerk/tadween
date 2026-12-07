@@ -6,6 +6,7 @@ import { en } from '@/content/en';
 import { AI_CLIENTS, clientBySlug } from '@/lib/aiClients';
 import { CHANNELS, channelBySlug } from '@/lib/channels';
 import { COMPETITORS, competitorBySlug } from '@/lib/compare';
+import { GUIDES, guideBySlug } from '@/lib/guides';
 
 // Open Graph cards, one per page, drawn at build time (1200×630 PNG at /og/<card>.png).
 // The text is English for both languages: the image renderer can't shape Arabic script,
@@ -27,11 +28,12 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   'delete-account': { eyebrow: 'Account', title: en.legal.deleteAccount.title },
   referral: { eyebrow: en.referral.name, title: en.referral.title },
   compare: { eyebrow: en.compare.page.crumb, title: en.compare.index.title },
+  resources: { eyebrow: 'Guides', title: 'Step-by-step guides to scheduling social media posts' },
   'arabic-social-media-scheduler': { eyebrow: 'Arabic', title: arabicSchedulerEn.h1 },
 };
 
 export function generateStaticParams() {
-  return [...Object.keys(PAGES), ...CHANNELS.map((c) => `channel-${c.slug}`), ...AI_CLIENTS.map((c) => `client-${c.slug}`), ...COMPETITORS.map((c) => `compare-${c.slug}`)].map((card) => ({ card: `${card}.png` }));
+  return [...Object.keys(PAGES), ...CHANNELS.map((c) => `channel-${c.slug}`), ...AI_CLIENTS.map((c) => `client-${c.slug}`), ...COMPETITORS.map((c) => `compare-${c.slug}`), ...GUIDES.map((g) => `guide-${g.slug}`)].map((card) => ({ card: `${card}.png` }));
 }
 
 const asset = async (file: string, type: string) =>
@@ -42,13 +44,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ card: s
   const channel = card.startsWith('channel-') ? channelBySlug(card.slice('channel-'.length)) : undefined;
   const client = card.startsWith('client-') ? clientBySlug(card.slice('client-'.length)) : undefined;
   const competitor = card.startsWith('compare-') ? competitorBySlug(card.slice('compare-'.length)) : undefined;
+  const guide = card.startsWith('guide-') ? guideBySlug(card.slice('guide-'.length)) : undefined;
   const page = channel
     ? { eyebrow: channel.name, title: en.channels.items[channel.slug].h1 }
     : client
       ? { eyebrow: en.aiClients.page.eyebrow.replaceAll('{name}', client.name), title: en.aiClients.items[client.slug].h1 }
       : competitor
         ? { eyebrow: en.compare.page.crumb, title: en.compare.items[competitor.slug].h1 }
-        : PAGES[card];
+        : guide
+          ? guide.og
+          : PAGES[card];
   const logo = await asset('logo.svg', 'image/svg+xml');
   const icon = channel ? await asset(channel.icon.replace(/^\//, ''), 'image/png') : null;
 

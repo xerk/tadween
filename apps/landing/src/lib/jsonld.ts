@@ -81,6 +81,25 @@ export function faqPage(items: Faq[]) {
   };
 }
 
+/** A guide: written and published by the organization, in one language. `path` is the page's
+    own URL path; `image` its Open Graph card. */
+export function article({ path, headline, description, lang, published, updated, image }: { path: string; headline: string; description: string; lang: string; published: string; updated: string; image: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    inLanguage: lang,
+    datePublished: published,
+    dateModified: updated,
+    url: siteUrl(path),
+    mainEntityOfPage: siteUrl(path),
+    image: siteUrl(image),
+    author: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
 /** `path` is the page's own URL path (already prefixed with /ar for Arabic). */
 export function breadcrumbs(items: { name: string; path: string }[]) {
   return {

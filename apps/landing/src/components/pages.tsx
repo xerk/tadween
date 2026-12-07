@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
-import type { ArabicSchedulerCopy, ChannelCopy, Dict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
+import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientKind } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
-import { breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
+import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
+import { article, breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView } from '@/lib/plans';
-import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, localePath, type LegalPageKey } from '@/lib/routes';
+import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
 import { fillAll } from './fill';
@@ -498,6 +499,8 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
   const crumbs = trail(t, { name: t.footer.channelsTitle, href: localePath(t.lang, PATHS.channels) }, { name: networkName(t, facts.slug), href: localePath(t.lang, channelPath(slug)) });
   const faq = channelFaq(t, facts, copy);
   const comments = facts.comments === true ? p.commentsValue.yes : facts.comments === 'text-only' ? p.commentsValue.text : p.commentsValue.no;
+  // The guide that explains this network, in this language, when there is one.
+  const guide = GUIDES.find((g) => g.channel === slug && g.lang === t.lang);
   const fill = fillChannel(t, facts);
   return (
     <Shell t={t} path={channelPath(slug)} jsonLd={[faqPage(faq), trailLd(crumbs)]}>
@@ -553,6 +556,14 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
             </div>
           </dl>
           {copy.limitNote ? <p className="pz-fine pz-center-text">{copy.limitNote}</p> : null}
+          {guide && t.guides ? (
+            <p className="pz-center-text">
+              <a className="pz-more-link" href={localePath(t.lang, guidePath(guide.slug))}>
+                {t.guides.page.guideLink.replace('{title}', t.guides.items[guide.slug].h1)}
+                <Icon name="arrow-right" className="pz-flip-rtl" />
+              </a>
+            </p>
+          ) : null}
           <div className="pz-formats pz-formats-gap">
             <div data-reveal>
               <h3 className="t-h3">{p.formatsTitle}</h3>
@@ -1411,6 +1422,116 @@ export function ArabicSchedulerPage({ t, c }: { t: Dict; c: ArabicSchedulerCopy 
         </div>
       </section>
       <FaqSection id="faq" title={c.faqTitle} items={c.faq} />
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+/** The guides index for one language: a card per guide written in it. `g` is that language's
+    guides copy (Dict.guides), passed in like the Arabic scheduler page's. */
+export function GuidesIndexPage({ t, g }: { t: Dict; g: GuidesDict }) {
+  const crumbs = trail(t, { name: g.page.crumb, href: localePath(t.lang, PATHS.resources) });
+  return (
+    <Shell t={t} path={PATHS.resources} langs={GUIDE_LANGS} jsonLd={[trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={g.index.title} sub={g.index.sub} />
+      <section className="pz-sec" aria-label={g.index.title}>
+        <div className="pz-container">
+          <ul className="pz-chcards" data-stagger>
+            {guidesIn(t.lang).map((guide) => (
+              <li key={guide.slug}>
+                <LinkCard href={localePath(t.lang, guidePath(guide.slug))} title={g.items[guide.slug].h1} body={g.items[guide.slug].blurb} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+/** One guide, in the legal pages' article layout: when it was updated, the short answer, the
+    contents, the sections, its sources with the date each was read, the FAQ and a link to the
+    channel page it explains. */
+export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string }) {
+  const facts = guideBySlug(slug)!;
+  const copy = g.items[slug];
+  const path = guidePath(slug);
+  const crumbs = trail(t, { name: g.page.crumb, href: localePath(t.lang, PATHS.resources) }, { name: copy.h1, href: localePath(t.lang, path) });
+  const day = (d: string) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d));
+  const ld = article({ path: localePath(t.lang, path), headline: copy.h1, description: copy.description, lang: facts.lang, published: facts.published, updated: facts.updated, image: `/og/guide-${slug}.png` });
+  return (
+    <Shell t={t} path={path} langs={[facts.lang]} jsonLd={[ld, faqPage(copy.faq), trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={copy.h1} sub={copy.intro}>
+        <TrialButtons t={t} primary={g.page.start} />
+      </PageHead>
+      <section className="pz-sec" aria-label={copy.h1}>
+        <div className="pz-container is-narrow">
+          <p className="pz-legal-updated">{g.page.updated.replace('{date}', day(facts.updated))}</p>
+          <p className="pz-legal-note">
+            <strong>{g.page.summary}: </strong>
+            {copy.summary}
+          </p>
+          <nav className="pz-legal-toc" aria-labelledby="guide-toc">
+            <h2 id="guide-toc">{g.page.contents}</h2>
+            <ol>
+              {copy.sections.map((s) => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`}>{s.title}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div className="pz-legal-body">
+            {copy.sections.map((s) => (
+              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+                <h2 id={`${s.id}-title`}>{s.title}</h2>
+                {s.body?.map((para) => (
+                  <p key={para}>{para}</p>
+                ))}
+                {s.steps ? (
+                  <ol>
+                    {s.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                ) : null}
+                {s.points ? (
+                  <ul>
+                    {s.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {s.table ? <CompareTable head={s.table.head} rows={s.table.rows.map(([label, ...cells]) => ({ label, cells }))} /> : null}
+              </section>
+            ))}
+            <section id="sources" aria-labelledby="sources-title">
+              <h2 id="sources-title">{g.page.sources}</h2>
+              <ul>
+                {facts.sources.map((src) => (
+                  <li key={src.url}>
+                    <a href={src.url} rel="nofollow noopener" target="_blank" lang="en" dir="ltr">
+                      {src.label}
+                    </a>
+                    {' · '}
+                    {g.page.checked.replace('{date}', day(src.checked))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          {facts.channel ? (
+            <p>
+              <a className="pz-more-link" href={localePath(t.lang, channelPath(facts.channel))}>
+                {t.channels.items[facts.channel].h1}
+                <Icon name="arrow-right" className="pz-flip-rtl" />
+              </a>
+            </p>
+          ) : null}
+        </div>
+      </section>
+      <FaqSection id="faq" title={g.page.faqTitle} items={copy.faq} />
       <CTA t={t} />
     </Shell>
   );

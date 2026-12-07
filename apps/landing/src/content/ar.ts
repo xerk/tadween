@@ -3,6 +3,7 @@ import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
 import { compareAr } from './compare.ar';
 import { featuresAr } from './features.ar';
+import { guidesAr } from './guides.ar';
 import { legalAr } from './legal.ar';
 import type { Dict } from './types';
 
@@ -428,6 +429,7 @@ export const ar: Dict = {
   aiClients: aiClientsAr,
   legal: legalAr,
   compare: compareAr,
+  guides: guidesAr,
   footer: {
     tagline: 'جدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية، لصنّاع المحتوى والعلامات التجارية والوكالات.',
     channelsTitle: 'القنوات',
@@ -440,6 +442,7 @@ export const ar: Dict = {
           { href: '/ar/channels', label: 'القنوات' },
           { href: '/ar/pricing', label: 'الأسعار' },
           { href: '/ar/compare', label: 'مقارنات' },
+          { href: '/ar/resources', label: 'أدلة عملية' },
           ...(REFERRAL_PROGRAM ? [{ href: '/ar/referral', label: 'ادعُ واكسب' }] : []),
           { href: SIGN_UP_URL, label: 'ابدأ التجربة المجانية' },
           { href: SIGN_IN_URL, label: 'تسجيل الدخول' },

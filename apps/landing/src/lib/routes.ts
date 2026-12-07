@@ -3,8 +3,10 @@ import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
 import { COMPETITORS } from './compare';
 import { REFERRAL_PROGRAM, SITE_URL } from './config';
+import { GUIDES } from './guides';
 
-/** Paths of the pages that exist in both languages, without the /ar prefix. */
+/** Paths of the pages, without the /ar prefix. Most exist in both languages; ALL_PAGES lists the
+    languages of those that don't. */
 export const PATHS = {
   home: '',
   features: '/features',
@@ -18,6 +20,8 @@ export const PATHS = {
   deleteAccount: '/delete-account',
   /** Tadween against other tools; one page per tool in lib/compare.ts. */
   compare: '/compare',
+  /** Guides; each is written in one language (lib/guides.ts). */
+  resources: '/resources',
   /** Invite & earn; only built when REFERRAL_PROGRAM is on. */
   referral: '/referral',
 } as const;
@@ -33,6 +37,11 @@ export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 
 export const channelPath = (slug: string) => `${PATHS.channels}/${slug}`;
 export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
+export const guidePath = (slug: string) => `${PATHS.resources}/${slug}`;
+
+/** The languages with a guides index (and a dictionary `guides`). Add one only together with
+    its index route and its first guide, or the sitemap would list a missing page. */
+export const GUIDE_LANGS: Lang[] = ['ar'];
 
 /** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
     scheduler in Arabic, which is what /ar is for. */
@@ -66,6 +75,8 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[] }[] = [
   ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),
   { path: PATHS.compare, priority: 0.6 },
   ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7 })),
+  { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS },
+  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang] })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
   ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3 })),
 ];

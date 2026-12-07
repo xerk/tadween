@@ -416,6 +416,43 @@ export interface ArabicSchedulerCopy {
   faq: Faq[];
 }
 
+/** One guide, written in one language (lib/guides.ts says which). Facts about other products
+    come from the pages in its `sources`; claims about Tadween follow the app. */
+export interface GuideCopy {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  /** One line for the guides index card. */
+  blurb: string;
+  /** The answer in two or three sentences, before the details. */
+  summary: string;
+  /** In reading order; `id` is the anchor the contents list links to. A section can hold
+      paragraphs, numbered steps, a list, and a table whose first column labels the rows. */
+  sections: { id: string; title: string; body?: string[]; steps?: string[]; points?: string[]; table?: { head: string[]; rows: string[][] } }[];
+  faq: Faq[];
+}
+
+export interface GuidesDict {
+  /** The guides index. */
+  meta: PageMeta;
+  index: Head;
+  /** Labels every guide shares; "{date}" is a formatted date. */
+  page: {
+    crumb: string;
+    updated: string;
+    summary: string;
+    contents: string;
+    sources: string;
+    checked: string;
+    faqTitle: string;
+    start: string;
+    /** On a channel page, the link to its guide ("{title}"). */
+    guideLink: string;
+  };
+  items: Record<string, GuideCopy>;
+}
+
 export interface Dict {
   lang: Lang;
   dir: 'ltr' | 'rtl';
@@ -612,6 +649,8 @@ export interface Dict {
   aiClients: AiClientsDict;
   legal: LegalCopy;
   compare: CompareDict;
+  /** Guides exist in one language each; a language without any leaves this out. */
+  guides?: GuidesDict;
   footer: {
     tagline: string;
     channelsTitle: string;

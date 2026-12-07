@@ -6,7 +6,7 @@ import { Integrations } from '@gitroom/frontend/components/launches/calendar.con
 import { createRef, RefObject } from 'react';
 import { PostComment } from '@gitroom/frontend/components/new-launch/providers/post-comment.enum';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
-import { omitBy } from 'lodash';
+import { omit, omitBy } from 'lodash';
 
 interface Values {
   id: string;
@@ -151,6 +151,10 @@ interface StoreState {
   setBaseline: () => void;
   serverChecks: ServerCheck[];
   setServerChecks: (serverChecks: ServerCheck[]) => void;
+  // why a channel's settings can't be published yet, set by its settings
+  // component while the reason holds (no message clears it)
+  blockers: Record<string, string>;
+  setBlocker: (id: string, message?: string) => void;
 }
 
 const initialState = {
@@ -177,6 +181,7 @@ const initialState = {
   chars: {},
   baseline: undefined as undefined | string,
   serverChecks: [] as ServerCheck[],
+  blockers: {} as Record<string, string>,
 };
 
 // everything the user can change in the composer, to tell if closing it loses work
@@ -714,6 +719,12 @@ export const useLaunchStore = create<StoreState>()((set) => ({
     set(() => ({
       serverChecks,
     })),
+  setBlocker: (id: string, message?: string) =>
+    set((state) => ({
+      blockers: message
+        ? { ...state.blockers, [id]: message }
+        : omit(state.blockers, id),
+    })),
   setGlobalDelay: (index: number, minutes: number) =>
     set((state) => ({
       global: state.global.map((item, i) =>
@@ -740,3 +751,11 @@ export const hasUnsavedPostChanges = () => {
   const state = useLaunchStore.getState();
   return !!state.baseline && state.baseline !== composerSnapshot(state);
 };
+
+// the first reason a selected channel's settings give for not publishing yet
+export const publishBlocker = (
+  state: Pick<StoreState, 'selectedIntegrations' | 'blockers'>
+) =>
+  state.selectedIntegrations
+    .map((p) => state.blockers[p.integration.id])
+    .find(Boolean);

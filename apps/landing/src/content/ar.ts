@@ -1,7 +1,9 @@
-import { REFERRAL_PROGRAM, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
+import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
+import { compareAr } from './compare.ar';
 import { featuresAr } from './features.ar';
+import { guidesAr } from './guides.ar';
 import { legalAr } from './legal.ar';
 import type { Dict } from './types';
 
@@ -15,11 +17,12 @@ export const ar: Dict = {
   base: '/ar',
   numberLocale: 'ar-EG',
   meta: {
-    title: 'تدوين — جدولة منشورات التواصل الاجتماعي بلغتين',
+    title: 'جدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية | تدوين',
     description:
-      'خطّط منشوراتك على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، وعاين كل منشور كما ستعرضه شبكته، وانشره في الساعة التي تختارها. بالعربية والإنجليزية، من تقويم واحد، ومعه وكيل ذكي.',
-    pricingTitle: 'الأسعار — تدوين',
-    pricingDescription: 'خطط Creator وBusiness وAgency للأفراد والعلامات التجارية والوكالات على شبكات التواصل الاجتماعي. سعر المؤسسين لأوائل العملاء، وسبعة أيام مجانًا، والأسعار بالدولار الأمريكي.',
+      'خطّط منشوراتك على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، وعاينها كما ستظهر، وجدولها بالعربية والإنجليزية، ومعك وكيل ذكي. سبعة أيام مجانًا.',
+    pricingTitle: 'أسعار تدوين: خطط Creator وBusiness وAgency، وسبعة أيام مجانًا',
+    pricingDescription: 'خطط Creator وBusiness وAgency لصنّاع المحتوى والعلامات التجارية والوكالات. سعر المؤسسين لأوائل العملاء، وسبعة أيام مجانًا، بالدولار الأمريكي.',
+    organization: 'تدوين أداة لجدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية: تقويم واحد لفيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، مع وكيل ذكي وخادم MCP.',
     ogLocale: 'ar_EG',
     features: {
       title: 'المزايا: التقويم واللوحة والمحرر والوكيل الذكي | تدوين',
@@ -27,7 +30,7 @@ export const ar: Dict = {
         'كل أدوات تدوين: تقويم ولوحة لمنشوراتك، ومحرر بمعاينة لكل شبكة وكتابة عربية من اليمين إلى اليسار، ومكتبة وسائط، وتحليلات، وأدوات للفريق، ووكيل ذكي.',
     },
     agent: {
-      title: 'وكيل ذكي لجدولة منشوراتك | تدوين',
+      title: 'وكيل ذكي وخادم MCP لجدولة منشوراتك | تدوين',
       description:
         'اطلب من وكيل تدوين أن يكتب منشوراتك ويجدولها بالعربية أو الإنجليزية، أو اربط Claude وChatGPT وCursor وغيرها بتقويمك عبر MCP.',
     },
@@ -42,6 +45,7 @@ export const ar: Dict = {
     signIn: 'تسجيل الدخول',
     startTrial: 'ابدأ التجربة المجانية',
     home: 'الصفحة الرئيسية لتدوين',
+    crumbHome: 'تدوين',
     switchTo: { label: 'EN', title: 'English', lang: 'en' },
     theme: 'التبديل بين الوضع الفاتح والداكن',
     menu: 'القائمة',
@@ -83,7 +87,7 @@ export const ar: Dict = {
   hero: {
     eyebrow: 'تقويم واحد يتقن العربية',
     title: 'أسبوعك على مواقع التواصل، مكتوبٌ ومجدوَل.',
-    sub: 'خطّط منشوراتك على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، وشاهد كل منشور كما ستعرضه شبكته، ثم انشره في الساعة التي تختارها. حساباتك وصفحاتك وقنواتك كلها في تقويم واحد.',
+    sub: 'تدوين أداة لجدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية. خطّط منشوراتك على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، وشاهد كل منشور كما ستعرضه شبكته، وانشره في الساعة التي تختارها، أو اطلب من الوكيل الذكي أن يفعل ذلك عنك.',
     primary: 'ابدأ تجربة ٧ أيام',
     secondary: 'شاهد المنتج',
     fine: 'سبعة أيام مجانًا · ألغِ في أي وقت · الأسعار بالدولار الأمريكي',
@@ -311,6 +315,7 @@ export const ar: Dict = {
     regularMonthly: 'السعر المعتاد {price} شهريًا بعد أول {cap} عميل',
     regularYearly: 'السعر المعتاد {price} سنويًا بعد أول {cap} عميل',
     spotsLeft: { zero: 'لم تبقَ أماكن للمؤسسين', one: 'بقي مكان واحد للمؤسسين', two: 'بقي مكانان للمؤسسين', few: 'بقيت {n} أماكن للمؤسسين', many: 'بقي {n} مكانًا للمؤسسين', other: 'بقي {n} مكان للمؤسسين' },
+    founderOffer: 'سعر المؤسسين لأول {cap} عميل',
     trial: 'ابدأ تجربة مجانية لمدة {days}',
     days: { one: 'يوم واحد', two: 'يومين', few: '{n} أيام', many: '{n} يومًا', other: '{n} يوم' },
     subscribe: 'ابدأ الآن',
@@ -330,7 +335,7 @@ export const ar: Dict = {
       picture_editor: 'محرر صور متقدم',
       autopost: 'نشر تلقائي من RSS',
       public_api: 'واجهة API عامة · MCP · وكيل ذكي',
-      webhooks: 'الموافقات وWebhooks',
+      webhooks: 'Webhooks',
     },
     descriptions: {
       'For creators and solo founders': 'لصنّاع المحتوى ورواد الأعمال المستقلين',
@@ -339,6 +344,7 @@ export const ar: Dict = {
     },
     trust: [
       { icon: 'circle-check', label: 'ألغِ في أي وقت' },
+      ...(REFUND_MODE === 'window' && LEGAL.refundDays ? [{ icon: 'repeat-2' as const, label: 'استرداد كامل خلال {days} من أول دفعة' }] : []),
       { icon: 'shield-check', label: 'دفع آمن عبر Stripe' },
       { icon: 'globe', label: 'الأسعار بالدولار الأمريكي، وتُضاف ضريبة القيمة المضافة عند الدفع حيث تنطبق' },
     ],
@@ -422,8 +428,10 @@ export const ar: Dict = {
   channels: channelsAr,
   aiClients: aiClientsAr,
   legal: legalAr,
+  compare: compareAr,
+  guides: guidesAr,
   footer: {
-    tagline: 'جدولة منشورات التواصل الاجتماعي للأفراد والعلامات التجارية في مصر والمنطقة.',
+    tagline: 'جدولة منشورات التواصل الاجتماعي بالعربية والإنجليزية، لصنّاع المحتوى والعلامات التجارية والوكالات.',
     channelsTitle: 'القنوات',
     columns: [
       {
@@ -433,6 +441,8 @@ export const ar: Dict = {
           { href: '/ar/ai-agent', label: 'الوكيل الذكي' },
           { href: '/ar/channels', label: 'القنوات' },
           { href: '/ar/pricing', label: 'الأسعار' },
+          { href: '/ar/compare', label: 'مقارنات' },
+          { href: '/ar/resources', label: 'أدلة عملية' },
           ...(REFERRAL_PROGRAM ? [{ href: '/ar/referral', label: 'ادعُ واكسب' }] : []),
           { href: SIGN_UP_URL, label: 'ابدأ التجربة المجانية' },
           { href: SIGN_IN_URL, label: 'تسجيل الدخول' },
@@ -444,11 +454,12 @@ export const ar: Dict = {
           { href: '/ar/terms', label: 'شروط الخدمة' },
           { href: '/ar/privacy', label: 'سياسة الخصوصية' },
           { href: '/ar/refund', label: 'سياسة الاسترداد' },
+          { href: '/ar/delete-account', label: 'حذف الحساب' },
           { href: '/ar/contact', label: 'تواصل معنا' },
-          { href: SOURCE_URL, label: 'الشيفرة المصدرية', external: true },
+          { href: SOURCE_URL, label: 'مفتوح المصدر', external: true },
         ],
       },
     ],
-    copyright: '© ٢٠٢٦ {company}. تدوين منتج من {company}.',
+    copyright: '© ٢٠٢٦ تدوين، أحد منتجات {company}.',
   },
 };

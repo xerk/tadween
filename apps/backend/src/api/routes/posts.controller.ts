@@ -37,6 +37,7 @@ import {
   ResolveCommentDto,
 } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { RealIP } from 'nestjs-real-ip';
+import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 
 @ApiTags('Posts')
 @Controller('/posts')
@@ -45,7 +46,8 @@ export class PostsController {
     private _postsService: PostsService,
     private _agentGraphService: AgentGraphService,
     private _shortLinkService: ShortLinkService,
-    private _subscriptionService: SubscriptionService
+    private _subscriptionService: SubscriptionService,
+    private _trackService: TrackService
   ) {}
 
   @Get('/:id/statistics')
@@ -217,6 +219,7 @@ export class PostsController {
   @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
   async createPost(
     @GetOrgFromRequest() org: Organization,
+    @GetUserFromRequest() user: User,
     @Body() rawBody: any
   ) {
     // Server-side validation — never trust the client to have validated.
@@ -257,7 +260,22 @@ export class PostsController {
     }
 
     const body = await this._postsService.mapTypeToPost(rawBody, org.id);
-    return this._postsService.createPost(org.id, body, 'WEB');
+    const created = await this._postsService.createPost(org.id, body, 'WEB');
+
+    // every save that schedules or publishes, a re-save of a scheduled post
+    // included (the request can't tell them apart): the funnel takes the first
+    // one, drafts and detail-only updates are not counted
+    if ((body.type === 'schedule' || body.type === 'now') && created.length) {
+      this._trackService
+        .capture(user?.id, 'post_scheduled', {
+          type: body.type,
+          channels: created.length,
+          organization_id: org.id,
+        })
+        .catch((err) => {});
+    }
+
+    return created;
   }
 
   @Post('/generator/draft')

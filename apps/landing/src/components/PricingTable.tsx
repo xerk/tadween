@@ -1,23 +1,15 @@
 'use client';
 
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Dict } from '@/content/types';
-import { SIGN_UP_URL } from '@/lib/config';
-import { CARD_ROWS, CREDIT_PACK_FROM_USD, FEATURE_KEYS, type FeatureKey, type Pricing, type PlanView } from '@/lib/plans';
+import { LEGAL, SIGN_UP_URL } from '@/lib/config';
+import { CARD_ROWS, CREDIT_PACK_FROM_USD, FEATURE_KEYS, FOUNDER_COUNT_AFTER, type FeatureKey, type Pricing, type PlanView } from '@/lib/plans';
 import { Accordion } from './Accordion';
+import { fill } from './fill';
 import { Icon, cx } from './Icon';
 import { Segmented } from './Segmented';
 
 type Period = 'monthly' | 'yearly';
-
-/** "{name}" in a template replaced with a node (an amount kept left-to-right in Arabic). */
-const fill = (template: string, name: string, node: ReactNode) =>
-  template.split(`{${name}}`).map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 ? node : null}
-      {part}
-    </Fragment>
-  ));
 
 /** One row of the cards: a generated feature line every plan shows in the same place. */
 interface Row {
@@ -84,10 +76,14 @@ export function PricingTable({
   const { cardRows, shared } = splitRows(plans);
   // Extra lines the admin added: on every plan → the strip, otherwise under that plan's rows.
   const sharedExtras = plans[0]?.extraFeatures.filter((f) => plans.every((plan) => plan.extraFeatures.includes(f))) ?? [];
-  const spots = founder.open && founder.spotsLeft !== null && plans.some((plan) => plan.founderPrice) ? founder.spotsLeft : null;
+  const founderOpen = founder.open && founder.cap > 0 && plans.some((plan) => plan.founderPrice);
+  // The count shows once enough spots are taken (FOUNDER_COUNT_AFTER); until then the chip
+  // names the offer.
+  const countAfter = Math.min(FOUNDER_COUNT_AFTER, Math.ceil(founder.cap / 2));
+  const spots = founderOpen && founder.spotsLeft !== null && founder.cap - founder.spotsLeft >= countAfter ? founder.spotsLeft : null;
   const describe = (plan: PlanView) => (plan.description ? p.descriptions[plan.description] ?? plan.description : null);
-  // The team row says "Just you" for a plan for one person; the webhooks row is a yes or no
-  // (its label covers approvals too), not the number of webhooks.
+  // The team row says "Just you" for a plan for one person; the webhooks row is a yes or no,
+  // not the number of webhooks.
   const value = (key: FeatureKey, v: number | true | undefined) =>
     key === 'team' && v === 0 ? (
       p.justYou
@@ -123,10 +119,10 @@ export function PricingTable({
             ]}
           />
         ) : null}
-        {spots !== null ? (
+        {founderOpen ? (
           <p className="pz-founder-chip">
             <span className="pz-founder-dot" aria-hidden="true" />
-            {(p.spotsLeft[plural.select(spots)] ?? p.spotsLeft.other).replace('{n}', fmt.format(spots))}
+            {spots !== null ? (p.spotsLeft[plural.select(spots)] ?? p.spotsLeft.other).replace('{n}', fmt.format(spots)) : p.founderOffer.replace('{cap}', fmt.format(founder.cap))}
           </p>
         ) : null}
       </div>
@@ -164,7 +160,7 @@ export function PricingTable({
                   <span className="pz-tier-per">{p.perMonth}</span>
                 </div>
                 <p className="pz-tier-bill">{planYearly ? fill(p.billedYearly, 'amount', usd(plan.usd.yearly)) : p.billedMonthly}</p>
-                {plan.founderPrice && founder.open && founder.cap > 0 ? (
+                {plan.founderPrice && founderOpen ? (
                   <div className="pz-tier-founder">
                     <p className="pz-tier-locked">
                       <Icon name="lock" size={14} />
@@ -235,7 +231,7 @@ export function PricingTable({
           {p.trust.map((x) => (
             <li key={x.label}>
               <Icon name={x.icon} size={14} />
-              {x.label}
+              {x.label.replace('{days}', days(Number(LEGAL.refundDays)))}
             </li>
           ))}
         </ul>

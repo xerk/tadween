@@ -1,9 +1,12 @@
 import type { Lang } from '@/content/types';
 import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
-import { REFERRAL_PROGRAM } from './config';
+import { COMPETITORS } from './compare';
+import { LEGAL_UPDATED, REFERRAL_PROGRAM, SITE_URL } from './config';
+import { GUIDES } from './guides';
 
-/** Paths of the pages that exist in both languages, without the /ar prefix. */
+/** Paths of the pages, without the /ar prefix. Most exist in both languages; ALL_PAGES lists the
+    languages of those that don't. */
 export const PATHS = {
   home: '',
   features: '/features',
@@ -15,12 +18,16 @@ export const PATHS = {
   refund: '/refund',
   contact: '/contact',
   deleteAccount: '/delete-account',
+  /** Tadween against other tools; one page per tool in lib/compare.ts. */
+  compare: '/compare',
+  /** Guides; each is written in one language (lib/guides.ts). */
+  resources: '/resources',
   /** Invite & earn; only built when REFERRAL_PROGRAM is on. */
   referral: '/referral',
 } as const;
 
 /** The legal pages, in the order the footer lists them. */
-export const LEGAL_PAGES = ['terms', 'privacy', 'refund', 'contact', 'deleteAccount'] as const;
+export const LEGAL_PAGES = ['terms', 'privacy', 'refund', 'deleteAccount', 'contact'] as const;
 export type LegalPageKey = (typeof LEGAL_PAGES)[number];
 
 /** The tools, in the order /features and the home page list them. Each is a section of
@@ -29,6 +36,20 @@ export const FEATURE_SLUGS = ['calendar', 'board', 'composer', 'media-library', 
 export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 
 export const channelPath = (slug: string) => `${PATHS.channels}/${slug}`;
+export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
+export const guidePath = (slug: string) => `${PATHS.resources}/${slug}`;
+
+/** The languages with a guides index (and a dictionary `guides`). Add one only together with
+    its index route and its first guide, or the sitemap would list a missing page. */
+export const GUIDE_LANGS: Lang[] = ['ar'];
+
+/** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
+    scheduler in Arabic, which is what /ar is for. */
+export const ARABIC_SCHEDULER_PATH = '/arabic-social-media-scheduler';
+export const ARABIC_SCHEDULER_LANGS: Lang[] = ['en'];
+
+/** Both languages, the default for a page. */
+export const LANGS: Lang[] = ['en', 'ar'];
 /** A tool's section on /features. */
 export const featurePath = (slug: FeatureSlug) => `${PATHS.features}#${slug}`;
 /** AI client pages sit at the top level (/chatgpt, /ar/chatgpt), like Postiz's. lib/clientRoutes.ts
@@ -38,16 +59,27 @@ export const clientPath = (slug: string) => `/${slug}`;
 /** The URL of a page in one language: English has no prefix, Arabic lives under /ar. */
 export const localePath = (lang: Lang, path: string) => (lang === 'ar' ? `/ar${path}` : path || '/');
 
-/** Every page, for the sitemap. */
-export const ALL_PAGES: { path: string; priority: number }[] = [
+/** The absolute URL of a path that already carries its language prefix ('/' is the home page). */
+export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
+
+/** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset).
+    `updated` is the date the page shows as its last update or check (the sitemap's lastmod);
+    pages that show none leave it out rather than claim one. */
+export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; updated?: string }[] = [
   { path: PATHS.home, priority: 1 },
   { path: PATHS.pricing, priority: 0.9 },
   { path: PATHS.features, priority: 0.8 },
   { path: PATHS.agent, priority: 0.8 },
   { path: PATHS.channels, priority: 0.8 },
+  { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ARABIC_SCHEDULER_LANGS },
   // The focus networks are equals, so every channel page gets the same priority.
   ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
   ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),
+  { path: PATHS.compare, priority: 0.6 },
+  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked })),
+  { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS },
+  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
-  ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3 })),
+  // /contact shows no date
+  ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3, updated: key === 'contact' ? undefined : LEGAL_UPDATED })),
 ];

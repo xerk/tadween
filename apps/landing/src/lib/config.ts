@@ -39,7 +39,6 @@ export const REFERRAL_COOKIE_DAYS = Number(env(process.env.NEXT_PUBLIC_REFERRAL_
 // A typo would set a cookie that expires at once; fail the build instead.
 if (!Number.isInteger(REFERRAL_COOKIE_DAYS) || REFERRAL_COOKIE_DAYS < 1) throw new Error(`NEXT_PUBLIC_REFERRAL_COOKIE_DAYS must be a whole number of days, got "${process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DAYS}".`);
 
-/** Tadween is built on Postiz (AGPL-3.0); the footer credit links to its source. */
 /** Tadween's own source (AGPL-3.0 asks that users of the hosted app can get the source). */
 export const SOURCE_URL = 'https://github.com/xerk/tadween';
 
@@ -61,6 +60,9 @@ export const LEGAL: Record<LegalValueKey, string> = {
   hostingProvider: env(process.env.NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER),
   analytics: env(process.env.NEXT_PUBLIC_LEGAL_ANALYTICS),
 };
+
+/** Business phone shown in the footer next to the address and support email; left out when unset. */
+export const LEGAL_PHONE = env(process.env.NEXT_PUBLIC_LEGAL_PHONE);
 
 /** NEXT_PUBLIC_REFUND_DAYS=0 switches the Refund Policy to "no refunds except where the law
     requires"; any other value (or none, shown as a placeholder) keeps the refund window on

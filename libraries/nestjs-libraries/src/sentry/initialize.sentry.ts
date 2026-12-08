@@ -174,7 +174,10 @@ export const sentryScrubHooks = {
 };
 
 export const initializeSentry = (appName: string, allowLogs = false) => {
-  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) {
+  // SENTRY_DSN lets the backend and the orchestrator report to their own
+  // project, NEXT_PUBLIC_SENTRY_DSN is still read for existing setups
+  const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
+  if (!dsn) {
     return null;
   }
 
@@ -193,7 +196,7 @@ export const initializeSentry = (appName: string, allowLogs = false) => {
       },
       environment:
         process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || 'development',
-      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      dsn,
       spotlight: process.env.SENTRY_SPOTLIGHT === '1',
       integrations: [
         // Add our Profiling integration
@@ -235,6 +238,9 @@ export const initializeSentry = (appName: string, allowLogs = false) => {
         }
         if (name?.startsWith('prisma:')) {
           return 0;
+        }
+        if (process.env.NODE_ENV === 'development') {
+          return inheritOrSampleWith(1.0);
         }
         return inheritOrSampleWith(
           path.includes('/public/v1/analytics/') ? 0.01 : 0.5

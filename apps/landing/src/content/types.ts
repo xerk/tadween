@@ -339,6 +339,120 @@ export interface ReferralCopy {
   };
 }
 
+/** One comparison page: Tadween against another tool, in one language. Facts about the other
+    tool live in lib/compare.ts with their source and date; Tadween's prices come from the live
+    plans at render time. */
+export interface CompareCopy {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  /** One line for the /compare index card. */
+  blurb: string;
+  /** Who should pick which, the other tool first. */
+  chooseThem: { title: string; items: string[] };
+  chooseUs: { title: string; items: string[] };
+  /** The features table, the same shape as an AI client page's: `head` names the columns,
+      the first being the row labels. Only facts read on the other tool's own pages. */
+  compare: { title: string; sub: string; head: string[]; rows: string[][]; note: string };
+  /** The price table at three sizes. `sizes` label the rows (lib/compare.ts COMPARE_SIZES);
+      `note` is about the other tool only. */
+  pricing: { title: string; sub: string; sizes: string[]; note: string };
+  sections: { title: string; body: string[] }[];
+  faq: Faq[];
+}
+
+export interface CompareDict {
+  /** The /compare index. */
+  meta: PageMeta;
+  index: Head;
+  /** Labels every comparison page shares. In every comparison's copy, "{trial}", "{freeChannels}",
+      "{freePosts}", "{essentials}", "{essentialsYearly}" and "{teamYearly}" are filled from
+      lib/compare.ts, so each number about the other tool is typed once. */
+  page: {
+    /** The /compare index's name in the breadcrumb. */
+    crumb: string;
+    start: string;
+    faqTitle: string;
+    /** The name of the closing section about the sources. */
+    about: string;
+    /** The price table's column heads: the size, Tadween, the other tool ("{name}"). */
+    pricingHead: [string, string, string];
+    /** A Tadween price cell with a founder price: "{price}" on "{plan}", the "{regular}" price
+        after the first "{cap}" customers. */
+    tadweenCell: string;
+    /** A Tadween price cell when no founder price applies. */
+    tadweenCellRegular: string;
+    /** The other tool's cell: "{price}" a month on "{plan}", "{n}" channels at "{each}". */
+    themCell: string;
+    /** Under the price table, shown only while true: Tadween's yearly saving ("{pct}") and the
+        founder offer ("{cap}"). */
+    yearlyNote: string;
+    founderNote: string;
+    /** Who wrote it and where the facts came from ("{name}", "{date}", and the "{source}" and
+        "{contact}" links). */
+    disclosure: string;
+    /** The source link's text ("{name}"). */
+    sourceLabel: string;
+    contactLabel: string;
+  };
+  items: Record<string, CompareCopy>;
+}
+
+/** The English-only page about writing and scheduling in Arabic (/arabic-social-media-scheduler). */
+export interface ArabicSchedulerCopy {
+  meta: PageMeta;
+  /** The page's name in the breadcrumb. */
+  crumb: string;
+  faqTitle: string;
+  h1: string;
+  intro: string;
+  /** Where Arabic posts tend to break in a left-to-right editor. */
+  problems: Head & { items: { title: string; body: string }[] };
+  /** What Tadween does about it; the composer screenshot sits beside it. */
+  how: Head & { points: string[] };
+  /** The other pages to read next; `lang` marks a link in the other language. */
+  next: Head & { links: { href: string; label: string; body: string; lang?: Lang }[] };
+  faq: Faq[];
+}
+
+/** One guide, written in one language (lib/guides.ts says which). Facts about other products
+    come from the pages in its `sources`; claims about Tadween follow the app. */
+export interface GuideCopy {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  /** One line for the guides index card. */
+  blurb: string;
+  /** The answer in two or three sentences, before the details. */
+  summary: string;
+  /** In reading order; `id` is the anchor the contents list links to. A section can hold
+      paragraphs, numbered steps, a list, and a table whose first column labels the rows. */
+  sections: { id: string; title: string; body?: string[]; steps?: string[]; points?: string[]; table?: { head: string[]; rows: string[][] } }[];
+  faq: Faq[];
+}
+
+export interface GuidesDict {
+  /** The guides index. */
+  meta: PageMeta;
+  index: Head;
+  /** Labels every guide shares; "{date}" is a formatted date. */
+  page: {
+    crumb: string;
+    updated: string;
+    summary: string;
+    contents: string;
+    sources: string;
+    checked: string;
+    faqTitle: string;
+    start: string;
+    /** On a channel page, the link to its guide ("{title}"). */
+    guideLink: string;
+  };
+  items: Record<string, GuideCopy>;
+}
+
 export interface Dict {
   lang: Lang;
   dir: 'ltr' | 'rtl';
@@ -350,6 +464,8 @@ export interface Dict {
     description: string;
     pricingTitle: string;
     pricingDescription: string;
+    /** What Tadween is, in one sentence: the Organization description in structured data. */
+    organization: string;
     ogLocale: string;
     features: PageMeta;
     agent: PageMeta;
@@ -364,6 +480,9 @@ export interface Dict {
     signIn: string;
     startTrial: string;
     home: string;
+    /** The home page's name as the first breadcrumb and in BreadcrumbList data: the brand
+        alone ("Tadween"), where `home` is the logo link's accessible name. */
+    crumbHome: string;
     switchTo: { label: string; title: string; lang: Lang };
     theme: string;
     menu: string;
@@ -404,7 +523,8 @@ export interface Dict {
   };
   product: Head & { calloutA: string; calloutB: string; demo: CalendarDemoCopy };
   netstrip: { title: string; all: string };
-  arabic: Head & { bullets: string[] };
+  /** `more` links to the page about Arabic (English only, like that page). */
+  arabic: Head & { bullets: string[]; more?: { href: string; label: string } };
   agentTeaser: Head & { link: string; eyebrow: string; worksWith: string };
   allFeatures: Head & { more: string };
   steps: {
@@ -484,10 +604,13 @@ export interface Dict {
     regularYearly: string;
     /** The founder spots left, by plural form like `days`; "{n}" is the number. */
     spotsLeft: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+    /** The founder offer without a count, shown until enough spots are taken for the count
+        to help; "{cap}" is the number of founder spots. */
+    founderOffer: string;
     /** The plan CTA; "{days}" is the plan's trial length from `days`. */
     trial: string;
-    /** The trial length by plural form (Intl.PluralRules); "{n}" is the number. `other`
-        covers any form left out. */
+    /** A number of days by plural form (Intl.PluralRules), for the trial length and the
+        refund window; "{n}" is the number. `other` covers any form left out. */
     days: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
     /** The plan CTA when a plan has no trial. */
     subscribe: string;
@@ -509,7 +632,8 @@ export interface Dict {
     /** Translations of the app's default plan descriptions (Admin → Plans text is English);
         a description the admin changed shows as written. */
     descriptions: Record<string, string>;
-    /** Short reassurances under the cards. */
+    /** Short reassurances under the cards; "{days}" in a label is the refund window, filled
+        with `days`. */
     trust: { icon: IconName; label: string }[];
     faqTitle: string;
     faq: Faq[];
@@ -524,6 +648,9 @@ export interface Dict {
   channels: ChannelsDict;
   aiClients: AiClientsDict;
   legal: LegalCopy;
+  compare: CompareDict;
+  /** Guides exist in one language each; a language without any leaves this out. */
+  guides?: GuidesDict;
   footer: {
     tagline: string;
     channelsTitle: string;

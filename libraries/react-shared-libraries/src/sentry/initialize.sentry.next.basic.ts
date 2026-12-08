@@ -70,7 +70,7 @@ export const initializeSentryBasic = (environment: string, dsn: string, extensio
         },
         contexts: {
           app: {
-            name: 'Postiz Frontend',
+            name: 'Tadween Frontend',
             version: process.env.NEXT_PUBLIC_APP_VERSION || '0.0.0',
           },
         },
@@ -84,7 +84,10 @@ export const initializeSentryBasic = (environment: string, dsn: string, extensio
       sendDefaultPii: false,
       ...extension,
       debug: environment === 'development',
-      tracesSampleRate: 0.3,
+      tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.3,
+      // the console of the Next.js server and edge; the browser client passes
+      // its own integrations, so its console is not sent
+      enableLogs: true,
 
       beforeSend(event, hint) {
         if (isWalletExtensionRejection(hint?.originalException)) {

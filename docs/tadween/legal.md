@@ -37,6 +37,7 @@ build time, so rebuild after changing them.
 | `NEXT_PUBLIC_LEGAL_STATE` | [US state of formation] | `Delaware` | Terms §1 |
 | `NEXT_PUBLIC_LEGAL_ADDRESS` | [Registered business address] | your real business or mailing address (not a registered-agent address) | Terms §1/§18, Privacy §1/§14, Refund §8, Contact |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | [Support email] | `support@example.com` | Everywhere people are told to contact you (rendered as a `mailto:` link) |
+| `NEXT_PUBLIC_LEGAL_PHONE` | none (optional) | `+1 555 000 0000` | The landing footer only; left out when unset |
 | `NEXT_PUBLIC_LEGAL_GOVERNING_LAW` | [Governing law state] | `Delaware` | Terms §16. Optional: falls back to `NEXT_PUBLIC_LEGAL_STATE` |
 | `NEXT_PUBLIC_LEGAL_VENUE` | [Court venue, e.g. county and state] | `New Castle County, Delaware` | Terms §16 |
 | `NEXT_PUBLIC_REFUND_DAYS` | [number of] | `14` | Refund §1/§4. `0` switches to the no-refund wording (below) |
@@ -221,6 +222,7 @@ NEXT_PUBLIC_LEGAL_COMPANY="Xerk LLC"
 NEXT_PUBLIC_LEGAL_STATE="Wyoming"
 NEXT_PUBLIC_LEGAL_ADDRESS="30 N Gould St Ste R, Sheridan, WY 82801, United States"
 NEXT_PUBLIC_SUPPORT_EMAIL="support@xerk.io"
+NEXT_PUBLIC_LEGAL_PHONE="+1 945 395 2211"
 NEXT_PUBLIC_LEGAL_GOVERNING_LAW="Wyoming"
 NEXT_PUBLIC_LEGAL_VENUE="Sheridan County, Wyoming"
 NEXT_PUBLIC_REFUND_DAYS="14"

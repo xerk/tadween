@@ -5,9 +5,9 @@ import type { ChannelsDict } from './types';
 // @Rules in plain words. Nothing here promises more than the provider code does.
 export const channelsEn: ChannelsDict = {
   meta: {
-    title: 'Channels — schedule Facebook, Instagram, LinkedIn, Threads and YouTube | Tadween',
+    title: 'Schedule Facebook, Instagram, LinkedIn, Threads, YouTube | Tadween',
     description:
-      'The networks Tadween is built around, with the real limits: Facebook, Instagram, LinkedIn profiles and pages, Threads and YouTube. Characters per post, media rules and post types, plus 25+ more channels in the same calendar.',
+      'Schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube, with the real limits for each, plus 25+ more networks from the same calendar.',
   },
   index: {
     title: 'One calendar for the networks that matter',
@@ -44,7 +44,7 @@ export const channelsEn: ChannelsDict = {
     relatedTitle: 'Related channels',
     ctaTitle: 'Schedule your next {name} post today.',
     ctaBody: 'Seven days free. Connect {name} in a couple of clicks and plan your week.',
-    limitQ: 'How long can a {name} post be?',
+    limitQ: 'What is the character limit for a post on {name}?',
     limitA: 'Up to {limit} characters. Tadween counts as you type and stops you scheduling a post that {name} would reject.',
     scheduleQ: 'Can I schedule {name} posts with other channels?',
     scheduleA: 'Yes. Write once, pick {name} and any other connected channels, adjust the text per channel if you want, and schedule them all for the same time or different times.',
@@ -53,7 +53,7 @@ export const channelsEn: ChannelsDict = {
     linkedin: {
       title: 'LinkedIn post scheduler for your profile | Tadween',
       description:
-        'Schedule LinkedIn posts for your personal profile: text up to 3,000 characters, images, video and document carousels, with a first comment and an exact preview. In English and Arabic.',
+        'Schedule LinkedIn posts for your personal profile: 3,000 characters, images, video and document carousels, a first comment and an exact preview.',
       h1: 'Schedule LinkedIn posts for your profile',
       intro: 'LinkedIn is one of the five networks Tadween is built around. Write in English or Arabic, see the post the way the feed will show it, and publish at the hour you choose.',
       formats: ['Text posts', 'Single image or several images', 'One video', 'Images as a swipeable document carousel, with a title', 'A first comment, posted right after'],
@@ -79,7 +79,7 @@ export const channelsEn: ChannelsDict = {
       media: 'A video must be the only attachment. A carousel needs two or more pictures and no video.',
       features: [
         { title: 'All your pages, one place', body: 'Pick the pages to post to when you connect. Agencies can group each client’s pages separately.' },
-        { title: 'Plugs that react to traction', body: 'Repost from another account, or add a follow-up comment, when a page post reaches the likes you set.' },
+        { title: 'Plugs that react to traction', body: 'Repost the page post, or add a follow-up comment, when it reaches the likes you set.' },
         { title: 'Profile and page together', body: 'Schedule the founder’s post and the company’s post side by side and space them out.' },
       ],
       faq: [

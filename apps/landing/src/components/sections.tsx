@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq } from '@/content/types';
 import { AI_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
-import { LEGAL, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
@@ -87,7 +87,7 @@ export function Hero({ t }: { t: Dict }) {
             <Eyebrow icon="sparkles">{t.hero.eyebrow}</Eyebrow>
           </span>
           {rtl ? (
-            <h1 id="hero-title" className="t-hero" data-hero-in>
+            <h1 id="hero-title" className="t-hero" data-hero-in="rise">
               {t.hero.title}
             </h1>
           ) : (
@@ -97,7 +97,7 @@ export function Hero({ t }: { t: Dict }) {
               </span>
             </h1>
           )}
-          <p className="t-lead" data-hero-in>
+          <p className="t-lead" data-hero-in="rise">
             {t.hero.sub}
           </p>
           <div data-hero-in>
@@ -208,6 +208,12 @@ export function ArabicSection({ t }: { t: Dict }) {
           </h2>
           <p className="t-body">{t.arabic.sub}</p>
           <CheckList items={t.arabic.bullets} />
+          {t.arabic.more ? (
+            <a className="pz-more-link" href={t.arabic.more.href}>
+              {t.arabic.more.label}
+              <Icon name="arrow-right" className="pz-flip-rtl" />
+            </a>
+          ) : null}
         </div>
         <div className="pz-zoomable" data-reveal>
           <Shot t={t} id="composer-arabic" />
@@ -468,10 +474,10 @@ export function PageHead({ t, title, sub, eyebrow, crumbs, badge, children }: { 
           ) : null}
           {badge}
           {eyebrow ? <span data-hero-in>{eyebrow}</span> : null}
-          <h1 className="display" data-hero-in>
+          <h1 className="display" data-hero-in="rise">
             {title}
           </h1>
-          <p className="t-lead" data-hero-in>
+          <p className="t-lead" data-hero-in="rise">
             {sub}
           </p>
           {children ? <div data-hero-in>{children}</div> : null}
@@ -521,6 +527,26 @@ export function Footer({ t }: { t: Dict }) {
           <div className="pz-foot-brand">
             <Logo size={28} href={t.base || '/'} label={t.nav.home} arabic={t.lang === 'ar'} />
             <p>{t.footer.tagline}</p>
+            <address className="pz-foot-contact">
+              {LEGAL.email ? (
+                <a href={`mailto:${LEGAL.email}`}>
+                  <Icon name="mail" />
+                  <bdi>{LEGAL.email}</bdi>
+                </a>
+              ) : null}
+              {LEGAL_PHONE ? (
+                <a href={`tel:${LEGAL_PHONE.replace(/[^+\d]/g, '')}`}>
+                  <Icon name="phone" />
+                  <bdi dir="ltr">{LEGAL_PHONE}</bdi>
+                </a>
+              ) : null}
+              {LEGAL.address ? (
+                <span>
+                  <Icon name="map-pin" />
+                  <bdi>{LEGAL.address}</bdi>
+                </span>
+              ) : null}
+            </address>
           </div>
           {columns.map((c) => (
             <nav key={c.title} className="pz-foot-col" aria-label={c.title}>

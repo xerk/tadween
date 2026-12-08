@@ -22,6 +22,7 @@ import { Input } from '@gitroom/react/form/input';
 import { TiktokPreview } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.preview';
 import { TikTokMusicSelector } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.music';
 import { TikTokLocationSelector } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.location';
+import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
 
 const TikTokSettings: FC<{
   values?: any;
@@ -29,6 +30,7 @@ const TikTokSettings: FC<{
   const { watch, register } = useSettings();
   const { value, integration } = useIntegration();
   const customFunc = useCustomProviderFunction();
+  const setBlocker = useLaunchStore((state) => state.setBlocker);
   const t = useT();
   const [creator, setCreator] = useState<
     | {
@@ -80,6 +82,39 @@ const TikTokSettings: FC<{
   // TikTokDto still requires most of them at save time.
   const directPostOnly = clsx(isUploadMode && 'invisible h-0 overflow-hidden');
 
+  // the label TikTok puts on a disclosed post: branded content (alone or with
+  // your brand) is a paid partnership, your brand alone is promotional
+  const disclosureLabel = brand_content_toggle
+    ? t(
+        'tiktok_labeled_paid_partnership',
+        "Your photo/video will be labeled as 'Paid partnership'"
+      )
+    : brand_organic_toggle
+    ? t(
+        'tiktok_labeled_promotional_content',
+        "Your photo/video will be labeled as 'Promotional content'"
+      )
+    : '';
+
+  // a disclosed direct post must say what it promotes before it can go out
+  const disclosureMissing =
+    !isUploadMode &&
+    !!disclose &&
+    !brand_organic_toggle &&
+    !brand_content_toggle;
+  const disclosureMissingText = t(
+    'tiktok_disclosure_pick_one',
+    'You need to indicate if your content promotes yourself, a third party, or both.'
+  );
+  useEffect(() => {
+    const id = integration?.id;
+    if (!id || !disclosureMissing) {
+      return;
+    }
+    setBlocker(id, disclosureMissingText);
+    return () => setBlocker(id);
+  }, [integration?.id, disclosureMissing, disclosureMissingText]);
+
   const tiktokRestrictionNotice = useMemo(() => {
     if (!hasMedia || !isVideo) return null;
     if (!isUploadMode) {
@@ -112,13 +147,22 @@ const TikTokSettings: FC<{
       label: t('self_only', 'Self only'),
     },
   ];
-  // Branded content cannot be private on TikTok
-  const privacyLevel = allPrivacyLevels.filter(
-    (item) =>
-      (!creator?.privacyLevelOptions?.length ||
-        creator.privacyLevelOptions.includes(item.value)) &&
-      !(brand_content_toggle && item.value === 'SELF_ONLY')
+  // Branded content cannot be private on TikTok: "Only me" stays listed but
+  // disabled, and hovering it says why (TikTok's Content Sharing Guidelines)
+  const brandedNotPrivate = t(
+    'tiktok_branded_content_not_private',
+    'Branded content visibility cannot be set to private.'
   );
+  const privacyLevel = allPrivacyLevels
+    .filter(
+      (item) =>
+        !creator?.privacyLevelOptions?.length ||
+        creator.privacyLevelOptions.includes(item.value)
+    )
+    .map((item) => ({
+      ...item,
+      disabled: !!brand_content_toggle && item.value === 'SELF_ONLY',
+    }));
   const contentPostingMethod = [
     {
       value: 'DIRECT_POST',
@@ -186,7 +230,12 @@ const TikTokSettings: FC<{
         >
           <option value="">{t('select', 'Select')}</option>
           {privacyLevel.map((item) => (
-            <option key={item.value} value={item.value}>
+            <option
+              key={item.value}
+              value={item.value}
+              disabled={item.disabled}
+              title={item.disabled ? brandedNotPrivate : undefined}
+            >
               {item.label}
             </option>
           ))}
@@ -212,7 +261,14 @@ const TikTokSettings: FC<{
           </option>
         ))}
       </Select>
-      {isUploadMode && <div className="-mt-[23px] mb-[23px] text-red-600">After posting you fill find a notification inside your Inbox about your post (not content studio)</div>}
+      {isUploadMode && (
+        <div className="-mt-[23px] mb-[23px] text-red-600">
+          {t(
+            'tiktok_upload_inbox_notice',
+            'After posting you will find a notification inside your Inbox about your post (not content studio)'
+          )}
+        </div>
+      )}
       <div className={clsx('flex flex-col', directPostOnly)}>
         <Select
           label={
@@ -314,7 +370,7 @@ const TikTokSettings: FC<{
               value: false,
             })}
           />
-          {disclose && (
+          {disclose && disclosureLabel && (
             <div className="bg-tableBorder p-[10px] mt-[10px] rounded-[10px] flex gap-[20px] items-center">
               <div>
                 <svg
@@ -331,10 +387,7 @@ const TikTokSettings: FC<{
                 </svg>
               </div>
               <div>
-                {t(
-                  'your_video_will_be_labeled_promotional',
-                  'Your video will be labeled "Promotional Content".'
-                )}
+                {disclosureLabel}
                 <br />
                 {t(
                   'this_cannot_be_changed_once_posted',
@@ -346,7 +399,7 @@ const TikTokSettings: FC<{
           <div className="text-[14px] my-[10px] text-balance">
             {t(
               'turn_on_to_disclose_video_promotes',
-              'Turn on to disclose that this video promotes goods or services in\n          exchange for something of value. You video could promote yourself, a\n          third party, or both.'
+              'Turn on to disclose that this video promotes goods or services in\n          exchange for something of value. Your video could promote yourself, a\n          third party, or both.'
             )}
           </div>
         </div>
@@ -406,6 +459,18 @@ const TikTokSettings: FC<{
               'by_posting_you_agree_to_tiktoks',
               "By posting, you agree to TikTok's"
             )}{' '}
+            {brand_content_toggle && (
+              <>
+                <a
+                  target="_blank"
+                  className="text-[#B69DEC] hover:underline"
+                  href="https://www.tiktok.com/legal/page/global/bc-policy/en"
+                >
+                  {t('branded_content_policy', 'Branded Content Policy')}
+                </a>{' '}
+                {t('and', 'and')}{' '}
+              </>
+            )}
             <a
               target="_blank"
               className="text-[#B69DEC] hover:underline"
@@ -413,19 +478,6 @@ const TikTokSettings: FC<{
             >
               {t('music_usage_confirmation', 'Music Usage Confirmation')}
             </a>
-            {brand_content_toggle && (
-              <>
-                {' '}
-                {t('and', 'and')}{' '}
-                <a
-                  target="_blank"
-                  className="text-[#B69DEC] hover:underline"
-                  href="https://www.tiktok.com/legal/page/global/bc-policy/en"
-                >
-                  {t('branded_content_policy', 'Branded Content Policy')}
-                </a>
-              </>
-            )}
           </div>
           <div>
             {t(

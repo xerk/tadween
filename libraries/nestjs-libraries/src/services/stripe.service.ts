@@ -2027,8 +2027,8 @@ export class StripeService extends PaymentProviderAbstract {
     }
   }
 
-  // Facebook pixel event for the user who checked out the subscription.
-  // Never throws, tracking must not affect billing.
+  // Facebook pixel and PostHog events for the user who checked out the
+  // subscription. Never throws, tracking must not affect billing.
   private async trackSubscription(
     metadata: Stripe.Metadata,
     eventId: string,
@@ -2039,6 +2039,16 @@ export class StripeService extends PaymentProviderAbstract {
       const { userId, fbc, fbp } = metadata || {};
       if (!userId) {
         return;
+      }
+
+      const posthogEvent = {
+        [TrackEnum.StartTrial]: 'trial_started',
+        [TrackEnum.Purchase]: 'subscription_paid',
+      }[tt];
+      if (posthogEvent) {
+        this._trackService
+          .capture(userId, posthogEvent, additional)
+          .catch((err) => {});
       }
 
       const user = await this._userService.getUserById(userId);

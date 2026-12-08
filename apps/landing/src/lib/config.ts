@@ -40,12 +40,14 @@ export const REFERRAL_COOKIE_DAYS = Number(env(process.env.NEXT_PUBLIC_REFERRAL_
 if (!Number.isInteger(REFERRAL_COOKIE_DAYS) || REFERRAL_COOKIE_DAYS < 1) throw new Error(`NEXT_PUBLIC_REFERRAL_COOKIE_DAYS must be a whole number of days, got "${process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DAYS}".`);
 
 /** Tadween's own source (AGPL-3.0 asks that users of the hosted app can get the source). The
-    Terms (section 8) link it, as does the app's billing FAQ. */
+    Terms (section 8) link it with the {source} token; since the footer link was dropped, that
+    is the only place the site or the app offers it, so keep it. */
 export const SOURCE_URL = 'https://github.com/xerk/tadween';
 
 /** The brand's own profiles on other networks (a network slug from lib/channels.ts, whose
-    name and icon the footer shows, and the public URL), in the order the footer lists them. They are the Organization's sameAs, which ties
-    them to tadween.app for search engines and AI assistants; add each one as it goes live. */
+    name and icon the footer shows, and the public URL), in the order the footer lists them.
+    They are the Organization's sameAs, which ties them to tadween.app for search engines and
+    AI assistants; add each one as it goes live. */
 export const BRAND_PROFILES: { network: string; url: string }[] = [
   { network: 'linkedin', url: 'https://www.linkedin.com/company/tadweenapp/' },
   { network: 'x', url: 'https://x.com/stadween' },

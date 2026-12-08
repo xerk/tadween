@@ -9,18 +9,22 @@
 #   1. tags the running image `rollback`,
 #   2. recreates only that service (--no-deps: postgres, temporal, redis and
 #      elasticsearch are never touched),
-#   3. waits until it answers (app: /api/instance/settings, the frontend and
-#      every pm2 process online; landing: its home page),
+#   3. waits until it runs the new image and answers (app:
+#      /api/instance/settings, the frontend, and every pm2 process online
+#      with no restarts over 20 seconds; landing: its home page),
 #   4. on success removes older images of that service, keeping `production`
 #      and `rollback`; on failure puts `rollback` back and reports to Sentry.
 # A build is tried once: one that failed is not deployed again until a newer
-# build replaces it. Only ghcr.io/xerk/tadween-* images and untagged layers
-# are ever removed; volumes never are, and other images (the backup job's
-# amazon/aws-cli) stay.
+# build replaces it. Only ghcr.io/xerk/tadween-* tags and untagged images are
+# ever removed; volumes never are, and other images (the backup job's
+# amazon/aws-cli) stay. Pulls failing for 30 minutes are reported too.
 #
-# Pause:  touch /opt/tadween/auto-deploy.paused   (rm it to resume)
-# Logs:   journalctl -u tadween-auto-deploy
-# Test:   ONLY=landing HEALTH_TIMEOUT=30 LANDING_URL=http://127.0.0.1:4300/nope ./auto-deploy.sh
+# Pause:     touch /opt/tadween/auto-deploy.paused   (rm it to resume)
+# Logs:      journalctl -u tadween-auto-deploy
+# Rehearse:  ONLY=landing REHEARSE_FAILURE=1 ./auto-deploy.sh (the new image
+#            counts as unhealthy, so it rolls back and alerts)
+# Run it as ubuntu (sudo -u ubuntu), never as root: root-owned state files
+# would stop the timer's runs.
 set -uo pipefail
 
 DIR=/opt/tadween
@@ -30,14 +34,7 @@ HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-300}"
 APP_URL="${APP_URL:-http://127.0.0.1:5100}"
 LANDING_URL="${LANDING_URL:-http://127.0.0.1:4300/}"
 ONLY="${ONLY:-}"
-
-cd "$DIR" || exit 1
-mkdir -p "$STATE"
-exec 9>"$STATE/lock"
-flock -n 9 || exit 0 # a run is still going
-if [ -f "$DIR/auto-deploy.paused" ]; then
-  exit 0
-fi
+REHEARSE_FAILURE="${REHEARSE_FAILURE:-}"
 
 log() { echo "$*"; }
 
@@ -56,23 +53,52 @@ alert() {
     --data "$body" || log "could not reach Sentry"
 }
 
+cd "$DIR" || exit 1
+if ! mkdir -p "$STATE" || ! exec 9>"$STATE/lock"; then
+  alert "auto-deploy can't write $STATE (owned by root after a sudo run?): deploys are stopped"
+  exit 1
+fi
+flock -n 9
+case $? in
+  0) ;;
+  1) exit 0 ;; # a run is still going
+  *) alert "auto-deploy can't lock $STATE/lock: deploys are stopped"; exit 1 ;;
+esac
+if [ -f "$DIR/auto-deploy.paused" ]; then
+  exit 0
+fi
+
 # Recreates one service from a tag (production or rollback)
 up() { # service tag
   TADWEEN_TAG="$2" TADWEEN_LANDING_TAG="$2" docker compose up -d --no-deps "$1"
 }
 
-healthy() { # service
-  local deadline=$((SECONDS + HEALTH_TIMEOUT))
+# "<restarts>" when every pm2 process is online, else nothing
+pm2_restarts() {
+  docker exec tadween-app-1 pm2 jlist 2>/dev/null | python3 -c '
+import json, sys
+procs = json.load(sys.stdin)
+if procs and all(p["pm2_env"]["status"] == "online" for p in procs):
+    print(sum(p["pm2_env"]["restart_time"] for p in procs))
+' 2>/dev/null
+}
+
+healthy() { # service container image-id
+  local deadline=$((SECONDS + HEALTH_TIMEOUT)) before after
   while [ "$SECONDS" -lt "$deadline" ]; do
     sleep 10
+    [ "$(docker inspect -f '{{.Image}}' "$2" 2>/dev/null)" = "$3" ] || continue
+    [ "$(docker inspect -f '{{.State.Running}}' "$2" 2>/dev/null)" = true ] || continue
     if [ "$1" = app ]; then
       curl -fsS -o /dev/null --max-time 5 "$APP_URL/api/instance/settings" || continue
       curl -fsS -o /dev/null --max-time 5 "$APP_URL/" || continue
-      docker exec tadween-app-1 pm2 jlist 2>/dev/null | python3 -c '
-import json, sys
-procs = json.load(sys.stdin)
-sys.exit(0 if procs and all(p["pm2_env"]["status"] == "online" for p in procs) else 1)
-' || continue
+      # a worker that crashes a few seconds after starting still reads
+      # "online" once: it must stay up without restarting
+      before=$(pm2_restarts)
+      [ -n "$before" ] || continue
+      sleep 20
+      after=$(pm2_restarts)
+      [ "$before" = "$after" ] || continue
     else
       curl -fsS -o /dev/null --max-time 5 "$LANDING_URL" || continue
     fi
@@ -90,11 +116,34 @@ prune() { # image
   docker image prune -f >/dev/null 2>&1 || true
 }
 
+# Pull failures: "not found" (no production build yet) is expected; anything
+# else (GHCR down, disk full, a stale ghcr.io login) is logged every run and
+# reported once it has lasted 30 minutes.
+pull() { # image service
+  local out since
+  if out=$(docker pull -q "$1:production" 2>&1); then
+    rm -f "$STATE/$2.pull-failing"
+    return 0
+  fi
+  if grep -qiE 'not found|manifest unknown' <<<"$out"; then
+    return 1
+  fi
+  log "$2: pull failed: $out"
+  [ -f "$STATE/$2.pull-failing" ] || date +%s >"$STATE/$2.pull-failing"
+  since=$(cat "$STATE/$2.pull-failing")
+  if [ $(($(date +%s) - since)) -ge 1800 ] && [ ! -f "$STATE/$2.pull-reported" ]; then
+    alert "$2: pulling $1:production has failed for 30 minutes: $out"
+    touch "$STATE/$2.pull-reported"
+  fi
+  return 1
+}
+
 deploy() { # service container image
   local service=$1 container=$2 image="$REGISTRY/$3" new running tried
-  if ! docker pull -q "$image:production" >/dev/null 2>&1; then
-    return 0 # no production build yet, or GHCR unreachable: next run
-  fi
+  # untagged leftovers of earlier deploys (also after failed ones)
+  docker image prune -f >/dev/null 2>&1 || true
+  pull "$image" "$service" || return 0
+  rm -f "$STATE/$service.pull-reported"
   new=$(docker image inspect -f '{{.Id}}' "$image:production") || return 0
   running=$(docker inspect -f '{{.Image}}' "$container" 2>/dev/null || true)
   tried=$(cat "$STATE/$service" 2>/dev/null || true)
@@ -110,7 +159,10 @@ deploy() { # service container image
     alert "$service: could not keep the running image as rollback, ${version:-$new} not deployed"
     return 1
   fi
-  if up "$service" production && healthy "$service"; then
+  if [ -n "$REHEARSE_FAILURE" ]; then
+    log "$service: REHEARSE_FAILURE set, treating ${version:-$new} as unhealthy"
+  fi
+  if up "$service" production && [ -z "$REHEARSE_FAILURE" ] && healthy "$service" "$container" "$new"; then
     log "$service: ${version:-$new} is live"
     prune "$image"
     return 0
@@ -120,11 +172,12 @@ deploy() { # service container image
     return 1
   fi
   log "$service: ${version:-$new} did not come up in ${HEALTH_TIMEOUT}s, rolling back"
-  if up "$service" rollback && healthy "$service"; then
+  if up "$service" rollback && healthy "$service" "$container" "$running"; then
     alert "$service: ${version:-$new} did not come up, rolled back to the previous image (production is NOT on the latest merge)"
   else
     alert "$service: ${version:-$new} did not come up and the rollback did not either: $service is DOWN"
   fi
+  docker image prune -f >/dev/null 2>&1 || true
   return 1
 }
 

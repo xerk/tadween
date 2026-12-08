@@ -9,5 +9,6 @@ Type=oneshot
 User=ubuntu
 Group=docker
 ExecStart=/opt/tadween/auto-deploy.sh
-# a deploy plus a rollback, each waiting up to 5 minutes, fits in this
-TimeoutStartSec=20min
+# both services failing in one run: a pull, a deploy and a rollback each,
+# with health waits of up to 5 minutes, fits in this
+TimeoutStartSec=45min

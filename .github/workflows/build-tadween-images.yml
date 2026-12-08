@@ -26,15 +26,16 @@ on:
         description: "Image tag (leave empty to use the version)"
         required: false
       deploy:
-        description: "Also tag the images `production`, so the server deploys them"
+        description: "Deploy: tag the images `production` (only from the latest tadween commit)"
         type: boolean
         default: false
 
-# A newer merge cancels the production build still running (it builds the
-# same images with one more change); manual runs never cancel each other.
+# Builds that deploy (merges, manual runs with "deploy") share one group: a
+# newer one cancels the one still running, which builds the same images with
+# one change less. Other manual runs never cancel each other.
 concurrency:
-  group: tadween-images-${{ github.event_name == 'push' && 'production' || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: tadween-images-${{ (github.event_name == 'push' || inputs.deploy) && 'production' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' || inputs.deploy == true }}
 
 permissions:
   contents: read
@@ -43,6 +44,9 @@ permissions:
 jobs:
   version:
     runs-on: ubuntu-24.04
+    # reserves the version's git tag (see below)
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
@@ -58,6 +62,7 @@ jobs:
       - id: version
         env:
           IMAGE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch -q https://github.com/gitroomhq/postiz-app.git 'refs/tags/v*:refs/tags/v*'
           BASE=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-tadween.*')
@@ -68,18 +73,27 @@ jobs:
             VERSION="$BASE-tadween.$(( ${LAST:-0} + 1 ))"
             if [ "$GITHUB_REF_NAME" != "tadween" ]; then
               VERSION="$VERSION-dev.${GITHUB_SHA::7}"
+            else
+              # Taken now, not when the release is published: a build that is
+              # cancelled or fails after pushing an image never hands its
+              # number (image tag, Sentry release) to a different commit
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" >/dev/null \
+                || { echo "::error::Version $VERSION is taken (another build got it first); re-run this build."; exit 1; }
             fi
           fi
           echo "Version: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=${IMAGE_TAG:-$VERSION}" >> "$GITHUB_OUTPUT"
-      # Which images to build. A merge builds an image only when something it
-      # is made of changed since the commit its current `production` image was
+      # Whether this build deploys and which images it builds. Only the latest
+      # tadween commit deploys, so re-running an older build can't take
+      # production back. A merge builds an image only when something it is
+      # made of changed since the commit its current `production` image was
       # built from (the `tadween.sha` label), so a cancelled or failed build
       # never loses a change. No label, an unknown commit or a manual run:
       # build both. PRODUCTION_BRANCH (repository variable) names a branch
       # whose own commits production needs on top of tadween (the TikTok
-      # sandbox scopes); the app build merges it in.
+      # sandbox scopes); the app build merges it in. Changing that branch, or
+      # the variable, needs a manual run with "deploy".
       - id: changes
         env:
           EVENT: ${{ github.event_name }}
@@ -88,6 +102,13 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           if [ "$EVENT" = "push" ] || [ "$DEPLOY_INPUT" = "true" ]; then DEPLOY=true; else DEPLOY=false; fi
+          if [ "$DEPLOY" = "true" ]; then
+            git fetch -q origin tadween
+            if [ "$GITHUB_REF_NAME" != "tadween" ] || [ "$(git rev-parse origin/tadween)" != "$GITHUB_SHA" ]; then
+              echo "::warning::Not the latest tadween commit: these images are built but not deployed."
+              DEPLOY=false
+            fi
+          fi
           BASE_BRANCH=""
           if [ "$DEPLOY" = "true" ] && [ "$GITHUB_REF_NAME" = "tadween" ] \
             && [ -n "$PRODUCTION_BRANCH" ] && [ "$PRODUCTION_BRANCH" != "tadween" ]; then
@@ -100,7 +121,7 @@ jobs:
               --format '{{ index .Image.Config.Labels "tadween.sha" }}' 2>/dev/null || true)
             if [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$sha^{commit}" 2>/dev/null; then
               echo "$1:production was built from $sha" >&2
-              git diff --name-only "$sha" "$GITHUB_SHA"
+              git -c core.quotePath=false diff --no-renames --name-only "$sha" "$GITHUB_SHA"
             else
               echo "all"
             fi
@@ -154,6 +175,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git rev-parse --verify -q "origin/$BASE_BRANCH" >/dev/null; then
+            echo "::error::PRODUCTION_BRANCH is $BASE_BRANCH, which doesn't exist. Create it or delete the variable, then re-run."
+            exit 1
+          fi
           if ! git merge --no-ff --no-edit "origin/$BASE_BRANCH"; then
             echo "::error::$BASE_BRANCH does not merge cleanly with tadween. Merge tadween into it by hand, then re-run this build."
             exit 1
@@ -272,7 +297,7 @@ jobs:
           else
             IMAGES="tadween-landing"
           fi
-          PREVIOUS=$(git tag --list '*-tadween.*' --sort=-creatordate | head -1)
+          PREVIOUS=$(git tag --list '*-tadween.*' --sort=-creatordate | grep -vxF "$VERSION" | head -1 || true)
           NOTES="Images: $IMAGES, tag $IMAGE_TAG."
           if [ -n "$PREVIOUS" ]; then
             NOTES="$NOTES

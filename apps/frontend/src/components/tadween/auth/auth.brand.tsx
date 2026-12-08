@@ -39,7 +39,7 @@ const POSTS: ShowcasePost[][] = [
       initials: 'R',
       color: '#1f2937',
       lang: 'en',
-      text: 'Arabic-first invoices are live: right-to-left PDFs, Hijri dates and EGP formatting out of the box. Rolling out to every workspace this week.',
+      text: 'New walkthrough: ship a Next.js app to production in 3 minutes, from an empty repo to a live URL. Link in the replies.',
       image: { src: '/tadween/auth/desk.webp', width: 800, height: 450 },
       status: 'published',
       when: ['tdw_auth_showcase_published_2h', 'Published · 2h ago'],
@@ -433,10 +433,10 @@ export const AuthBrand: FC = () => {
         {/* The tagline is a bilingual lockup on purpose: English, then Arabic, in every UI language.
             `lbox` keeps the English line LTR on Arabic pages (global.scss flips [dir=ltr]). */}
         <p className="is-en lbox" lang="en">
-          Your week of posts, written and scheduled.
+          Plan and schedule your social posts on one calendar.
         </p>
         <p className="is-ar" lang="ar" dir="rtl">
-          أسبوعك من المنشورات، مكتوب ومجدول.
+          خطّط منشوراتك وجدولها من تقويم واحد.
         </p>
       </div>
     </aside>

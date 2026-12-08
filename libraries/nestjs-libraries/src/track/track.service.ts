@@ -99,4 +99,45 @@ export class TrackService {
       console.error(`Facebook pixel failed to send ${TrackEnum[tt]}:`, err);
     }
   }
+
+  // Product analytics event for PostHog, keyed by the user id the app passes
+  // to posthog.identify(). Ids and plain values only, never content or email.
+  // Like track(), it never throws and never rejects.
+  async capture(
+    distinctId: string,
+    event: string,
+    properties: Record<string, any> = {}
+  ) {
+    const apiKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+    if (!apiKey || !host || !distinctId) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${host.replace(/\/+$/, '')}/i/v0/e/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          api_key: apiKey,
+          event,
+          distinct_id: distinctId,
+          properties,
+          timestamp: new Date().toISOString(),
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!response.ok) {
+        console.error(`PostHog rejected ${event}:`, await response.text());
+        return;
+      }
+
+      await response.body?.cancel();
+    } catch (err) {
+      console.error(`PostHog failed to send ${event}:`, err);
+    }
+  }
 }

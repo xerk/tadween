@@ -1267,6 +1267,7 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
       essentials: cheapest.perChannelMonthly,
       essentialsYearly: cheapest.perChannelYearly,
       teamYearly: team.perChannelYearly,
+      discountAbove: facts.discountAbove ?? 0,
     }).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, typeof v === 'number' ? fmt.format(v) : v), s);
   const usd = (n: number) => (
     <bdi dir="ltr" className="pz-usd">
@@ -1319,14 +1320,15 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
       </section>
       <section className="pz-sec" aria-labelledby="prices-title">
         <div className="pz-container">
-          <SectionHead id="prices-title" start title={copy.pricing.title} sub={copy.pricing.sub} />
+          <SectionHead id="prices-title" start title={copy.pricing.title} sub={fill(copy.pricing.sub)} />
           <CompareTable
             head={p.pricingHead.map(fill)}
             rows={COMPARE_SIZES.map((size, i) => {
               const theirs = theirPlan(size);
+              const total = theirs.monthlyTotals[size.channels];
               return {
                 label: copy.pricing.sizes[i],
-                cells: [tadweenCell(tadweenPlan(size)), fillAll(p.themCell, { price: usd(theirs.perChannelMonthly * size.channels), plan: theirs.name, n: fmt.format(size.channels), each: usd(theirs.perChannelMonthly) })],
+                cells: [tadweenCell(tadweenPlan(size)), total === undefined ? '—' : fillAll(p.themCell, { price: usd(total), plan: theirs.name })],
               };
             })}
           />

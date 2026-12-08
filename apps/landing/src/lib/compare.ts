@@ -10,6 +10,10 @@ export interface CompetitorPlan {
   perChannelYearly: number;
   /** People who can use it; -1 = unlimited. */
   users: number;
+  /** The monthly total the pricing page shows for this plan at each channel count the price table
+      compares (keyed by channels). Read the totals off the page: a tool's price per channel can
+      drop as channels are added, so the table never multiplies. */
+  monthlyTotals: Partial<Record<number, number>>;
 }
 
 export interface CompetitorFacts {
@@ -26,12 +30,14 @@ export const COMPETITORS: CompetitorFacts[] = [
   {
     slug: 'buffer',
     name: 'Buffer',
-    source: { url: 'https://buffer.com/pricing', checked: '2026-12-07' },
+    source: { url: 'https://buffer.com/pricing', checked: '2026-12-08' },
     trialDays: 14,
     free: { channels: 3, scheduledPerChannel: 10 },
+    // Buffer prices channels 1-10 at the standard rate and the ones above 10 for less (its FAQ),
+    // so the 15- and 40-channel totals come from its channel selector, billed monthly.
     plans: [
-      { name: 'Essentials', perChannelMonthly: 6, perChannelYearly: 5, users: 1 },
-      { name: 'Team', perChannelMonthly: 12, perChannelYearly: 10, users: -1 },
+      { name: 'Essentials', perChannelMonthly: 6, perChannelYearly: 5, users: 1, monthlyTotals: { 5: 30 } },
+      { name: 'Team', perChannelMonthly: 12, perChannelYearly: 10, users: -1, monthlyTotals: { 15: 140, 40: 225 } },
     ],
   },
 ];

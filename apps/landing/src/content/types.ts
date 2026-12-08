@@ -383,7 +383,7 @@ export interface CompareDict {
     tadweenCell: string;
     /** A Tadween price cell when no founder price applies. */
     tadweenCellRegular: string;
-    /** The other tool's cell: "{price}" a month on "{plan}", "{n}" channels at "{each}". */
+    /** The other tool's cell: "{price}" (the total its pricing page shows) a month on "{plan}". */
     themCell: string;
     /** Under the price table, shown only while true: Tadween's yearly saving ("{pct}") and the
         founder offer ("{cap}"). */

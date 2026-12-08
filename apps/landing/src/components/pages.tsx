@@ -1324,9 +1324,10 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
             head={p.pricingHead.map(fill)}
             rows={COMPARE_SIZES.map((size, i) => {
               const theirs = theirPlan(size);
+              const total = theirs.monthlyTotals[size.channels];
               return {
                 label: copy.pricing.sizes[i],
-                cells: [tadweenCell(tadweenPlan(size)), fillAll(p.themCell, { price: usd(theirs.perChannelMonthly * size.channels), plan: theirs.name, n: fmt.format(size.channels), each: usd(theirs.perChannelMonthly) })],
+                cells: [tadweenCell(tadweenPlan(size)), total === undefined ? '—' : fillAll(p.themCell, { price: usd(total), plan: theirs.name })],
               };
             })}
           />

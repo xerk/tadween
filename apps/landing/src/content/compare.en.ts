@@ -22,7 +22,7 @@ export const compareEn: CompareDict = {
     pricingHead: ['Channels and people', 'Tadween', '{name}'],
     tadweenCell: '{price} a month on {plan} (regular {regular} after the first {cap} customers)',
     tadweenCellRegular: '{price} a month on {plan}',
-    themCell: '{price} a month on {plan} ({n} channels at {each})',
+    themCell: '{price} a month on {plan}',
     yearlyNote: 'Tadween’s yearly plans save {pct}%.',
     founderNote: 'Tadween’s founder prices are for the first {cap} customers, and you keep yours while you stay subscribed.',
     disclosure: 'The Tadween team wrote this comparison. {name}’s prices and features come from {source}, read on {date}; Tadween’s prices are live from our pricing. If something here is out of date, tell us through the {contact}.',
@@ -69,9 +69,9 @@ export const compareEn: CompareDict = {
       },
       pricing: {
         title: 'What you pay at 5, 15 and 40 channels',
-        sub: 'Billed monthly on both sides, in US dollars. Buffer’s figure is its price per channel times the number of channels.',
+        sub: 'Billed monthly on both sides, in US dollars. Buffer’s figure is the total its pricing page shows for that many channels: it charges per channel, and channels above 10 cost less.',
         sizes: ['5 channels, just you', '15 channels, a team of 5', '40 channels, any size of team'],
-        note: 'Billed yearly, Buffer is ${essentialsYearly} (Essentials) or ${teamYearly} (Team) a channel a month.',
+        note: 'Billed yearly, Buffer is ${essentialsYearly} (Essentials) or ${teamYearly} (Team) a channel a month for each of the first 10 channels.',
       },
       sections: [
         {
@@ -97,6 +97,7 @@ export const compareEn: CompareDict = {
         },
       ],
       faq: [
+        { title: 'Does Buffer cost less per channel as you add more?', content: 'Yes. Buffer’s pricing page says channels 1–10 are priced at the standard rate and any channels above 10 cost less per channel. The table above uses the totals Buffer’s page shows for 15 and 40 channels.' },
         { title: 'Is Tadween cheaper than Buffer?', content: 'It depends on how many channels you run. For one or two channels, Buffer Essentials at ${essentials} a channel can cost less. The more channels you add, the more a flat Tadween plan saves; the table above has the numbers at 5, 15 and 40 channels.' },
         { title: 'Does Buffer support Arabic?', content: 'Buffer’s pricing page doesn’t say, and we haven’t tested Buffer’s editor with Arabic for this page. Try your own posts on its free plan.' },
         { title: 'Can I use Tadween from Claude or ChatGPT, like Buffer?', content: 'Yes. Every paid plan includes the MCP server, so Claude, ChatGPT and Cursor can list your channels and schedule posts. Tadween also has its own agent inside the app.' },

@@ -148,13 +148,14 @@ export class UsersRepository {
 
   // The same person signed up another way (Google, ...) with this email, after
   // the password account. An account that is newer than the provider one must
-  // never reach into it, even with an activated email.
-  getOtherProviderUserByEmail(
+  // never reach into it, even with an activated email. Only the address
+  // itself counts, as in getUserByEmail: "j_smith@" must not reach "j.smith@".
+  async getOtherProviderUserByEmail(
     email: string,
     excludeUserId: string,
     createdAfter: Date
   ) {
-    return this._user.model.user.findFirst({
+    const users = await this._user.model.user.findMany({
       where: {
         email: {
           equals: email,
@@ -167,7 +168,13 @@ export class UsersRepository {
         deletedAt: null,
         organizations: { some: { disabled: false } },
       },
+      take: 50,
     });
+
+    return (
+      users.find((user) => user.email.toLowerCase() === email.toLowerCase()) ||
+      null
+    );
   }
 
   getUserWithActiveSubscriptionByEmail(email: string, excludeUserId: string) {

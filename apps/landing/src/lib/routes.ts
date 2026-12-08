@@ -2,7 +2,7 @@ import type { Lang } from '@/content/types';
 import { AI_CLIENTS } from './aiClients';
 import { CHANNELS } from './channels';
 import { COMPETITORS } from './compare';
-import { REFERRAL_PROGRAM, SITE_URL } from './config';
+import { LEGAL_UPDATED, REFERRAL_PROGRAM, SITE_URL } from './config';
 import { GUIDES } from './guides';
 
 /** Paths of the pages, without the /ar prefix. Most exist in both languages; ALL_PAGES lists the
@@ -62,8 +62,10 @@ export const localePath = (lang: Lang, path: string) => (lang === 'ar' ? `/ar${p
 /** The absolute URL of a path that already carries its language prefix ('/' is the home page). */
 export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
 
-/** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset). */
-export const ALL_PAGES: { path: string; priority: number; langs?: Lang[] }[] = [
+/** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset).
+    `updated` is the date the page shows as its last update or check (the sitemap's lastmod);
+    pages that show none leave it out rather than claim one. */
+export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; updated?: string }[] = [
   { path: PATHS.home, priority: 1 },
   { path: PATHS.pricing, priority: 0.9 },
   { path: PATHS.features, priority: 0.8 },
@@ -74,9 +76,10 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[] }[] = [
   ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
   ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),
   { path: PATHS.compare, priority: 0.6 },
-  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7 })),
+  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked })),
   { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS },
-  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang] })),
+  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
-  ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3 })),
+  // /contact shows no date
+  ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3, updated: key === 'contact' ? undefined : LEGAL_UPDATED })),
 ];

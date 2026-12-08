@@ -189,7 +189,14 @@ export const SettingsPopup: FC<{
         ),
       });
     }
-    if (user?.tier?.public_api && isGeneral && showLogout && isOn('publicApi')) {
+    // not for Members (USER): they have no API key and can't manage apps
+    if (
+      user?.tier?.public_api &&
+      isGeneral &&
+      showLogout &&
+      isOn('publicApi') &&
+      user?.role !== 'USER'
+    ) {
       arr.push({
         tab: 'api',
         group: 'developers',
@@ -216,7 +223,13 @@ export const SettingsPopup: FC<{
         ],
       });
     }
-    if (user?.tier?.public_api && isGeneral && showLogout && isOn('publicApi')) {
+    if (
+      user?.tier?.public_api &&
+      isGeneral &&
+      showLogout &&
+      isOn('publicApi') &&
+      user?.role !== 'USER'
+    ) {
       arr.push({
         tab: 'oauth_apps',
         group: 'developers',

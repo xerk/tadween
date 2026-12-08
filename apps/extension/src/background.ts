@@ -36,6 +36,18 @@ function isOriginAllowed(origin: string | undefined): boolean {
   return ALLOWED_ORIGIN_PATTERNS.some((pattern) => pattern.test(origin));
 }
 
+// The refreshed cookies only go to a server of an allowed app (the studio's
+// own /api): a page can't have them sent to its own server, and an entry
+// stored by an older version can point anywhere
+function isBackendAllowed(backendUrl: unknown): boolean {
+  if (typeof backendUrl !== 'string') return false;
+  try {
+    return isOriginAllowed(new URL(backendUrl).origin);
+  } catch {
+    return false;
+  }
+}
+
 async function extractCookies(provider: CookieProvider): Promise<GetCookiesResponse> {
   const allCookies = await chrome.cookies.getAll({ url: provider.url });
 
@@ -101,6 +113,8 @@ async function refreshAllCookies(): Promise<void> {
       const provider = getProvider(entry.provider);
       if (!provider) continue;
 
+      if (!isBackendAllowed(entry.backendUrl)) continue;
+
       const cookieResult = await extractCookies(provider);
       if (!cookieResult.success) continue;
 
@@ -142,7 +156,8 @@ chrome.runtime.onMessageExternal.addListener(
     sender: chrome.runtime.MessageSender,
     sendResponse: (response: unknown) => void
   ) => {
-    const origin = sender.origin ?? sender.url;
+    const origin =
+      sender.origin ?? (sender.url ? new URL(sender.url).origin : undefined);
     if (!isOriginAllowed(origin)) {
       sendResponse({ error: 'Unauthorized origin' });
       return true;
@@ -191,6 +206,11 @@ chrome.runtime.onMessageExternal.addListener(
       }
 
       case 'STORE_REFRESH_TOKEN': {
+        if (!isBackendAllowed(message.backendUrl)) {
+          sendResponse({ success: false });
+          break;
+        }
+
         (async () => {
           const entries = await getStoredEntries();
           entries[message.integrationId] = {

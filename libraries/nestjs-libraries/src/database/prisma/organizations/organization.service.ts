@@ -107,6 +107,26 @@ export class OrganizationService {
     return !!superAdmin && !privilegedOther;
   }
 
+  // Admins see the API key, except in an organization of a platform super
+  // admin: once no other admin is left that key becomes the super-admin API
+  // (every organization), and an admin who copied it would keep it after
+  // leaving
+  async canSeeApiKey(
+    orgId: string,
+    isSuperAdmin: boolean,
+    role: 'USER' | 'ADMIN' | 'SUPERADMIN'
+  ) {
+    if (role !== 'SUPERADMIN' && role !== 'ADMIN') {
+      return false;
+    }
+
+    if (isSuperAdmin || role === 'SUPERADMIN') {
+      return true;
+    }
+
+    return !(await this._organizationRepository.getSuperAdminUser(orgId));
+  }
+
   getUserOrg(id: string) {
     return this._organizationRepository.getUserOrg(id);
   }
@@ -161,20 +181,25 @@ export class OrganizationService {
         id,
       })}`;
     // Tadween: tell the app whether an email went out (none without an email
-    // provider), so it can hand over the link instead
+    // provider, or a send that failed), so it can hand over the link instead
     const emailSent =
       !!body.sendEmail && this._notificationsService.hasEmailProvider();
     if (emailSent) {
       // the invitee has no account yet: the email speaks the inviter's language
-      await this._notificationsService.sendTemplate(
-        { email: body.email, language: user.language },
-        'teamInvite',
-        {
-          inviter: user.name ? `${user.name} (${user.email})` : user.email,
-          workspace: org.name,
-          url,
-        }
-      );
+      try {
+        await this._notificationsService.sendTemplate(
+          { email: body.email, language: user.language },
+          'teamInvite',
+          {
+            inviter: user.name ? `${user.name} (${user.email})` : user.email,
+            workspace: org.name,
+            url,
+          }
+        );
+      } catch (err) {
+        console.error('Could not send the team invitation email:', err);
+        return { url, emailSent: false };
+      }
     }
     return { url, emailSent };
   }
@@ -233,6 +258,55 @@ export class OrganizationService {
     }
 
     return { added: true };
+  }
+
+  async updateTeamMemberRole(
+    org: Organization,
+    userId: string,
+    role: 'USER' | 'ADMIN'
+  ) {
+    // @ts-ignore
+    if (org.users[0].role !== 'SUPERADMIN') {
+      throw new HttpException(
+        'Only the super admin can change team member roles',
+        400
+      );
+    }
+
+    const team = await this._organizationRepository.getTeam(org.id);
+    const member = team?.users?.find((u) => u.user.id === userId);
+    if (!member) {
+      throw new HttpException('User is not part of this organization', 400);
+    }
+
+    if (member.role === 'SUPERADMIN') {
+      throw new HttpException('The super admin role cannot be changed', 400);
+    }
+
+    if (member.role === role) {
+      return { role };
+    }
+
+    await this._organizationRepository.updateTeamMemberRole(
+      org.id,
+      userId,
+      role
+    );
+
+    try {
+      await this._notificationsService.sendEmail(
+        member.user.email,
+        'Your role has been changed',
+        `Your role in the organization "${org.name}" has been changed to ${
+          role === 'ADMIN' ? 'Admin' : 'User'
+        }.`
+      );
+    } catch (err) {
+      console.error('Could not send the role change email:', err);
+      return { role, emailFailed: true };
+    }
+
+    return { role };
   }
 
   async deleteTeamMember(org: Organization, userId: string) {

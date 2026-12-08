@@ -436,7 +436,7 @@ export class PostsService {
             post.integration.id
           );
 
-          if (!integration) {
+          if (!integration || integration.deletedAt) {
             throw new BadRequestException(
               `Integration with id ${post.integration.id} not found`
             );
@@ -1150,7 +1150,7 @@ export class PostsService {
           post?.integration?.id
         );
 
-        if (!integration) {
+        if (!integration || integration.deletedAt) {
           throw new BadRequestException(
             `Integration with id ${post?.integration?.id} not found`
           );
@@ -1558,6 +1558,13 @@ export class PostsService {
     republish = false
   ) {
     const getPostById = await this._postRepository.getPostById(id, orgId);
+    const queued = getPostById.state === 'QUEUE';
+
+    if (queued && action !== 'schedule' && dayjs(date).isBefore(dayjs())) {
+      throw new BadRequestException(
+        'A scheduled post cannot be moved to a date that already passed'
+      );
+    }
 
     if (action === 'schedule' && !republish) {
       this.guardAgainstRepublish(getPostById, 'changeDate');
@@ -1573,7 +1580,8 @@ export class PostsService {
       action
     );
 
-    if (action === 'schedule') {
+    // A scheduled post always waits for its new date
+    if (action === 'schedule' || queued) {
       try {
         await this.startWorkflow(
           getPostById.integration.providerIdentifier

@@ -74,7 +74,7 @@ Stripe Dashboard if it only lists subscription and invoice events.
 |---|---|---|
 | `OPENAI_AGENT_MODEL` | `gpt-5-mini` | the `/agents` agent (Mastra), thread titles |
 | `OPENAI_WRITING_MODEL` | `gpt-4.1-mini` | composer assistant, thread splitting, post generator, image prompt expansion, RSS auto-post, video slides/voice scripts |
-| `OPENAI_IMAGE_MODEL` | `chatgpt-image-latest` | all image generation |
+| `OPENAI_IMAGE_MODEL` | `gpt-image-2.6-sunburst` | all image generation |
 | `OPENAI_IMAGE_QUALITY` | `medium` | `low`, `medium` or `high` (HD, 20 credits) |
 
 Before this change the agent ran on `gpt-5.2`, writing on `gpt-4.1`, and images on the

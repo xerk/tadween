@@ -8,6 +8,7 @@ import { agentCategories } from '@gitroom/nestjs-libraries/agent/agent.categorie
 import { z } from 'zod';
 import { agentTopics } from '@gitroom/nestjs-libraries/agent/agent.topics';
 import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
+import { aiLangchainCallbacks } from '@gitroom/nestjs-libraries/openai/ai.observability';
 
 const model = new ChatOpenAI({
   apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
@@ -129,8 +130,11 @@ You are an assistant that get a social media post and extract the hook, the hook
       .addEdge('save-post', END);
 
     const app = workflow.compile();
-    return app.invoke({
-      messages: [new HumanMessage(post)],
-    });
+    return app.invoke(
+      {
+        messages: [new HumanMessage(post)],
+      },
+      { callbacks: aiLangchainCallbacks({}) }
+    );
   }
 }

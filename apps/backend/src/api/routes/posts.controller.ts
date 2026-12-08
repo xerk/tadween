@@ -38,6 +38,7 @@ import {
 } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { RealIP } from 'nestjs-real-ip';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { posthogLog } from '@gitroom/nestjs-libraries/logs/posthog.logs';
 
 @ApiTags('Posts')
 @Controller('/posts')
@@ -306,11 +307,21 @@ export class PostsController {
       for await (const event of this._agentGraphService.start(
         org.id,
         body,
-        exempt
+        exempt,
+        user?.id
       )) {
         res.write(JSON.stringify(event) + '\n');
       }
       await this._subscriptionService.chargeAiCredits(org.id, 'write');
+      this._trackService
+        .capture(user?.id, 'ai_posts_generated', {
+          organization_id: org.id,
+        })
+        .catch((err) => {});
+      posthogLog('info', 'ai_posts_generated', {
+        organization_id: org.id,
+        ...(user?.id ? { posthogDistinctId: user.id } : {}),
+      });
     } catch (err) {
       // The stream has already started, so we cannot surface a normal HTTP
       // error here. Emit a final error event on the open stream instead, so the

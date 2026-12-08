@@ -29,6 +29,8 @@ import {
 } from '@gitroom/nestjs-libraries/openai/ai.config';
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { posthogLog } from '@gitroom/nestjs-libraries/logs/posthog.logs';
 import {
   AuthorizationActions,
   Sections,
@@ -42,7 +44,8 @@ export class BillingController {
     private _notificationService: NotificationService,
     private _usersService: UsersService,
     private _paymentService: PaymentService,
-    private _access: AccessService
+    private _access: AccessService,
+    private _trackService: TrackService
   ) {}
 
   // Tadween: nothing is sold while payments are off in /admin
@@ -294,6 +297,16 @@ export class BillingController {
     const result = await (await this.provider(org)).setToCancel(org.id);
 
     if (result.cancel_at) {
+      this._trackService
+        .capture(user.id, 'subscription_cancel_requested', {
+          organization_id: org.id,
+          has_feedback: !!body?.feedback,
+        })
+        .catch((err) => {});
+      posthogLog('info', 'subscription_cancel_requested', {
+        organization_id: org.id,
+        posthogDistinctId: user.id,
+      });
       // Tadween: to the team's inbox (never no-reply); replies reach the customer
       await this._notificationService.sendSupportTemplate(
         'subscriptionCancelled',

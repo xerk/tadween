@@ -17,6 +17,7 @@ import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { GeneratorDto } from '@gitroom/nestjs-libraries/dtos/generator/generator.dto';
 import { generationError } from '@gitroom/nestjs-libraries/openai/generation.error';
 import { aiModels } from '@gitroom/nestjs-libraries/openai/ai.config';
+import { aiLangchainCallbacks } from '@gitroom/nestjs-libraries/openai/ai.observability';
 
 const tools = !process.env.TAVILY_API_KEY
   ? []
@@ -384,7 +385,12 @@ export class AgentGraphService {
     return { date: await this._postsService.findFreeDateTime(state.orgId) };
   }
 
-  start(orgId: string, body: GeneratorDto, billingExempt = false) {
+  start(
+    orgId: string,
+    body: GeneratorDto,
+    billingExempt = false,
+    userId?: string
+  ) {
     const state = AgentGraphService.state();
     const workflow = state
       .addNode('agent', this.startCall.bind(this))
@@ -430,6 +436,7 @@ export class AgentGraphService {
       {
         streamMode: 'values',
         version: 'v2',
+        callbacks: aiLangchainCallbacks({ distinctId: userId }),
       }
     );
   }

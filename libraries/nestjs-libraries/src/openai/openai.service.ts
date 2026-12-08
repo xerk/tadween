@@ -1,13 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import OpenAI from 'openai';
+import { OpenAI as PostHogOpenAI } from '@posthog/ai/openai';
+import { randomUUID } from 'crypto';
 import { shuffle } from 'lodash';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 import { aiModels } from '@gitroom/nestjs-libraries/openai/ai.config';
+import {
+  aiCallParams,
+  posthogAi,
+} from '@gitroom/nestjs-libraries/openai/ai.observability';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
-});
+// PostHog's wrapper is call-compatible with the OpenAI client. Without a
+// PostHog configuration the plain client is used, as before.
+export const openai = (
+  posthogAi
+    ? new PostHogOpenAI({
+        apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
+        posthog: posthogAi,
+      })
+    : new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
+      })
+) as PostHogOpenAI;
 
 const PicturePrompt = z.object({
   prompt: z.string(),
@@ -40,6 +55,7 @@ export class OpenaiService {
     segments: { start: number; end: number; text: string }[],
     maxClips: number
   ) {
+    const ai = aiCallParams({ traceId: randomUUID() });
     const { clips } = (
       await openai.chat.completions.parse(
         {
@@ -66,6 +82,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
             },
           ],
           response_format: zodResponseFormat(ClipsPrompt, 'clipsPrompt'),
+          ...ai,
         },
         // shorter than the activity: an attempt that was given up on must not
         // still be running, and storing clips, when its retry gets there
@@ -93,6 +110,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
   }
 
   async generatePromptForPicture(prompt: string) {
+    const ai = aiCallParams({ traceId: randomUUID() });
     return (
       (
         await openai.chat.completions.parse({
@@ -108,12 +126,14 @@ Clips must not overlap. Write the title and the post in this language, whatever 
             },
           ],
           response_format: zodResponseFormat(PicturePrompt, 'picturePrompt'),
+          ...ai,
         })
       ).choices[0].message.parsed?.prompt || ''
     );
   }
 
   async generateVoiceFromText(prompt: string) {
+    const ai = aiCallParams({ traceId: randomUUID() });
     return (
       (
         await openai.chat.completions.parse({
@@ -129,12 +149,14 @@ Clips must not overlap. Write the title and the post in this language, whatever 
             },
           ],
           response_format: zodResponseFormat(VoicePrompt, 'voice'),
+          ...ai,
         })
       ).choices[0].message.parsed?.voice || ''
     );
   }
 
-  async generatePosts(content: string) {
+  async generatePosts(content: string, traceId: string = randomUUID()) {
+    const ai = aiCallParams({ traceId });
     const posts = (
       await Promise.all([
         openai.chat.completions.create({
@@ -152,6 +174,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
           n: 5,
           temperature: 1,
           model: aiModels.writing(),
+          ...ai,
         }),
         openai.chat.completions.create({
           messages: [
@@ -168,6 +191,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
           n: 5,
           temperature: 1,
           model: aiModels.writing(),
+          ...ai,
         }),
       ])
     ).flatMap((p) => p.choices);
@@ -193,6 +217,8 @@ Clips must not overlap. Write the title and the post in this language, whatever 
     );
   }
   async extractWebsiteText(content: string) {
+    const traceId = randomUUID();
+    const ai = aiCallParams({ traceId });
     const websiteContent = await openai.chat.completions.create({
       messages: [
         {
@@ -206,14 +232,16 @@ Clips must not overlap. Write the title and the post in this language, whatever 
         },
       ],
       model: aiModels.writing(),
+      ...ai,
     });
 
     const { content: articleContent } = websiteContent.choices[0].message;
 
-    return this.generatePosts(articleContent!);
+    return this.generatePosts(articleContent!, traceId);
   }
 
   async separatePosts(content: string, len: number) {
+    const ai = aiCallParams({ traceId: randomUUID() });
     const SeparatePostsPrompt = z.object({
       posts: z.array(z.string()),
     });
@@ -242,6 +270,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
             SeparatePostsPrompt,
             'separatePosts'
           ),
+          ...ai,
         })
       ).choices[0].message.parsed?.posts || [];
 
@@ -273,6 +302,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
                       SeparatePostPrompt,
                       'separatePost'
                     ),
+                    ...ai,
                   })
                 ).choices[0].message.parsed?.post || ''
               );
@@ -288,6 +318,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
   }
 
   async generateSlidesFromText(text: string) {
+    const ai = aiCallParams({ traceId: randomUUID() });
     for (let i = 0; i < 3; i++) {
       try {
         const message = `You are an assistant that takes a text and break it into slides, each slide should have an image prompt and voice text to be later used to generate a video and voice, image prompt should capture the essence of the slide and also have a back dark gradient on top, image prompt should not contain text in the picture, generate between 3-5 slides maximum`;
@@ -318,6 +349,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
                 }),
                 'slides'
               ),
+              ...ai,
             })
           ).choices[0].message.parsed?.slides || [];
 

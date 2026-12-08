@@ -20,6 +20,10 @@ import { PostValidationExceptionFilter } from '@gitroom/backend/api/routes/posts
 import { HttpExceptionFilter } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { ConfigurationChecker } from '@gitroom/helpers/configuration/configuration.checker';
 import { startMcp } from '@gitroom/nestjs-libraries/chat/start.mcp';
+import {
+  flushPosthogLogsOnShutdown,
+  posthogLog,
+} from '@gitroom/nestjs-libraries/logs/posthog.logs';
 
 async function start() {
   const corsOptions: CorsOptions & { origin: string[] } = {
@@ -111,6 +115,8 @@ async function start() {
     server.headersTimeout = 906_000;
 
     console.log('Backend started successfully on port ' + port);
+    posthogLog('info', 'backend_started', { port: Number(port) || 0 });
+    flushPosthogLogsOnShutdown();
 
     checkConfiguration(); // Do this last, so that users will see obvious issues at the end of the startup log without having to scroll up.
 

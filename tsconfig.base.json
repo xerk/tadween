@@ -26,6 +26,8 @@
     "strict": true,
     "paths": {
       "@langchain/langgraph/prebuilt": ["node_modules/@langchain/langgraph/dist/prebuilt/index.d.ts"],
+      "@posthog/ai/openai": ["node_modules/@posthog/ai/dist/openai/index.d.ts"],
+      "@posthog/ai/langchain": ["node_modules/@posthog/ai/dist/langchain/index.d.ts"],
       "@gitroom/backend/*": ["apps/backend/src/*"],
       "@gitroom/frontend/*": ["apps/frontend/src/*"],
       "@gitroom/helpers/*": ["libraries/helpers/src/*"],

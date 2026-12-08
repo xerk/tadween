@@ -28,6 +28,7 @@ import {
 import { ThrottlerAiMessageGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { MastraAgent } from '@ag-ui/mastra';
+import { openai } from '@gitroom/nestjs-libraries/openai/openai.service';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
 import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
@@ -39,6 +40,7 @@ export type ChannelsContext = {
   organization: string;
   ui: string;
   billingExempt: string;
+  userId: string;
 };
 
 // the copilot runtime writes its own CORS headers on the response, keep them aligned with main.ts
@@ -138,6 +140,8 @@ export class CopilotController {
       cors: copilotCors(),
       runtime: new CopilotRuntime(),
       serviceAdapter: new OpenAIAdapter({
+        // the PostHog-wrapped client, so the chat generations are captured
+        openai: openai as any,
         model: aiModels.writing(),
       }),
     });
@@ -173,6 +177,8 @@ export class CopilotController {
 
     requestContext.set('organization', JSON.stringify(organization));
     requestContext.set('ui', 'true');
+    // read by the PostHog AI observability exporter as the distinct id
+    requestContext.set('userId', user.id);
     // tools (image generation) never refuse a super admin, like the dashboard
     requestContext.set('billingExempt', String(isBillingExempt(user, req)));
 

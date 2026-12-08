@@ -8,6 +8,7 @@ import { BaseMessage } from '@langchain/core/messages';
 import striptags from 'striptags';
 import { ChatOpenAI, DallEAPIWrapper } from '@langchain/openai';
 import { aiModels } from '@gitroom/nestjs-libraries/openai/ai.config';
+import { aiLangchainCallbacks } from '@gitroom/nestjs-libraries/openai/ai.observability';
 import { JSDOM } from 'jsdom';
 import { z } from 'zod';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
@@ -596,12 +597,15 @@ export class AutopostService {
       .addEdge('update-url', END);
 
     const app = workflow.compile();
-    await app.invoke({
-      messages: [],
-      id,
-      body: getPost,
-      load,
-      integrations: integrationsToSend,
-    });
+    await app.invoke(
+      {
+        messages: [],
+        id,
+        body: getPost,
+        load,
+        integrations: integrationsToSend,
+      },
+      { callbacks: aiLangchainCallbacks({ sessionId: `autopost-${id}` }) }
+    );
   }
 }

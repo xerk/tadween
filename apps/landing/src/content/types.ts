@@ -534,7 +534,7 @@ export interface Dict {
   product: Head & { calloutA: string; calloutB: string; demo: CalendarDemoCopy };
   netstrip: { title: string; all: string };
   /** `more` links to the page about Arabic (English only, like that page). */
-  arabic: Head & { bullets: string[]; more?: { href: string; label: string } };
+  arabic: Head & { eyebrow: string; bullets: string[]; more?: { href: string; label: string } };
   agentTeaser: Head & { link: string; eyebrow: string; worksWith: string };
   allFeatures: Head & { more: string };
   steps: {

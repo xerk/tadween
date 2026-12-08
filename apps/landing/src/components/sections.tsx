@@ -201,7 +201,7 @@ export function ArabicSection({ t }: { t: Dict }) {
         <div className="pz-row-copy" data-reveal>
           <span className="pz-kicker">
             <Icon name="languages" size={16} />
-            <span lang="ar">العربية</span> · <span lang="en">Arabic</span>
+            {t.arabic.eyebrow}
           </span>
           <h2 id="arabic-title" className="t-h2">
             {t.arabic.title}

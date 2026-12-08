@@ -55,13 +55,13 @@ export const channelsEn: ChannelsDict = {
       description:
         'Schedule LinkedIn posts for your personal profile: 3,000 characters, images, video and document carousels, a first comment and an exact preview.',
       h1: 'Schedule LinkedIn posts for your profile',
-      intro: 'LinkedIn is one of the five networks Tadween is built around. Write in English or Arabic, see the post the way the feed will show it, and publish at the hour you choose.',
+      intro: 'LinkedIn is one of the five networks Tadween is built around. Write in any language, see the post the way the feed will show it, and publish at the hour you choose.',
       formats: ['Text posts', 'Single image or several images', 'One video', 'Images as a swipeable document carousel, with a title', 'A first comment, posted right after'],
       media: 'A video must be the only attachment. A carousel needs two or more pictures and no video.',
       features: [
         { title: 'The preview LinkedIn will show', body: 'See where “…more” cuts your post, how images crop and how the first comment sits under it.' },
         { title: 'Links in the first comment', body: 'Keep the post clean and put the link in a comment that goes out right after it.' },
-        { title: 'Arabic that reads right', body: 'Right-to-left editing and previews, so punctuation and numbers stay where your readers expect them.' },
+        { title: 'Right-to-left posts', body: 'Right-to-left editing and previews for Arabic and other right-to-left scripts, so punctuation and numbers stay where your readers expect them.' },
       ],
       faq: [
         { title: 'Can I post a PDF-style carousel?', content: 'Yes. Add two or more images and switch on “Post as images carousel”. LinkedIn shows them as one swipeable document with the title you give it.' },

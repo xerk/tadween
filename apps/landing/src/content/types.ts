@@ -71,6 +71,8 @@ export interface LegalCopy {
 export interface Faq {
   title: string;
   content: string;
+  /** Shown only while the app has a free plan (GET /instance/settings `freePlan`). */
+  ifFreePlan?: boolean;
 }
 
 /** A page's own title and description, for <title>, the meta description and Open Graph. */
@@ -380,11 +382,17 @@ export interface CompareDict {
     about: string;
     /** The price table's column heads: the size, Tadween, the other tool ("{name}"). */
     pricingHead: [string, string, string];
-    /** A Tadween price cell with a founder price: "{price}" on "{plan}", the "{regular}" price
-        after the first "{cap}" customers. */
+    /** A Tadween price cell with a founder price: "{price}" on "{plan}" ("{regular}" and "{cap}"
+        are also filled in, though the regular price isn't shown for now). */
     tadweenCell: string;
     /** A Tadween price cell when no founder price applies. */
     tadweenCellRegular: string;
+    /** Tadween's free plan, filled in for "{ourFree}" and "{ourFreeAnswer}" in a comparison:
+        with the free plan on ("{n}" is its channels), or without one. */
+    freeYes: string;
+    freeNo: string;
+    freeAnswerYes: string;
+    freeAnswerNo: string;
     /** The other tool's cell: "{price}" (the total its pricing page shows) a month on "{plan}". */
     themCell: string;
     /** Under the price table, shown only while true: Tadween's yearly saving ("{pct}") and the
@@ -526,7 +534,7 @@ export interface Dict {
   product: Head & { calloutA: string; calloutB: string; demo: CalendarDemoCopy };
   netstrip: { title: string; all: string };
   /** `more` links to the page about Arabic (English only, like that page). */
-  arabic: Head & { bullets: string[]; more?: { href: string; label: string } };
+  arabic: Head & { eyebrow: string; bullets: string[]; more?: { href: string; label: string } };
   agentTeaser: Head & { link: string; eyebrow: string; worksWith: string };
   allFeatures: Head & { more: string };
   steps: {
@@ -616,6 +624,9 @@ export interface Dict {
     days: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
     /** The plan CTA when a plan has no trial. */
     subscribe: string;
+    /** The Free card before the paid plans (Admin → Access → free plan). `price` stands
+        under its $0, `noCard` and `upgrade` where a paid card has its founder lines. */
+    free: { name: string; for: string; price: string; noCard: string; upgrade: string; cta: string };
     /** The home page's link to the pricing page. */
     seeAll: string;
     /** The strip under the cards with what every plan has. */

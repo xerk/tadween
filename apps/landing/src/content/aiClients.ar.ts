@@ -54,7 +54,7 @@ export const aiClientsAr: AiClientsDict = {
       generateVideoTool: 'إنشاء فيديو قصير، من أرصدة الذكاء الاصطناعي',
     },
     promptsTitle: 'أمثلة على طلبات لـ{name}',
-    promptsSub: 'اكتبها بالعربية المصرية أو بالإنجليزية، مع القناة واليوم والنبرة. أربعة أمثلة للبداية:',
+    promptsSub: 'اكتبها بكلام بسيط وبلغتك، مع القناة واليوم والنبرة. أربعة أمثلة للبداية:',
     channelsTitle: 'القنوات التي يصل إليها {name} عبر تدوين',
     channelsSub: 'فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب أولًا، ثم كل شبكة أخرى ينشر عليها تدوين. بمجرد ربط الحساب في تدوين، يستطيع {name} استخدامه.',
     channelsNote: 'الحسابات والصفحات والقنوات كلها تُربط بالطريقة نفسها. ولكل شبكة حدودها وإعداداتها، ويقرؤها {name} قبل أن ينشر.',
@@ -70,7 +70,7 @@ export const aiClientsAr: AiClientsDict = {
     relatedTitle: 'أدوات ذكاء اصطناعي أخرى لتدوين',
     allClients: 'اعرض كل الأدوات',
     relatedLabel: 'صفحات ذات صلة:',
-    updated: 'آخر مراجعة للخطوات على توثيق الشركات المطوّرة في ١٠ أكتوبر ٢٠٢٦.',
+    updated: 'آخر مراجعة للخطوات على توثيق الشركات المطوّرة في 10 أكتوبر 2026.',
     ctaTitle: 'دع {name} يخطط أسبوعك على مواقع التواصل',
     ctaBody: 'ابدأ تجربة لسبعة أيام، اربط حساباتك، ثم اربط {name} واطلب.',
     sharedFaq: [
@@ -126,17 +126,17 @@ export const aiClientsAr: AiClientsDict = {
       },
       demo: {
         lang: 'ar',
-        prompt: 'اكتب بوست فيسبوك لصفحة Nile Studio عن ليلة الاستوديو المفتوح يوم ٢٢ وجدوله يوم الحد الساعة ٩ الصبح.',
+        prompt: 'اكتب بوست فيسبوك لصفحة Nile Studio عن ليلة الاستوديو المفتوح يوم 22 وجدوله يوم الحد الساعة 9 الصبح.',
         tools: [
           { tool: 'integrationList', label: 'وجد Nile Studio على فيسبوك' },
           { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
         ],
-        reply: 'تمام. هيتنشر على Nile Studio يوم الحد الساعة ٩:٠٠. افتحه في تدوين لو حابب تعدّل حاجة قبلها.',
-        posts: [{ net: 'facebook', name: 'Nile Studio', text: 'ستوديو النيل بيفتح أبوابه يوم ٢٢…', when: 'الأحد ٠٩:٠٠' }],
+        reply: 'تمام. هيتنشر على Nile Studio يوم الحد الساعة 9:00. افتحه في تدوين لو حابب تعدّل حاجة قبلها.',
+        posts: [{ net: 'facebook', name: 'Nile Studio', text: 'ستوديو النيل بيفتح أبوابه يوم 22…', when: 'الأحد 09:00' }],
       },
       ask: {
         prompt: 'إيه المنشورات اللي متجدولة الأسبوع ده؟',
-        reply: 'تلات منشورات: الاتنين الساعة ٨:٣٠ على إنستغرام، والأربع الساعة ٨:٣٠ على صفحتك في لينكدإن، والخميس الساعة ١٢:٠٠ على يوتيوب. أكتبلك واحد للجمعة؟',
+        reply: 'تلات منشورات: الاتنين الساعة 8:30 على إنستغرام، والأربع الساعة 8:30 على صفحتك في لينكدإن، والخميس الساعة 12:00 على يوتيوب. أكتبلك واحد للجمعة؟',
         nets: ['instagram', 'linkedin-page', 'youtube'],
       },
       alsoTry: ['اعرض قنواتي في تدوين', 'احفظ مسودة ليوم الخميس', 'حوّل المقال ده لبوست'],
@@ -153,7 +153,7 @@ export const aiClientsAr: AiClientsDict = {
         note: 'من مركز مساعدة OpenAI المرتبط أعلاه. الخطط تتغير، فراجعه للقائمة الحالية.',
       },
       prompts: [
-        { tag: 'من مقال', nets: ['linkedin-page'], title: 'حوّل مقالًا إلى منشور', text: 'اكتب بوست لينكدإن لصفحة الشركة من المقال ده وجدوله يوم التلات الساعة ٩.', lang: 'ar' },
+        { tag: 'من مقال', nets: ['linkedin-page'], title: 'حوّل مقالًا إلى منشور', text: 'اكتب بوست لينكدإن لصفحة الشركة من المقال ده وجدوله يوم التلات الساعة 9.', lang: 'ar' },
         { tag: 'راجع الأسبوع', nets: ['instagram', 'youtube'], title: 'اعرف ما هو مجدول', text: 'إيه المنشورات اللي متجدولة على إنستغرام ويوتيوب الأسبوع ده؟', lang: 'ar' },
         { tag: 'مسودة أولًا', nets: ['threads'], title: 'احفظ مسودة للمراجعة', text: 'احفظ مسودة على ثريدز عن الموظف الجديد ليوم الخميس، ومتجدولهاش لسه.', lang: 'ar' },
         { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Write a Facebook post about our webinar and schedule it for Sunday at 10:00.', lang: 'en' },
@@ -220,21 +220,21 @@ export const aiClientsAr: AiClientsDict = {
       },
       demo: {
         lang: 'ar',
-        prompt: 'خطّط ٣ بوستات لـCairo Coffee Co. الأسبوع الجاي على فيسبوك وإنستغرام ولينكدإن، واحد منهم بالإنجليزي، وجدولهم الاتنين والأربع والجمعة الساعة ٨:٣٠.',
+        prompt: 'خطّط 3 بوستات لـCairo Coffee Co. الأسبوع الجاي على فيسبوك وإنستغرام ولينكدإن، واحد منهم بالإنجليزي، وجدولهم الاتنين والأربع والجمعة الساعة 8:30.',
         tools: [
           { tool: 'integrationList', label: 'وجد Cairo Coffee Co. على فيسبوك وإنستغرام ولينكدإن' },
-          { tool: 'integrationSchedulePostTool', label: 'جدول ٣ منشورات' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول 3 منشورات' },
         ],
         reply: 'التلاتة على التقويم، وبوست الأربع على إنستغرام بالإنجليزي.',
         posts: [
-          { net: 'facebook', name: 'Cairo Coffee Co.', text: 'بن جديد من سيدامو وصل…', when: 'الاثنين ٠٨:٣٠' },
-          { net: 'instagram', name: 'Cairo Coffee Co.', text: 'Cupping session this Thursday at 18:00…', when: 'الأربعاء ٠٨:٣٠' },
-          { net: 'linkedin-page', name: 'Cairo Coffee Co.', text: 'تعرّف على الفريق اللي ورا المحمصة الجديدة…', when: 'الجمعة ٠٨:٣٠' },
+          { net: 'facebook', name: 'Cairo Coffee Co.', text: 'بن جديد من سيدامو وصل…', when: 'الاثنين 08:30' },
+          { net: 'instagram', name: 'Cairo Coffee Co.', text: 'Cupping session this Thursday at 18:00…', when: 'الأربعاء 08:30' },
+          { net: 'linkedin-page', name: 'Cairo Coffee Co.', text: 'تعرّف على الفريق اللي ورا المحمصة الجديدة…', when: 'الجمعة 08:30' },
         ],
       },
       ask: {
-        prompt: 'جدول بوست على صفحتنا في لينكدإن بكرة الساعة ٩ نرحب فيه بمنى في الفريق. خليه قصير ودافي.',
-        reply: 'تمام. لقيت صفحتك على لينكدإن وجدولت البوست بكرة الساعة ٩:٠٠. أعملك نسخة إنجليزي للخميس؟',
+        prompt: 'جدول بوست على صفحتنا في لينكدإن بكرة الساعة 9 نرحب فيه بمنى في الفريق. خليه قصير ودافي.',
+        reply: 'تمام. لقيت صفحتك على لينكدإن وجدولت البوست بكرة الساعة 9:00. أعملك نسخة إنجليزي للخميس؟',
         nets: ['linkedin-page'],
       },
       alsoTry: ['اعرض قنواتي في تدوين', 'خطّط الأسبوع الجاي على إنستغرام', 'احفظه مسودة بدل الجدولة'],
@@ -250,7 +250,7 @@ export const aiClientsAr: AiClientsDict = {
         note: 'يتصل Claude من خوادم Anthropic، لذلك يعمل الموصِّل الذي تضيفه على claude.ai وClaude Desktop، وفي Cowork إن كانت خطتك تشمله. مركز مساعدة Claude المرتبط أعلاه فيه الخطط الحالية.',
       },
       prompts: [
-        { tag: 'خطة الأسبوع', nets: ['facebook', 'instagram', 'linkedin'], title: 'خطّط أسبوعك على مواقع التواصل', text: 'خطّط لي ٣ بوستات للأسبوع الجاي، واحد على فيسبوك وواحد على إنستغرام وواحد على لينكدإن، وجدولهم الاتنين والأربع والجمعة الساعة ٨:٣٠.', lang: 'ar' },
+        { tag: 'خطة الأسبوع', nets: ['facebook', 'instagram', 'linkedin'], title: 'خطّط أسبوعك على مواقع التواصل', text: 'خطّط لي 3 بوستات للأسبوع الجاي، واحد على فيسبوك وواحد على إنستغرام وواحد على لينكدإن، وجدولهم الاتنين والأربع والجمعة الساعة 8:30.', lang: 'ar' },
         { tag: 'من ملاحظات', nets: ['linkedin'], title: 'حوّل ملاحظاتك إلى منشور', text: 'اكتب بوست لينكدإن من ملاحظات الاجتماع دي وحطه مسودة يوم الاتنين.', lang: 'ar' },
         { tag: 'راجع التقويم', nets: ['instagram', 'youtube'], title: 'اعرف ما سيُنشر', text: 'وريني كل المنشورات المتجدولة الأسبوع الجاي يوم بيوم.', lang: 'ar' },
         { tag: 'بالإنجليزية', nets: ['threads'], title: 'اكتب بالإنجليزية', text: 'Write a Threads post about our new offer and save it as a draft for Thursday.', lang: 'en' },
@@ -324,13 +324,13 @@ export const aiClientsAr: AiClientsDict = {
       },
       demo: {
         lang: 'ar',
-        prompt: 'اكتب بوست لينكدإن عن الوضع الداكن اللي لسه خلصناه وجدوله على البروفايل بتاعي الأربع الساعة ١١.',
+        prompt: 'اكتب بوست لينكدإن عن الوضع الداكن اللي لسه خلصناه وجدوله على البروفايل بتاعي الأربع الساعة 11.',
         tools: [
           { tool: 'integrationList', label: 'وجد حسابك على لينكدإن' },
           { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
         ],
-        reply: 'متجدول الأربع الساعة ١١:٠٠ على البروفايل بتاعك.',
-        posts: [{ net: 'linkedin', name: 'Omar Hassan', text: 'الوضع الداكن نزل، وبيمشي مع إعدادات جهازك…', when: 'الأربعاء ١١:٠٠' }],
+        reply: 'متجدول الأربع الساعة 11:00 على البروفايل بتاعك.',
+        posts: [{ net: 'linkedin', name: 'Omar Hassan', text: 'الوضع الداكن نزل، وبيمشي مع إعدادات جهازك…', when: 'الأربعاء 11:00' }],
       },
       ask: {
         prompt: 'اكتب بوست لينكدإن عن الميزة اللي في البرانش ده واحفظه مسودة ليوم الأربع.',
@@ -352,7 +352,7 @@ export const aiClientsAr: AiClientsDict = {
       },
       prompts: [
         { tag: 'أطلقها', nets: ['linkedin'], title: 'أعلن عمّا بنيته', text: 'اكتب بوست لينكدإن عن الميزة اللي في البرانش ده بالعربي واحفظه مسودة.', lang: 'ar' },
-        { tag: 'ملاحظات الإصدار', nets: ['linkedin', 'threads'], title: 'إصدار واحد وقناتان', text: 'جدول بوست لينكدإن وثريد على ثريدز عن الإصدار ده يوم الاتنين الساعة ٩.', lang: 'ar' },
+        { tag: 'ملاحظات الإصدار', nets: ['linkedin', 'threads'], title: 'إصدار واحد وقناتان', text: 'جدول بوست لينكدإن وثريد على ثريدز عن الإصدار ده يوم الاتنين الساعة 9.', lang: 'ar' },
         { tag: 'راجع الغد', nets: ['facebook', 'instagram'], title: 'اعرف ما سيُنشر', text: 'إيه اللي هيتنشر بكرة؟', lang: 'ar' },
         { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Write a Facebook post about the feature in this branch and save it as a draft.', lang: 'en' },
       ],

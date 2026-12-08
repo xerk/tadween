@@ -248,7 +248,7 @@ const TierPicker: FC<{
             </span>
           </span>
           {plan.founderPrice ? (
-            <FounderNote plan={plan} period={period} compact inline />
+            <FounderNote plan={plan} compact inline />
           ) : null}
         </button>
       ))}
@@ -278,8 +278,9 @@ export const PlanCheckout: FC<{
   const t = useT();
   const { plans } = useTadweenPricing();
   const featured = plans.find((p) => p.mostPopular) || plans[0];
+  // Yearly first: the lowest price a month is the one people see first
   const [period, setPeriod] = useState<BillingPeriod>(
-    initialPeriod || 'MONTHLY'
+    initialPeriod || 'YEARLY'
   );
   const [picked, setPicked] = useState<string | null>(initialTier || null);
   // From the moment Stripe confirmed the payment, the choice stays as paid
@@ -330,7 +331,7 @@ export const PlanCheckout: FC<{
               <h2 className="tdw-fb-h2">
                 {t('billing_features', 'Features')}
               </h2>
-              <FounderNote plan={plan} period={period} />
+              <FounderNote plan={plan} />
               <PlanFeatureList plan={plan} all />
             </div>
           </>

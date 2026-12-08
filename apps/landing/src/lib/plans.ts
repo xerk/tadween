@@ -55,10 +55,14 @@ export interface Pricing {
   /** The yearly saving, in percent (0 = yearly isn't cheaper). */
   yearlyDiscountPercent: number;
   founder: FounderOffer;
+  /** The free plan (Admin → Access) as a card before the paid plans; null: no free plan. */
+  free: PlanView | null;
 }
 
-const DEFAULT_DISCOUNT = 17;
-const yearlyFrom = (monthly: number, pct: number) => Math.round(monthly * 12 * (1 - pct / 100));
+const DEFAULT_DISCOUNT = 20;
+/** The app's rule (PlansService yearlyCentsFrom): 12 discounted months, each to the cent, so
+    $9.99 at 20% off is $95.88 a year, exactly $7.99 a month. */
+const yearlyFrom = (monthly: number, pct: number) => (12 * Math.round(Math.round(monthly * 100) * (1 - pct / 100))) / 100;
 const NO_FOUNDER_OFFER: FounderOffer = { open: false, cap: 0, spotsLeft: null };
 
 /* Used only when the API isn't configured or can't be reached: the three plans the app seeds
@@ -95,13 +99,42 @@ const defaultPlan = (
   extraFeatures: [],
 });
 
+/* The free plan as a card: the admin's limits, RSS auto-post and the public API (MCP); AI only
+   with AI credits; no webhooks. The same lines as the app's freePlanValues. */
+function freePlanView(limits: { channels: number; members: number; aiCredits: number; postsPerMonth: number }, on: (k: string) => boolean = () => true): PlanView {
+  const items: FeatureItem[] = [
+    { key: 'channels', value: limits.channels },
+    { key: 'posts', value: limits.postsPerMonth },
+    { key: 'team', value: Math.max(0, limits.members - 1) },
+  ];
+  if (limits.aiCredits !== 0 && on('ai')) items.push({ key: 'ai_writing' }, { key: 'ai_images', value: limits.aiCredits });
+  if (on('media')) items.push({ key: 'picture_editor' });
+  if (on('autopost')) items.push({ key: 'autopost' });
+  if (on('publicApi')) items.push({ key: 'public_api' });
+  return {
+    // Not a key an admin plan can have (a-z, 0-9 and dashes), so the cards never mix them up
+    key: '_free',
+    name: 'Free',
+    description: null,
+    popular: false,
+    trialDays: 0,
+    usd: { monthly: 0, yearly: 0 },
+    list: { monthly: 0, yearly: 0 },
+    founderPrice: false,
+    featureItems: items,
+    extraFeatures: [],
+  };
+}
+
 export const DEFAULT_PRICING: Pricing = {
   yearlyDiscountPercent: DEFAULT_DISCOUNT,
   founder: { open: true, cap: 300, spotsLeft: null },
+  // The app's default free plan (tadween.defaults.ts DEFAULT_ACCESS).
+  free: freePlanView({ channels: 3, members: 1, aiCredits: 20, postsPerMonth: -1 }),
   plans: [
-    defaultPlan('creator', 'Creator', 'For creators and solo founders', [12, 120], [19, 189], { channels: 5, team: 0, aiCredits: 250 }),
-    defaultPlan('business', 'Business', 'For brands and small teams', [24, 239], [39, 388], { channels: 15, team: 5, aiCredits: 750, webhooks: 10 }, true),
-    defaultPlan('agency', 'Agency', 'For agencies running many brands', [49, 488], [79, 787], { channels: 40, team: -1, aiCredits: 2000, webhooks: 30 }),
+    defaultPlan('creator', 'Creator', 'For creators and solo founders', [9.99, 95.88], [19.99, 191.88], { channels: 5, team: 0, aiCredits: 250 }),
+    defaultPlan('business', 'Business', 'For brands and small teams', [19.99, 191.88], [39.99, 383.88], { channels: 15, team: 5, aiCredits: 750, webhooks: 10 }, true),
+    defaultPlan('agency', 'Agency', 'For agencies running many brands', [39.99, 383.88], [79.99, 767.88], { channels: 40, team: -1, aiCredits: 2000, webhooks: 30 }),
   ],
 };
 
@@ -144,6 +177,7 @@ interface Settings {
   features?: Record<string, boolean>;
   pricing?: Record<string, TierValues>;
   founder?: { open?: unknown; cap?: unknown; spotsLeft?: unknown };
+  freePlan?: { channels?: unknown; members?: unknown; aiCredits?: unknown; postsPerMonth?: unknown } | null;
 }
 
 const isApiPlan = (p: unknown): p is ApiPlan =>
@@ -216,6 +250,18 @@ function founderFrom(s: Settings): FounderOffer {
   return { open: true, cap: count(s.founder.cap) ?? 0, spotsLeft: count(s.founder.spotsLeft) };
 }
 
+/** The free plan from the settings body (`freePlan`); none for an API that doesn't send one. */
+function freeFrom(s: Settings): PlanView | null {
+  const f = s.freePlan;
+  const channels = f ? count(f.channels) : null;
+  if (!f || !channels) return null;
+  const posts = typeof f.postsPerMonth === 'number' && f.postsPerMonth >= -1 ? Math.floor(f.postsPerMonth) : -1;
+  return freePlanView(
+    { channels, members: count(f.members) ?? 1, aiCredits: count(f.aiCredits) ?? 0, postsPerMonth: posts },
+    (k) => s.features?.[k] !== false
+  );
+}
+
 /** How often the pages that show prices re-read the plans, in seconds, so a change in
     Admin → Plans is live within a minute. The page files repeat the number (Next needs a
     literal `revalidate` there). */
@@ -245,6 +291,7 @@ export async function loadPricing(): Promise<Pricing> {
       plans,
       yearlyDiscountPercent: sent !== undefined ? Math.max(0, sent) : discountFromPrices(plans),
       founder: founderFrom(body),
+      free: freeFrom(body),
     };
   } catch (e) {
     console.warn(`[pricing] showing the built-in plans: ${(e as Error).message}`);

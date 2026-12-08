@@ -1,0 +1,14 @@
+# Installed at /etc/systemd/system/tadween-auto-deploy.service (docs/tadween/deploy.md)
+[Unit]
+Description=Tadween auto-deploy: deploy new production images from GHCR
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=docker
+ExecStart=/opt/tadween/auto-deploy.sh
+# both services failing in one run: a pull, a deploy and a rollback each,
+# with health waits of up to 5 minutes, fits in this
+TimeoutStartSec=45min

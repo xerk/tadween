@@ -282,7 +282,8 @@ export const credentialStatus = (identifier: string) => {
 // Paying workspaces must never lose limits: loading the defaults goes through
 // PlansService's lower-limits guard, which refuses any default that would lower
 // a tier with subscribers and reports it instead.
-export const DEFAULT_YEARLY_DISCOUNT_PERCENT = 17;
+// 20% keeps .99 prices on .99 a month when paid yearly ($9.99 → $7.99)
+export const DEFAULT_YEARLY_DISCOUNT_PERCENT = 20;
 export const DEFAULT_FOUNDER_CAP = 300;
 
 // ── Free launch (payments switch, free plan, waitlist) ────────────────────────
@@ -319,7 +320,7 @@ export interface AccessSettings {
 
 export const DEFAULT_ACCESS: AccessSettings = {
   payments: false,
-  freePlan: { enabled: true, channels: 2, members: 1, aiCredits: 0 },
+  freePlan: { enabled: true, channels: 3, members: 1, aiCredits: 20 },
   cap: 100,
   cutoff: null,
 };
@@ -329,7 +330,7 @@ export interface DefaultPlan {
   name: string;
   description: string;
   tier: SubscriptionTier;
-  // List ("regular") price
+  // List ("regular") price, in dollars to the cent
   monthlyPriceUsd: number;
   // Charged instead while the founder window is open (null: no founder offer)
   founderMonthlyPriceUsd: number | null;
@@ -353,8 +354,8 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     name: 'Creator',
     description: 'For creators and solo founders',
     tier: 'STANDARD',
-    monthlyPriceUsd: 19,
-    founderMonthlyPriceUsd: 12,
+    monthlyPriceUsd: 19.99,
+    founderMonthlyPriceUsd: 9.99,
     trialDays: 7,
     mostPopular: false,
     channels: 5,
@@ -370,8 +371,8 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     name: 'Business',
     description: 'For brands and small teams',
     tier: 'TEAM',
-    monthlyPriceUsd: 39,
-    founderMonthlyPriceUsd: 24,
+    monthlyPriceUsd: 39.99,
+    founderMonthlyPriceUsd: 19.99,
     trialDays: 7,
     mostPopular: true,
     channels: 15,
@@ -387,8 +388,8 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     name: 'Agency',
     description: 'For agencies running many brands',
     tier: 'PRO',
-    monthlyPriceUsd: 79,
-    founderMonthlyPriceUsd: 49,
+    monthlyPriceUsd: 79.99,
+    founderMonthlyPriceUsd: 39.99,
     trialDays: 7,
     mostPopular: false,
     channels: 40,

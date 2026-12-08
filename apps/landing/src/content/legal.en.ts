@@ -34,6 +34,7 @@ export const legalEn: LegalCopy = {
     linkedinTerms: 'LinkedIn User Agreement and API Terms',
     metaTerms: 'Meta Platform Terms',
     stripePrivacy: 'Stripe Privacy Policy',
+    source: 'github.com/xerk/tadween',
   },
   pricingAgree: 'By starting a trial or subscribing, you agree to the {terms} and the {refund}.',
 
@@ -127,7 +128,7 @@ export const legalEn: LegalCopy = {
         title: '8. Our intellectual property and open source',
         body: [
           'The Tadween name, logo, website and the parts of the Service we created are owned by us or our licensors. Except for the rights given in these Terms, no rights are granted to you.',
-          'Tadween is open-source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0); its source code is linked from the footer of every page on this site. Your rights to the open-source code under that licence are not limited by these Terms. These Terms govern your use of the hosted Service that we operate.',
+          'Tadween is open-source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0); its source code is available at {source}. Your rights to the open-source code under that licence are not limited by these Terms. These Terms govern your use of the hosted Service that we operate.',
           'If you send us feedback or suggestions, we may use them without any obligation to you.',
         ],
       },

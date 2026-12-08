@@ -4,16 +4,16 @@
 
 export interface CompetitorPlan {
   name: string;
-  /** US dollars per channel a month, billed monthly. */
+  /** US dollars per channel a month, billed monthly, at the standard rate (up to `discountAbove`). */
   perChannelMonthly: number;
-  /** US dollars per channel a month, billed yearly. */
+  /** US dollars per channel a month, billed yearly, at the standard rate (up to `discountAbove`). */
   perChannelYearly: number;
   /** People who can use it; -1 = unlimited. */
   users: number;
-  /** The monthly total the pricing page shows for this plan at each channel count the price table
-      compares (keyed by channels). Read the totals off the page: a tool's price per channel can
-      drop as channels are added, so the table never multiplies. */
-  monthlyTotals: Partial<Record<number, number>>;
+  /** The monthly total, billed monthly, the pricing page shows for this plan at each channel count
+      the price table compares. Read the totals off the page: a tool's price per channel can drop
+      as channels are added, so the table never multiplies. */
+  monthlyTotals: Partial<Record<CompareChannels, number>>;
 }
 
 export interface CompetitorFacts {
@@ -22,6 +22,9 @@ export interface CompetitorFacts {
   source: { url: string; checked: string };
   trialDays: number;
   free: { channels: number; scheduledPerChannel: number } | null;
+  /** Channels above this count cost less per channel, as the pricing page says; null if it says
+      nothing of the kind. */
+  discountAbove: number | null;
   /** Cheapest first. */
   plans: CompetitorPlan[];
 }
@@ -33,8 +36,8 @@ export const COMPETITORS: CompetitorFacts[] = [
     source: { url: 'https://buffer.com/pricing', checked: '2026-12-08' },
     trialDays: 14,
     free: { channels: 3, scheduledPerChannel: 10 },
-    // Buffer prices channels 1-10 at the standard rate and the ones above 10 for less (its FAQ),
-    // so the 15- and 40-channel totals come from its channel selector, billed monthly.
+    discountAbove: 10,
+    // The totals are the ones Buffer's channel selector shows, billed monthly.
     plans: [
       { name: 'Essentials', perChannelMonthly: 6, perChannelYearly: 5, users: 1, monthlyTotals: { 5: 30 } },
       { name: 'Team', perChannelMonthly: 12, perChannelYearly: 10, users: -1, monthlyTotals: { 15: 140, 40: 225 } },
@@ -51,3 +54,4 @@ export const COMPARE_SIZES = [
   { channels: 15, people: 5 },
   { channels: 40, people: -1 },
 ] as const;
+type CompareChannels = (typeof COMPARE_SIZES)[number]['channels'];

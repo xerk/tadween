@@ -56,7 +56,7 @@ export const aiClientsEn: AiClientsDict = {
       generateVideoTool: 'make a short video, with your AI credits',
     },
     promptsTitle: 'Example requests for {name}',
-    promptsSub: 'Write them in plain English or Egyptian Arabic, with the channel, the day and the tone. Four to start with:',
+    promptsSub: 'Write them in plain words in your own language, with the channel, the day and the tone. Four to start with:',
     channelsTitle: 'Channels {name} can reach through Tadween',
     channelsSub: 'Facebook, Instagram, LinkedIn, Threads and YouTube first, then every other network Tadween publishes to. Once an account is connected in Tadween, {name} can use it.',
     channelsNote: 'Profiles, pages and channels all connect the same way. Each network keeps its own limits and settings, and {name} reads them before it posts.',

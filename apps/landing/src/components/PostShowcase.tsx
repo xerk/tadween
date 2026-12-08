@@ -34,7 +34,7 @@ const img = (name: string, width: number, height: number) => ({ src: `/showcase/
 
 const POSTS: ShowcasePost[][] = [
   [
-    { id: 'rakeeza', network: 'youtube', brand: 'Rakeeza', handle: '@rakeeza_dev', initials: 'R', color: '#1f2937', lang: 'en', text: 'Arabic-first invoices in Rakeeza: right-to-left PDFs and Hijri dates in 3 minutes', image: img('desk', 800, 450), status: 'published', stats: { a: '38K' }, duration: '3:12' },
+    { id: 'rakeeza', network: 'youtube', brand: 'Rakeeza', handle: '@rakeeza_dev', initials: 'R', color: '#1f2937', lang: 'en', text: 'Ship a Next.js app to production in 3 minutes', image: img('desk', 800, 450), status: 'published', stats: { a: '38K' }, duration: '3:12' },
     { id: 'qolla', network: 'instagram', brand: 'Qolla Ceramics', handle: 'qolla.ceramics', initials: 'Q', color: '#b45309', lang: 'ar', text: 'تشكيلة الجليز الجديدة: أخضر النيل ولون الرمل 🌿 الحجز يبدأ الخميس من الموقع.', image: img('ceramics', 720, 720), status: 'scheduled' },
     { id: 'sett', network: 'facebook', brand: 'مطبخ ستّ الحُسن', handle: '', initials: 'س', color: '#be123c', lang: 'ar', text: 'كشري الجمعة رجع 🍋 التوصيل متاح من ١٢ الظهر لحد ١٢ بالليل في مدينة نصر والتجمع.', image: img('koshary', 800, 640), status: 'published', stats: { a: '2.3K', b: '184', c: '96' } },
   ],

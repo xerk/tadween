@@ -50,7 +50,7 @@ const POSTS: DemoPost[] = [
   { id: 'qolla', net: 'instagram', brand: 'Qolla Ceramics', initials: 'Q', color: '#b45309', lang: 'ar', status: 'scheduled', day: 2, hour: 12, tag: 'تشكيلة', text: 'تشكيلة الجليز الجديدة: أخضر النيل ولون الرمل. الحجز يبدأ الخميس من الموقع.' },
   { id: 'felucca', net: 'instagram', brand: 'Felucca Hours', initials: 'FH', color: '#0369a1', lang: 'en', status: 'scheduled', day: 3, hour: 10, tag: 'Weekend', text: 'Sunset sail from Garden City, tea on board. Friday and Saturday, 5 pm. #Cairo #Nile' },
   { id: 'sett', net: 'facebook', brand: 'مطبخ ستّ الحُسن', initials: 'س', color: '#be123c', lang: 'ar', status: 'scheduled', day: 3, hour: 13, tag: 'عرض', text: 'كشري الجمعة رجع. التوصيل متاح من ١٢ الظهر لحد ١٢ بالليل في مدينة نصر والتجمع.' },
-  { id: 'rakeeza', net: 'youtube', brand: 'Rakeeza', initials: 'R', color: '#1f2937', lang: 'en', status: 'scheduled', day: 4, hour: 11, tag: 'Tutorial', text: 'Arabic-first invoices in Rakeeza: right-to-left PDFs and Hijri dates in 3 minutes.' },
+  { id: 'rakeeza', net: 'youtube', brand: 'Rakeeza', initials: 'R', color: '#1f2937', lang: 'en', status: 'scheduled', day: 4, hour: 11, tag: 'Tutorial', text: 'Ship a Next.js app to production in 3 minutes.' },
   { id: 'nile-ar', net: 'linkedin', brand: 'Nile Studio', initials: 'NS', color: '#0b7062', lang: 'ar', status: 'draft', day: 4, hour: 14, tag: 'فعالية', text: 'ليلة الاستوديو المفتوح في ٢٢ أكتوبر: كتابة لجمهورين بالعربية والإنجليزية، وساعة لمراجعة الأعمال. الدخول مجاني والأماكن محدودة.' },
 ];
 

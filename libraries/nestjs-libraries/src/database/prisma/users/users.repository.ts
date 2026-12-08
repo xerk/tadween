@@ -269,12 +269,35 @@ export class UsersRepository {
     });
   }
 
-  // Every session (and sign-in link) issued before now stops working
-  endSessions(id: string) {
-    return this._user.model.user.update({
-      where: { id },
+  // Every Google/GitHub/Apple account with this exact address (any letter
+  // case) created after the given date: the accounts a password sign-in can
+  // continue into (getOtherProviderUserByEmail), without its workspace and
+  // activation conditions, which may have changed since
+  async getProviderUsersByEmail(email: string, createdAfter: Date) {
+    const users = await this._user.model.user.findMany({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+        providerName: { not: Provider.LOCAL },
+        createdAt: { gt: createdAfter },
+        deletedAt: null,
+      },
+      select: { id: true, email: true },
+      take: 50,
+    });
+
+    return users.filter(
+      (user) => user.email.toLowerCase() === email.toLowerCase()
+    );
+  }
+
+  // Every session issued before now stops working
+  endSessions(ids: string[]) {
+    return this._user.model.user.updateMany({
+      where: { id: { in: ids } },
       data: { sessionsValidAfter: new Date() },
-      select: { id: true },
     });
   }
 

@@ -174,8 +174,12 @@ export class UsersService {
     return this._usersRepository.updatePassword(id, password);
   }
 
-  endSessions(id: string) {
-    return this._usersRepository.endSessions(id);
+  getProviderUsersByEmail(email: string, createdAfter: Date) {
+    return this._usersRepository.getProviderUsersByEmail(email, createdAfter);
+  }
+
+  endSessions(ids: string[]) {
+    return this._usersRepository.endSessions(ids);
   }
 
   getPersonal(userId: string) {

@@ -567,17 +567,17 @@ export class AuthService {
     }
 
     // A password sign-in of an account without a workspace continues in the
-    // same person's Google/GitHub account (linkedUser), so a session opened
-    // with this password can belong to that account: the reset ends those
-    // too, whatever the workspaces are now. Ended first, so a failure never
-    // leaves the new password with the old sessions still open.
-    const linked = await this._userService.getOtherProviderUserByEmail(
+    // same person's Google/GitHub/Apple account (linkedUser), so a session
+    // opened with this password can belong to any of them: the reset ends
+    // the sessions of every one newer than this account, whatever their
+    // workspaces are now. Ended first, so a failure never leaves the new
+    // password with those sessions still open.
+    const linked = await this._userService.getProviderUsersByEmail(
       getUser.email,
-      getUser.id,
       getUser.createdAt
     );
-    if (linked) {
-      await this._userService.endSessions(linked.id);
+    if (linked.length) {
+      await this._userService.endSessions(linked.map((u) => u.id));
     }
 
     return this._userService.updatePassword(user.id, body.password);

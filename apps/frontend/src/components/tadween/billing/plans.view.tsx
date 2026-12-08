@@ -13,6 +13,7 @@ import { cx, Icon } from '@gitroom/frontend/components/tadween/ui';
 import {
   BillingPeriod,
   formatUsd,
+  PriceAmount,
 } from '@gitroom/frontend/components/tadween/billing/pricing';
 
 type FeatureItem = PublicPlan['featureItems'][number];
@@ -100,40 +101,20 @@ export const PlanFeatureList: FC<{ plan: PublicPlan; all?: boolean }> = ({
 export const planPrice = (plan: PublicPlan, period: BillingPeriod) =>
   period === 'YEARLY' ? plan.yearlyPriceUsd / 12 : plan.monthlyPriceUsd;
 
-// While checkout charges a plan's founder price: says so, that it stays while
-// subscribed, and the regular price that applies after the offer closes. An
-// honest future price, never a crossed-out "was" price.
+// While checkout charges a plan's founder price: says so, and that it stays
+// while subscribed. The regular price that follows the offer isn't shown for
+// now (it will be set later).
 export const FounderNote: FC<{
   plan: PublicPlan;
-  period: BillingPeriod;
   compact?: boolean;
   // Inside a <label> (the plan cards) only phrasing content is allowed
   inline?: boolean;
-}> = ({ plan, period, compact, inline }) => {
+}> = ({ plan, compact, inline }) => {
   const t = useT();
   const { founder } = useTadweenPricing();
   if (!plan.founderPrice || !founder?.open) {
     return null;
   }
-  const yearly = period === 'YEARLY';
-  const regular = t(
-    yearly ? 'tdw_founder_regular_year' : 'tdw_founder_regular_month',
-    yearly
-      ? 'Regular {{amount}}/year after the first {{cap}} customers'
-      : 'Regular {{amount}}/month after the first {{cap}} customers',
-    {
-      amount: formatUsd(
-        yearly ? plan.listYearlyPriceUsd : plan.listMonthlyPriceUsd
-      ),
-      cap: founder.cap.toLocaleString('en-US'),
-    }
-  );
-  const spots =
-    founder.spotsLeft === 1
-      ? t('tdw_founder_spot_left', '1 spot left')
-      : t('tdw_founder_spots_left', '{{n}} spots left', {
-          n: founder.spotsLeft.toLocaleString('en-US'),
-        });
   const Tag = inline ? 'span' : 'div';
   return (
     <Tag className={cx('tdw-founder', compact && 'is-compact')}>
@@ -145,9 +126,6 @@ export const FounderNote: FC<{
               'tdw_founder_price_locked',
               'Founder price · locked while you stay subscribed'
             )}
-      </span>
-      <span className="tdw-founder-regular">
-        {regular} · {spots}
       </span>
     </Tag>
   );
@@ -193,13 +171,15 @@ export const PlanCard: FC<{
         <p className="tdw-plan-for">{plan.description}</p>
       ) : null}
       <div className="tdw-plan-price">
-        <span key={period} className="tdw-plan-amount">
-          {formatUsd(amount ?? planPrice(plan, period))}
-        </span>
+        <PriceAmount
+          key={period}
+          className="tdw-plan-amount"
+          value={amount ?? planPrice(plan, period)}
+        />
         <span className="tdw-plan-per">{t('tdw_per_month', '/ month')}</span>
       </div>
       {/* the offer is for new subscriptions: the current plan keeps its price */}
-      {current ? null : <FounderNote plan={plan} period={period} />}
+      {current ? null : <FounderNote plan={plan} />}
       {/* a locked price has no list-price line to compare with */}
       <p className="tdw-plan-bill" hidden={amount !== undefined}>
         {period === 'YEARLY'

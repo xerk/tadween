@@ -65,9 +65,53 @@ export interface PublicPlan {
   yearlyDiscountPercent: number;
 }
 
-// Yearly price = 12 months minus the discount, in whole dollars.
-export const yearlyPriceFrom = (monthly: number, discountPercent: number) =>
-  Math.round(monthly * 12 * (1 - discountPercent / 100));
+// Prices are kept in cents so a plan can cost $9.99. A yearly price is 12
+// discounted months, each rounded to the cent, so the month it shows is
+// exact: $9.99 at 20% off is $7.99 a month, $95.88 a year.
+export const yearlyCentsFrom = (monthlyCents: number, discountPercent: number) =>
+  12 * Math.round(monthlyCents * (1 - discountPercent / 100));
+
+// A plan's founder price a year, in cents: 12 discounted founder months to
+// the cent. A plan saved before cents keeps the whole-dollar yearly price it
+// was sold at ($12 a month → $115 a year), so this change alone moves no
+// price, and a yearly founder trial started before it still takes its spot.
+export const founderYearlyCents = (
+  plan: Pick<Plan, 'founderMonthlyPriceUsd' | 'founderMonthlyPriceCents'>,
+  discountPercent: number
+) =>
+  plan.founderMonthlyPriceCents !== null
+    ? yearlyCentsFrom(plan.founderMonthlyPriceCents, discountPercent)
+    : plan.founderMonthlyPriceUsd === null
+    ? null
+    : Math.round(
+        plan.founderMonthlyPriceUsd * 12 * (1 - discountPercent / 100)
+      ) * 100;
+
+// Dollars (to the cent, as the admin types them) to cents and back
+export const toCents = (usd: number) => Math.round(usd * 100);
+const toUsd = (cents: number) => cents / 100;
+
+// A plan's prices in cents: its cents columns, else its whole-dollar ones
+// (plans saved before cents existed)
+export const planCents = (
+  plan: Pick<
+    Plan,
+    | 'monthlyPriceUsd'
+    | 'yearlyPriceUsd'
+    | 'founderMonthlyPriceUsd'
+    | 'monthlyPriceCents'
+    | 'yearlyPriceCents'
+    | 'founderMonthlyPriceCents'
+  >
+) => ({
+  monthly: plan.monthlyPriceCents ?? plan.monthlyPriceUsd * 100,
+  yearly: plan.yearlyPriceCents ?? plan.yearlyPriceUsd * 100,
+  founderMonthly:
+    plan.founderMonthlyPriceCents ??
+    (plan.founderMonthlyPriceUsd === null
+      ? null
+      : plan.founderMonthlyPriceUsd * 100),
+});
 
 const featureText = (item: PlanFeatureItem) => {
   const n = item.value ?? 0;
@@ -182,17 +226,29 @@ export const freePlanValues = (
   autoPost: true,
 });
 
-// The founder price when the window is open and the plan has one below its
-// list price, else the list price
+// A plan as /admin edits it: its prices in dollars to the cent, from cents
+const withUsdPrices = (plan: Plan) => {
+  const cents = planCents(plan);
+  return {
+    ...plan,
+    monthlyPriceUsd: toUsd(cents.monthly),
+    yearlyPriceUsd: toUsd(cents.yearly),
+    founderMonthlyPriceUsd:
+      cents.founderMonthly === null ? null : toUsd(cents.founderMonthly),
+  };
+};
+
+// The founder price (cents) when the window is open and the plan has one
+// below its list price, else the list price
 const chargedMonthly = (
-  plan: Pick<Plan, 'monthlyPriceUsd' | 'founderMonthlyPriceUsd'>,
+  cents: ReturnType<typeof planCents>,
   founderOpen: boolean
 ) =>
   founderOpen &&
-  plan.founderMonthlyPriceUsd !== null &&
-  plan.founderMonthlyPriceUsd < plan.monthlyPriceUsd
-    ? plan.founderMonthlyPriceUsd
-    : plan.monthlyPriceUsd;
+  cents.founderMonthly !== null &&
+  cents.founderMonthly < cents.monthly
+    ? cents.founderMonthly
+    : cents.monthly;
 
 // Members besides the owner a tier allows (Infinity = unlimited).
 export const teamSeats = (v: PricingInnerInterface) =>
@@ -326,7 +382,7 @@ export class PlansService {
     const plans = await this.activePlans();
     const { freePlan } = await this._settings.getAccess();
     const [founder, discount] = plans.some(
-      (p) => p.founderMonthlyPriceUsd !== null
+      (p) => planCents(p).founderMonthly !== null
     )
       ? await Promise.all([
           this.getFounderOffer(),
@@ -341,16 +397,19 @@ export class PlansService {
       if (!plan) {
         return { ...all, [tier]: pricing[tier] };
       }
-      const monthly = chargedMonthly(plan, !!founder?.open);
+      const cents = planCents(plan);
+      const monthly = chargedMonthly(cents, !!founder?.open);
       return {
         ...all,
+        // month_price and year_price are dollars to the cent (9.99)
         [tier]: overlay(pricing[tier], {
           ...plan,
-          monthlyPriceUsd: monthly,
-          yearlyPriceUsd:
-            monthly === plan.monthlyPriceUsd
-              ? plan.yearlyPriceUsd
-              : yearlyPriceFrom(monthly, discount),
+          monthlyPriceUsd: toUsd(monthly),
+          yearlyPriceUsd: toUsd(
+            monthly === cents.monthly
+              ? cents.yearly
+              : founderYearlyCents(plan, discount)!
+          ),
         }),
       };
     }, {} as PricingInterface);
@@ -370,9 +429,12 @@ export class PlansService {
       const extraFeatures = Array.isArray(p.features)
         ? (p.features as string[])
         : [];
-      const hasFounder =
-        p.founderMonthlyPriceUsd !== null &&
-        p.founderMonthlyPriceUsd < p.monthlyPriceUsd;
+      const cents = planCents(p);
+      const founderMonthly =
+        cents.founderMonthly !== null && cents.founderMonthly < cents.monthly
+          ? cents.founderMonthly
+          : null;
+      const hasFounder = founderMonthly !== null;
       return {
         key: p.key,
         name: p.name,
@@ -380,11 +442,11 @@ export class PlansService {
         tier: p.tier,
         monthlyPriceUsd: pricingMap[p.tier].month_price,
         yearlyPriceUsd: pricingMap[p.tier].year_price,
-        listMonthlyPriceUsd: p.monthlyPriceUsd,
-        listYearlyPriceUsd: p.yearlyPriceUsd,
-        founderMonthlyPriceUsd: hasFounder ? p.founderMonthlyPriceUsd : null,
+        listMonthlyPriceUsd: toUsd(cents.monthly),
+        listYearlyPriceUsd: toUsd(cents.yearly),
+        founderMonthlyPriceUsd: hasFounder ? toUsd(founderMonthly) : null,
         founderYearlyPriceUsd: hasFounder
-          ? yearlyPriceFrom(p.founderMonthlyPriceUsd!, yearlyDiscountPercent)
+          ? toUsd(founderYearlyCents(p, yearlyDiscountPercent)!)
           : null,
         founderPrice: hasFounder && founder.open,
         trialDays: p.trialDays,
@@ -435,14 +497,12 @@ export class PlansService {
   ): Promise<void> {
     try {
       const plan = await this.getActivePlan(tier);
-      if (!plan || plan.founderMonthlyPriceUsd === null || priceCents === null) {
+      const founderMonthly = plan ? planCents(plan).founderMonthly : null;
+      if (founderMonthly === null || priceCents === null) {
         return;
       }
       const discount = await this._settings.getYearlyDiscountPercent();
-      const founderCents = [
-        plan.founderMonthlyPriceUsd * 100,
-        yearlyPriceFrom(plan.founderMonthlyPriceUsd, discount) * 100,
-      ];
+      const founderCents = [founderMonthly, founderYearlyCents(plan!, discount)];
       if (!founderCents.includes(priceCents)) {
         return;
       }
@@ -456,7 +516,7 @@ export class PlansService {
 
   async listForAdmin() {
     return {
-      plans: await this._repository.list(false),
+      plans: (await this._repository.list(false)).map(withUsdPrices),
       yearlyDiscountPercent: await this._settings.getYearlyDiscountPercent(),
       subscribers: await this._repository.countSubscriptionsByTier(),
       founderWindow: await this._settings.getFounderWindow(),
@@ -487,9 +547,11 @@ export class PlansService {
   ): Promise<PlanDto & { yearlyPriceUsd: number }> {
     return {
       ...body,
-      yearlyPriceUsd: yearlyPriceFrom(
-        body.monthlyPriceUsd,
-        await this._settings.getYearlyDiscountPercent()
+      yearlyPriceUsd: toUsd(
+        yearlyCentsFrom(
+          toCents(body.monthlyPriceUsd),
+          await this._settings.getYearlyDiscountPercent()
+        )
       ),
     };
   }
@@ -502,7 +564,7 @@ export class PlansService {
     for (const plan of await this._repository.list(false)) {
       await this._repository.setYearlyPrice(
         plan.id,
-        yearlyPriceFrom(plan.monthlyPriceUsd, percent)
+        yearlyCentsFrom(planCents(plan).monthly, percent)
       );
     }
     this.invalidate();
@@ -572,7 +634,7 @@ export class PlansService {
       await this._repository.clearMostPopular(plan.id);
     }
     this.invalidate();
-    return plan;
+    return withUsdPrices(plan);
   }
 
   async update(id: string, input: PlanDto) {
@@ -596,7 +658,7 @@ export class PlansService {
       await this._repository.clearMostPopular(plan.id);
     }
     this.invalidate();
-    return plan;
+    return withUsdPrices(plan);
   }
 
   async remove(id: string) {
@@ -696,7 +758,9 @@ export class PlansService {
     for (const { plan, current } of targets) {
       const body: PlanDto = {
         ...plan,
-        yearlyPriceUsd: yearlyPriceFrom(plan.monthlyPriceUsd, discount),
+        yearlyPriceUsd: toUsd(
+          yearlyCentsFrom(toCents(plan.monthlyPriceUsd), discount)
+        ),
         active: true,
       };
       try {

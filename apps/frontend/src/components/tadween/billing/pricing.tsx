@@ -17,6 +17,21 @@ export const formatUsd = (n: number) => {
   })}`;
 };
 
+// A price with its cents set smaller ($7.99 → $7 and .99), kept left to right
+// on Arabic pages
+export const PriceAmount: FC<{ value: number; className?: string }> = ({
+  value,
+  className,
+}) => {
+  const [whole, cents] = formatUsd(value).split('.');
+  return (
+    <span className={className} dir="ltr">
+      {whole}
+      {cents ? <span className="tdw-price-cents">.{cents}</span> : null}
+    </span>
+  );
+};
+
 export const PeriodToggle: FC<{
   value: BillingPeriod;
   onChange: (v: BillingPeriod) => void;

@@ -7,6 +7,7 @@ import {
   IsISO8601,
   IsIn,
   IsInt,
+  IsNumber,
   IsUrl,
   IsObject,
   IsOptional,
@@ -145,23 +146,23 @@ export class PlanDto {
   @IsIn(['STANDARD', 'PRO', 'TEAM', 'ULTIMATE'])
   tier: 'STANDARD' | 'PRO' | 'TEAM' | 'ULTIMATE';
 
-  // The list ("regular") price, in whole units: Stripe prices are created
-  // from price * 100
-  @IsInt()
+  // The list ("regular") price in dollars, to the cent (9.99): stored in
+  // cents, and Stripe prices are created from it in cents
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   monthlyPriceUsd: number;
 
   // Charged instead of the list price while the founder window is open.
   // null removes the founder offer; left out keeps the stored value.
   @IsOptional()
-  @IsInt()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   founderMonthlyPriceUsd?: number | null;
 
   // Ignored on save: the server derives it from the monthly price and the
   // yearly discount (PlansService.withYearlyPrice).
   @IsOptional()
-  @IsInt()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   yearlyPriceUsd?: number;
 

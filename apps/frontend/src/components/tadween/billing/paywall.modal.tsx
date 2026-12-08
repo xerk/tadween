@@ -292,7 +292,7 @@ export const PaywallModal: FC = () => {
                   {formatUsd(p.monthlyPriceUsd)}
                   {t('tdw_per_month_short', '/month')}
                 </span>
-                <FounderNote plan={p} period="MONTHLY" compact />
+                <FounderNote plan={p} compact />
               </div>
             );
           })}

@@ -158,6 +158,10 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-pricing.is-compact .pz-tier-amount { font-size: 48px; line-height: 50px; }
 .pz-pricing.is-compact .pz-tier-price { margin-top: 22px; }
 .pz-pricing.is-compact .pz-tier-rows { margin-top: 22px; }
+/* Four cards (Free and three plans): the row takes the wide container's width (centred past
+   the text column), so the cards aren't squeezed; two by two on mid widths. */
+.pz-tiers.has-free { --tiers-w: min(var(--container-wide), calc(100vw - 2 * var(--gutter))); width: var(--tiers-w); max-width: none; margin-inline: calc((100% - var(--tiers-w)) / 2); gap: 16px; }
+.pz-tiers.has-free .pz-tier { padding: 32px 28px; }
 .pz-pricing.is-compact .pz-tier-row { min-height: 42px; padding: 9px 0; font-size: 14px; }
 .pz-faq > h3 { margin: 0 0 18px; }
 .pz-compare-scroll { overflow-x: auto; border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); background: var(--card); }
@@ -950,8 +954,11 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 @media (min-width: 961px) {
   .pz-sheet { display: none; }
 }
+@media (max-width: 1180px) and (min-width: 961px) {
+  .pz-tiers.has-free { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 880px; margin-inline: auto; }
+}
 @media (max-width: 960px) {
-  .pz-tiers { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .pz-tiers, .pz-tiers.has-free { grid-template-columns: minmax(0, 1fr); max-width: 520px; width: 100%; margin-inline: auto; }
   .pz-tier.is-popular { order: -1; }
   :root { --nav-h: 60px; }
   .pz-nav-links, .pz-nav .pz-signin { display: none; }
@@ -968,7 +975,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 @media (max-width: 640px) {
   .pz-nav .pz-btn-primary { padding: 0 12px; }
   .pz-includes-list { grid-template-columns: minmax(0, 1fr); }
-  .pz-tier { padding: 26px 22px; }
+  .pz-tier, .pz-tiers.has-free .pz-tier { padding: 26px 22px; }
   .pz-includes { padding: 22px; }
   .pz-cards, .pz-steps, .pz-steps.is-row, .pz-checks, .pz-chcards, .pz-facts { grid-template-columns: minmax(0, 1fr); }
   .sc-stage { height: 440px; grid-template-columns: minmax(0, 1fr); padding-inline: 8%; }

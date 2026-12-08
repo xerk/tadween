@@ -21,23 +21,26 @@ export class InstanceController {
 
   @Get('/settings')
   async settings() {
-    const [settings, plans, pricing, founder, paymentsEnabled] =
+    const [settings, plans, pricing, founder, paymentsEnabled, freePlan] =
       await Promise.all([
         this._settings.getPublicSettings(),
         this._plans.getPublicPlans(),
         this._plans.getPricing(),
         this._plans.getFounderOffer(),
         this._access.paymentsEnabled(),
+        this._access.publicFreePlan(),
       ]);
     // `founder`: whether founder prices are charged now and how many spots
     // are left, for the pricing page's offer line. `billing.enabled`: payments
     // are on (Stripe keys and the /admin switch); the app hides all billing
-    // UI otherwise.
+    // UI otherwise. `freePlan`: the free plan's limits for the pricing page's
+    // Free card (null: no free plan).
     return {
       ...settings,
       plans,
       pricing,
       founder,
+      freePlan,
       billing: { enabled: paymentsEnabled },
       login: this._authProviders.getConfigured(),
     };

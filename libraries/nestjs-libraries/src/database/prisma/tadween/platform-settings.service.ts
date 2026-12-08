@@ -108,7 +108,8 @@ export class PlatformSettingsService {
     return (await this.values())[KEYS.branding] || {};
   }
 
-  // Percent off 12 monthly payments when paying yearly (default 17).
+  // Percent off 12 monthly payments when paying yearly (default
+  // DEFAULT_YEARLY_DISCOUNT_PERCENT).
   async getYearlyDiscountPercent(): Promise<number> {
     const stored = (await this.values())[KEYS.billing]?.yearlyDiscountPercent;
     return Number.isInteger(stored) && stored >= 0 && stored <= 90

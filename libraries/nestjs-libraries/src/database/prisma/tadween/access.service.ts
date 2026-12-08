@@ -61,6 +61,20 @@ export class AccessService implements OnModuleInit {
     return this._settings.getAccess();
   }
 
+  // The free plan as the pricing pages show it (null: no free plan). Posts
+  // are unlimited on it (freePlanValues), sent as -1 like a plan's.
+  async publicFreePlan() {
+    const { freePlan } = await this._settings.getAccess();
+    return freePlan.enabled
+      ? {
+          channels: freePlan.channels,
+          members: freePlan.members,
+          aiCredits: freePlan.aiCredits,
+          postsPerMonth: -1,
+        }
+      : null;
+  }
+
   // Checkout, trials, the paywall and every upgrade button
   async paymentsEnabled() {
     return stripeConfigured() && (await this._settings.getAccess()).payments;

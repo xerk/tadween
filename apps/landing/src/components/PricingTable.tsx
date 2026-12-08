@@ -22,7 +22,8 @@ interface Row {
 }
 
 /* The card rows (CARD_ROWS) stay in the cards, row for row, so the plans compare at a glance;
-   the other lines every plan has move to the "Every plan includes" strip. */
+   the other lines every plan has move to the "Every plan includes" strip, and a line only some
+   plans have joins the card rows (a Free plan without AI credits has no AI writing). */
 function splitRows(plans: PlanView[]) {
   const rows: Row[] = FEATURE_KEYS.flatMap((key) => {
     const values: Row['values'] = {};
@@ -34,15 +35,17 @@ function splitRows(plans: PlanView[]) {
     if (all.every((v) => v === undefined)) return [];
     return [{ key, values, differs: all.some((v) => v !== all[0]) }];
   });
+  const everyPlan = (r: Row) => Object.values(r.values).every((v) => v === true);
   return {
-    cardRows: CARD_ROWS.flatMap((key) => rows.filter((r) => r.key === key)),
-    shared: rows.filter((r) => !CARD_ROWS.includes(r.key) && Object.values(r.values).every((v) => v === true)).map((r) => r.key),
+    cardRows: [...CARD_ROWS.flatMap((key) => rows.filter((r) => r.key === key)), ...rows.filter((r) => !CARD_ROWS.includes(r.key) && !everyPlan(r))],
+    shared: rows.filter((r) => !CARD_ROWS.includes(r.key) && everyPlan(r)).map((r) => r.key),
   };
 }
 
 /** The pricing cards: the plans side by side (the most popular one highlighted), monthly or
     yearly in US dollars, from Admin → Plans (lib/plans.ts). While the founder offer is open
-    the big price is the founder price, with the regular price under it. `compact` is the home page
+    the big price is the founder price, marked as locked while subscribed (the regular price
+    that follows isn't shown for now). `compact` is the home page
     version: the cards and a link to the pricing page. */
 export function PricingTable({
   p,
@@ -60,22 +63,27 @@ export function PricingTable({
   /** "By subscribing you agree to the Terms and the Refund Policy", with its links. */
   agree?: ReactNode;
 }) {
-  const { plans, yearlyDiscountPercent, founder } = pricing;
-  const [period, setPeriod] = useState<Period>('monthly');
+  const { plans, yearlyDiscountPercent, founder, free } = pricing;
+  // The Free card comes first, and counts for the rows and the "Every plan includes" strip.
+  const cards = free ? [free, ...plans] : plans;
+  // Yearly first: the lowest price a month is the one people see first.
+  const [period, setPeriod] = useState<Period>(plans.some((plan) => plan.usd.yearly > 0) ? 'yearly' : 'monthly');
   const yearly = period === 'yearly';
   const fmt = new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 0 });
   // A yearly price a month, to the cent when it isn't whole ($182 a year → $15.17).
   const fmtCents = new Intl.NumberFormat(numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const plural = new Intl.PluralRules(numberLocale);
   const days = (n: number) => (p.days[plural.select(n)] ?? p.days.other).replace('{n}', fmt.format(n));
+  // To the cent when a price isn't whole ($95.88 a year).
   const usd = (n: number) => (
     <bdi dir="ltr" className="pz-usd">
-      ${fmt.format(n)}
+      ${Number.isInteger(n) ? fmt.format(n) : fmtCents.format(n)}
     </bdi>
   );
-  const { cardRows, shared } = splitRows(plans);
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const { cardRows, shared } = splitRows(cards);
   // Extra lines the admin added: on every plan → the strip, otherwise under that plan's rows.
-  const sharedExtras = plans[0]?.extraFeatures.filter((f) => plans.every((plan) => plan.extraFeatures.includes(f))) ?? [];
+  const sharedExtras = cards[0]?.extraFeatures.filter((f) => cards.every((plan) => plan.extraFeatures.includes(f))) ?? [];
   const founderOpen = founder.open && founder.cap > 0 && plans.some((plan) => plan.founderPrice);
   // The count shows once enough spots are taken (FOUNDER_COUNT_AFTER); until then the chip
   // names the offer.
@@ -96,6 +104,16 @@ export function PricingTable({
     ) : (
       fmt.format(v)
     );
+  const rows = (plan: PlanView) => (
+    <dl className="pz-tier-rows">
+      {cardRows.map((r) => (
+        <div key={r.key} className={cx('pz-tier-row', r.differs && 'is-diff')}>
+          <dt>{p.features[r.key]}</dt>
+          <dd>{value(r.key, r.values[plan.key])}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 
   return (
     <div className={cx('pz-pricing', compact && 'is-compact')}>
@@ -126,11 +144,44 @@ export function PricingTable({
           </p>
         ) : null}
       </div>
-      <div className="pz-tiers" style={{ ['--n' as string]: plans.length }}>
+      <div className={cx('pz-tiers', free && 'has-free')} style={{ ['--n' as string]: cards.length }}>
+        {free ? (
+          <section className="pz-tier is-free" aria-labelledby={`tier-${free.key}`}>
+            <div className="pz-tier-head">
+              <h3 id={`tier-${free.key}`} className="pz-tier-name">
+                {p.free.name}
+              </h3>
+            </div>
+            <p className="pz-tier-for">{p.free.for}</p>
+            <div className="pz-tier-pricing">
+              <div className="pz-tier-price">
+                <span className="pz-tier-amount" dir="ltr">
+                  <span className="pz-tier-cur">$</span>
+                  {fmt.format(0)}
+                </span>
+                <span className="pz-tier-per">{p.perMonth}</span>
+              </div>
+              <p className="pz-tier-bill">{p.free.price}</p>
+              {/* Where a paid card has its founder lines */}
+              <div className="pz-tier-founder">
+                <p className="pz-tier-locked">
+                  <Icon name="circle-check" size={14} />
+                  <span>{p.free.noCard}</span>
+                </p>
+                <p className="pz-tier-regular">{p.free.upgrade}</p>
+              </div>
+            </div>
+            <a className="pz-btn pz-tier-cta pz-btn-secondary" href={SIGN_UP_URL}>
+              {p.free.cta}
+            </a>
+            {rows(free)}
+            <ul className="pz-plan-list pz-tier-extras" />
+          </section>
+        ) : null}
         {plans.map((plan) => {
           // A plan without a yearly price stays monthly.
           const planYearly = yearly && plan.usd.yearly > 0;
-          const perMonth = planYearly ? Math.round((plan.usd.yearly / 12) * 100) / 100 : plan.usd.monthly;
+          const perMonth = planYearly ? cents(plan.usd.yearly / 12) : plan.usd.monthly;
           const extras = plan.extraFeatures.filter((f) => !sharedExtras.includes(f));
           return (
             <section key={plan.key} className={cx('pz-tier', plan.popular && 'is-popular')} aria-labelledby={`tier-${plan.key}`}>
@@ -166,27 +217,13 @@ export function PricingTable({
                       <Icon name="lock" size={14} />
                       <span>{p.founderLocked}</span>
                     </p>
-                    <p className="pz-tier-regular">
-                      {fill(
-                        (planYearly ? p.regularYearly : p.regularMonthly).replace('{cap}', fmt.format(founder.cap)),
-                        'price',
-                        usd(planYearly ? plan.list.yearly : plan.list.monthly)
-                      )}
-                    </p>
                   </div>
                 ) : null}
               </div>
               <a className={cx('pz-btn pz-tier-cta', plan.popular ? 'pz-btn-primary' : 'pz-btn-secondary')} href={`${SIGN_UP_URL}?plan=${encodeURIComponent(plan.key)}`}>
                 {plan.trialDays > 0 ? p.trial.replace('{days}', days(plan.trialDays)) : p.subscribe}
               </a>
-              <dl className="pz-tier-rows">
-                {cardRows.map((r) => (
-                  <div key={r.key} className={cx('pz-tier-row', r.differs && 'is-diff')}>
-                    <dt>{p.features[r.key]}</dt>
-                    <dd>{value(r.key, r.values[plan.key])}</dd>
-                  </div>
-                ))}
-              </dl>
+              {rows(plan)}
               <ul className="pz-plan-list pz-tier-extras">
                 {extras.map((f) => (
                   <li key={f}>
@@ -246,7 +283,7 @@ export function PricingTable({
       {!compact ? (
         <div className="pz-faq">
           <h3 className="title-2">{p.faqTitle}</h3>
-          <Accordion items={p.faq} />
+          <Accordion items={p.faq.filter((f) => !f.ifFreePlan || free)} />
         </div>
       ) : null}
     </div>

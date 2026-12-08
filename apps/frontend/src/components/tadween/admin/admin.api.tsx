@@ -98,7 +98,7 @@ export interface AdminPlan {
   name: string;
   description: string | null;
   tier: Tier;
-  // The list price
+  // The list price, in dollars to the cent (19.99)
   monthlyPriceUsd: number;
   // Derived on the server from the monthly price and the yearly discount
   yearlyPriceUsd: number;

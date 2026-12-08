@@ -133,7 +133,8 @@ export const MainBillingComponent: FC<{
     SubscriptionWithPlatform | undefined
   >(sub);
   const [loading, setLoading] = useState<boolean>(false);
-  const [period, setPeriod] = useState<BillingPeriod>(sub?.period || 'MONTHLY');
+  // A subscription shows its own period; anyone else sees yearly first
+  const [period, setPeriod] = useState<BillingPeriod>(sub?.period || 'YEARLY');
   // The plan being paid on this page: a workspace without a Stripe
   // subscription (e.g. a plan granted by an admin) pays through the same
   // one-page checkout as the first billing screen
@@ -144,7 +145,7 @@ export const MainBillingComponent: FC<{
   const [buyCredits, setBuyCredits] = useState(!!queryParams.get('credits'));
   useEffect(() => {
     setSubscription(sub);
-    setPeriod(sub?.period || 'MONTHLY');
+    setPeriod(sub?.period || 'YEARLY');
   }, [sub]);
   // /billing?plan=TIER (from the upgrade paywall): the plans in view
   const preselect = queryParams.get('plan');

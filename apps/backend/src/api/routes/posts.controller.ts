@@ -311,6 +311,9 @@ export class PostsController {
         res.write(JSON.stringify(event) + '\n');
       }
       await this._subscriptionService.chargeAiCredits(org.id, 'write');
+      this._trackService
+        .capture(user?.id, 'ai_posts_generated', { organization_id: org.id })
+        .catch((err) => {});
     } catch (err) {
       // The stream has already started, so we cannot surface a normal HTTP
       // error here. Emit a final error event on the open stream instead, so the

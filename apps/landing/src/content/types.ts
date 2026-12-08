@@ -31,7 +31,8 @@ export interface LegalDoc {
 
 /** The company values the legal pages read from NEXT_PUBLIC_LEGAL_* (lib/config.ts). */
 export type LegalValueKey = 'company' | 'state' | 'address' | 'email' | 'law' | 'venue' | 'refundDays' | 'aiProviders' | 'emailProvider' | 'hostingProvider' | 'analytics';
-/** Links a legal text can name: the legal pages themselves and the platform policies. */
+/** Links a legal text can name: the legal pages themselves, the platform policies and Tadween's
+    source code. */
 export type LegalLinkKey =
   | 'terms'
   | 'privacy'
@@ -44,7 +45,8 @@ export type LegalLinkKey =
   | 'googlePermissions'
   | 'linkedinTerms'
   | 'metaTerms'
-  | 'stripePrivacy';
+  | 'stripePrivacy'
+  | 'source';
 
 export interface LegalCopy {
   crumb: string;
@@ -383,7 +385,7 @@ export interface CompareDict {
     tadweenCell: string;
     /** A Tadween price cell when no founder price applies. */
     tadweenCellRegular: string;
-    /** The other tool's cell: "{price}" a month on "{plan}", "{n}" channels at "{each}". */
+    /** The other tool's cell: "{price}" (the total its pricing page shows) a month on "{plan}". */
     themCell: string;
     /** Under the price table, shown only while true: Tadween's yearly saving ("{pct}") and the
         founder offer ("{cap}"). */
@@ -655,6 +657,9 @@ export interface Dict {
     tagline: string;
     channelsTitle: string;
     columns: { title: string; links: { href: string; label: string; external?: boolean }[] }[];
+    /** The accessible name of a link to one of the brand's own profiles ("{network}" is the
+        network), so it isn't confused with the channel page of the same name. */
+    profileLabel: string;
     copyright: string;
   };
 }

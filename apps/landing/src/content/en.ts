@@ -1,4 +1,4 @@
-import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
+import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
 import { compareEn } from './compare.en';
@@ -450,10 +450,10 @@ export const en: Dict = {
           { href: '/refund', label: 'Refund Policy' },
           { href: '/delete-account', label: 'Delete account' },
           { href: '/contact', label: 'Contact' },
-          { href: SOURCE_URL, label: 'Open source', external: true },
         ],
       },
     ],
+    profileLabel: 'Tadween on {network}',
     copyright: '© 2026 Tadween, a product of {company}.',
   },
 };

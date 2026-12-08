@@ -61,7 +61,7 @@ export const channelsEn: ChannelsDict = {
       features: [
         { title: 'The preview LinkedIn will show', body: 'See where “…more” cuts your post, how images crop and how the first comment sits under it.' },
         { title: 'Links in the first comment', body: 'Keep the post clean and put the link in a comment that goes out right after it.' },
-        { title: 'Right-to-left posts', body: 'Right-to-left editing and previews for Arabic and similar scripts, so punctuation and numbers stay where your readers expect them.' },
+        { title: 'Right-to-left posts', body: 'Right-to-left editing and previews for Arabic and other right-to-left scripts, so punctuation and numbers stay where your readers expect them.' },
       ],
       faq: [
         { title: 'Can I post a PDF-style carousel?', content: 'Yes. Add two or more images and switch on “Post as images carousel”. LinkedIn shows them as one swipeable document with the title you give it.' },

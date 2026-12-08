@@ -48,9 +48,9 @@ export const compareEn: CompareDict = {
       chooseUs: {
         title: 'Choose Tadween if',
         items: [
-          'You write in a right-to-left language such as Arabic: the editor and the previews turn right to left, and the whole app can run in Arabic.',
+          'You write in a right-to-left language such as Arabic: the editor and the previews turn right to left, and the app can also run in Arabic.',
           'You run several channels: each plan has one price for all the channels it includes, where Buffer charges for each channel.',
-          'You want an AI agent that writes and schedules your posts, in any language, inside the scheduler.',
+          'You want an AI agent that writes and schedules your posts, in your language, inside the scheduler.',
         ],
       },
       compare: {
@@ -77,7 +77,7 @@ export const compareEn: CompareDict = {
         {
           title: 'Writing in Arabic and other right-to-left languages',
           body: [
-            'When you type Arabic, Hebrew or another right-to-left language in Tadween, the editor and the previews switch to right to left on their own, and Arabic punctuation and numbers stay where readers expect them.',
+            'When you type Arabic, Hebrew or another right-to-left language in Tadween, the editor and the previews switch to right to left on their own, and punctuation and numbers stay where Arabic readers expect them.',
             'Facebook, Instagram, LinkedIn and YouTube previews are drawn like their feeds, so you see an Arabic post the way it will publish. The whole app can run in Arabic too.',
             'Buffer’s pricing page doesn’t mention Arabic or right-to-left writing. If you post in a right-to-left language, try a few of your own posts on Buffer’s free plan before you decide.',
           ],
@@ -86,7 +86,7 @@ export const compareEn: CompareDict = {
           title: 'AI tools',
           body: [
             'Buffer’s pricing page lists an AI Assistant that refines and repurposes your content, on every plan, and connections that let you manage your queue and draft posts from Claude, manage your content from ChatGPT and Codex, and automate Buffer from Cursor.',
-            'Tadween has its own agent inside the app, which writes and schedules posts in any language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients connect to. The agent can’t delete posts.',
+            'Tadween has its own agent inside the app, which writes and schedules posts in your language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients connect to. The agent can’t delete posts.',
           ],
         },
         {

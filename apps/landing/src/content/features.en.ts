@@ -31,7 +31,7 @@ export const featuresEn: Record<FeatureSlug, FeatureCopy> = {
   composer: {
     nav: { label: 'Composer and previews', blurb: 'Write once, adjust per network, preview it' },
     title: 'One editor, with a preview for each network',
-    body: 'One editor for every channel, a version per network when you need it, and previews that match the feed. In any language, on desktop or phone.',
+    body: 'One editor for every channel, a version per network when you need it, and previews that match the feed. Write in any language, on desktop or phone.',
     points: [
       'One post, a version per network',
       'Right-to-left languages',

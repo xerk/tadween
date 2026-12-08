@@ -125,14 +125,15 @@ export const en: Dict = {
   },
   netstrip: { title: 'Built around five networks', all: 'All channels' },
   arabic: {
+    eyebrow: 'Right to left',
     title: 'Right-to-left languages too',
     sub: 'Type in Arabic, Hebrew, Persian or Urdu and the editor and the previews switch to right to left on their own. The app itself is in English and Arabic.',
-    bullets: ['Right-to-left editing and previews on every network', 'The app in English or Arabic, whichever you pick', 'Arabic punctuation and numbers where readers expect them'],
+    bullets: ['Right-to-left editing and previews on every network', 'The app in English or Arabic, whichever you pick', 'Punctuation and numbers where Arabic readers expect them'],
     more: { href: '/arabic-social-media-scheduler', label: 'How Tadween handles Arabic' },
   },
   agentTeaser: {
     eyebrow: 'AI agent',
-    title: 'Ask the agent to schedule it',
+    title: 'Ask the agent to schedule for you',
     sub: 'Tadween’s agent writes and schedules posts in your language, inside the app or from the AI tools you already use.',
     link: 'Meet the agent',
     worksWith: 'Works with',
@@ -155,7 +156,7 @@ export const en: Dict = {
     items: [
       { title: 'What is Tadween?', content: 'A social media scheduler with an AI agent. You write, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, for profiles and pages alike, from one calendar and in any language.' },
       { title: 'Which networks can I post to?', content: 'Tadween is built around five networks: Facebook, Instagram, LinkedIn (profiles and pages), Threads and YouTube. It also publishes to X, TikTok, Pinterest, Bluesky, Mastodon, Reddit, Telegram, Discord, Slack, Google Business Profile, Medium, WordPress and more.' },
-      { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews. The app itself is in English and Arabic.' },
+      { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews, with punctuation and numbers where readers expect them. The app itself is in English and Arabic.' },
       { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list posts and add media. It can’t delete posts.' },
       { title: 'Can my team and clients work in it?', content: 'Invite teammates, keep each client’s channels under their own customer, and send preview links so people can comment before a post goes out.' },
       { title: 'Is there a free trial?', content: 'Every plan starts with seven days free, and prices are in US dollars.' },
@@ -163,7 +164,7 @@ export const en: Dict = {
   },
   featuresIndex: {
     title: 'Everything in Tadween',
-    sub: 'A scheduler for every channel you post to, in any language, for one person or a whole agency.',
+    sub: 'A scheduler for every channel you post to, whatever language you write in, for one person or a whole agency.',
     agentNav: { label: 'AI agent', blurb: 'Write and schedule by chat, or from Claude and ChatGPT' },
   },
   featurePage: {
@@ -260,7 +261,7 @@ export const en: Dict = {
       title: 'What the agent can do',
       sub: 'The same tools power the agent in Tadween and your AI client.',
       items: [
-        { icon: 'pencil', title: 'Write posts', body: 'Drafts in any language, shaped for each network and its character limit.' },
+        { icon: 'pencil', title: 'Write posts', body: 'Drafts in your language, shaped for each network and its character limit.' },
         { icon: 'calendar', title: 'Schedule or publish', body: 'Picks the channels, checks each network’s settings, and schedules, saves a draft or publishes now.' },
         { icon: 'calendar-days', title: 'Read your calendar', body: 'Lists the posts in any period, so you can ask what goes out this week.' },
         { icon: 'upload', title: 'Bring in media', body: 'Imports an image or video from a public link into your media library and attaches it.' },

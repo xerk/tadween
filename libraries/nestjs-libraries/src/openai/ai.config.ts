@@ -17,7 +17,8 @@ export const aiModels = {
   agent: () => env('OPENAI_AGENT_MODEL', 'gpt-5-mini'),
   // Writing: composer assistant, thread splitting, post generator, prompts
   writing: () => env('OPENAI_WRITING_MODEL', 'gpt-4.1-mini'),
-  image: () => env('OPENAI_IMAGE_MODEL', 'chatgpt-image-latest'),
+  // OpenAI shut down chatgpt-image-latest on 2026-12-01
+  image: () => env('OPENAI_IMAGE_MODEL', 'gpt-image-2.6-sunburst'),
   imageQuality: (): ImageQuality => {
     const quality = env('OPENAI_IMAGE_QUALITY', 'medium');
     return quality === 'low' || quality === 'high' ? quality : 'medium';

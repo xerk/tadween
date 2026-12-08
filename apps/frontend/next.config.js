@@ -18,6 +18,33 @@ const nextConfig = {
           },
         ],
       },
+      // No other site can frame the app: a hidden frame would let it trick a
+      // signed-in user into a click (approving an OAuth app, inviting a member)
+      {
+        source: '/:path((?!modal/[^/]+/all/?$).*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self'",
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'SAMEORIGIN',
+          },
+        ],
+      },
+      // except the payload wizard, which Postiz's API docs embed. Its
+      // "schedule" only shows the request body, it posts nothing. Tadween: no
+      // other site frames it (add the docs site here once it embeds it)
+      {
+        source: '/modal/:style/all',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self'",
+          },
+        ],
+      },
     ];
   },
   reactStrictMode: false,

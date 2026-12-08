@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpException,
   Param,
   Post,
   Query,
@@ -27,17 +28,22 @@ import { OnlyURL } from '@gitroom/nestjs-libraries/dtos/webhooks/webhooks.dto';
 import { isSafePublicHttpsUrl } from '@gitroom/nestjs-libraries/dtos/webhooks/webhook.url.validator';
 import { ssrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
+import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
+import { ReviewAskLinkDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
+import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 
 const pump = promisify(pipeline);
 
 @ApiTags('Public')
 @Controller('/public')
 export class PublicController {
+  private storage = UploadFactory.createStorage();
   constructor(
     private _trackService: TrackService,
     private _agentGraphInsertService: AgentGraphInsertService,
     private _postsService: PostsService,
-    private _subscriptionService: SubscriptionService
+    private _subscriptionService: SubscriptionService,
+    private _usersService: UsersService
   ) {}
   @Post('/agent')
   async createAgent(@Body() body: { text: string; apiKey: string }) {
@@ -49,6 +55,20 @@ export class PublicController {
       return;
     }
     return this._agentGraphInsertService.newPost(body.text);
+  }
+
+  // Sent by the page that the links of the review ask email open
+  @Post('/review-ask/:action')
+  async reviewAskLink(
+    @Param('action') action: string,
+    @Body() body: ReviewAskLinkDto
+  ) {
+    const opened = await this._usersService.reviewAskLinkOpened(action, body);
+    if (!opened) {
+      throw new HttpException('Not found', 404);
+    }
+
+    return opened;
   }
 
   @Get(`/posts/:id`)
@@ -161,6 +181,12 @@ export class PublicController {
       return res.status(400).send('Invalid video URL');
     }
 
+    // Only the videos of this server's storage (the media settings read their
+    // frames through here), any other URL would make it an open proxy
+    if (!this.storage.isStoredUrl(url)) {
+      return res.status(400).send('Invalid video URL');
+    }
+
     const ac = new AbortController();
     const onClose = () => ac.abort();
     req.on('aborted', onClose);
@@ -213,8 +239,12 @@ export class PublicController {
       throw new Error(`Upstream error: ${r.statusText}`);
     }
 
-    const type = r.headers.get('content-type') ?? 'application/octet-stream';
-    res.setHeader('Content-Type', type);
+    // The URL is anyone's, so its server's content type can't be trusted: an
+    // HTML answer would run as a page of this origin, with the visitor's
+    // cookies. Only ever an mp4, never sniffed, never a document
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
 
     const contentRange = r.headers.get('content-range');
     if (contentRange) res.setHeader('Content-Range', contentRange);

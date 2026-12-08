@@ -39,8 +39,14 @@ export class TrackService {
     const accessToken = process.env.FACEBOOK_PIXEL_ACCESS_TOKEN;
     const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL;
     const userAgent = agent || user?.agent;
-    // website events are rejected without a user agent
-    if (!accessToken || !pixelId || !userAgent) {
+    // website events are rejected without a user agent; a /t call without an
+    // event the app knows has nothing to send
+    if (
+      !accessToken ||
+      !pixelId ||
+      !userAgent ||
+      typeof TrackEnum[tt] !== 'string'
+    ) {
       return;
     }
 

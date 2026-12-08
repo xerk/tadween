@@ -133,6 +133,13 @@ model User {
   /// Tadween: the app language the user last used (en, ar…), for emails.
   /// Null until they sign up or switch language after this was added.
   language              String?
+  reviewAskCount        Int                  @default(0)
+  reviewAskedAt         DateTime?
+  reviewClickedAt       DateTime?
+  reviewOptOutAt        DateTime?
+  reviewBannerClosedAt  DateTime?
+  // sign-in tokens issued before it are refused (password reset, activation)
+  sessionsValidAfter    DateTime?
   oauthAuthorizations   OAuthAuthorization[]
   devices               UserDevice[]
   onboarding            UserOnboarding?

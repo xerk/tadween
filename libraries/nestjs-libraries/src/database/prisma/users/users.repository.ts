@@ -116,8 +116,11 @@ export class UsersRepository {
     });
   }
 
-  getUserByEmail(email: string) {
-    return this._user.model.user.findFirst({
+  async getUserByEmail(email: string) {
+    // Postgres compares an insensitive equals with ILIKE, where "%" and "_"
+    // (valid in an email) match any characters: only the address itself
+    // counts
+    const users = await this._user.model.user.findMany({
       where: {
         email: {
           equals: email,
@@ -134,7 +137,13 @@ export class UsersRepository {
           },
         },
       },
+      take: 50,
     });
+
+    return (
+      users.find((user) => user.email.toLowerCase() === email.toLowerCase()) ||
+      null
+    );
   }
 
   // The same person signed up another way (Google, ...) with this email, after
@@ -187,6 +196,11 @@ export class UsersRepository {
       },
       data: {
         activated: true,
+        // the activation link is a sign-in token too: it stops there
+        sessionsValidAfter: new Date(),
+      },
+      select: {
+        id: true,
       },
     });
   }
@@ -246,6 +260,11 @@ export class UsersRepository {
       },
       data: {
         password: AuthService.hashPassword(password),
+        // a new password signs out every session (and reset link) before it
+        sessionsValidAfter: new Date(),
+      },
+      select: {
+        id: true,
       },
     });
   }
@@ -426,6 +445,59 @@ export class UsersRepository {
         select: { createdAt: true },
       })
     )?.createdAt;
+  }
+
+  getReviewAsk(userId: string) {
+    return this._user.model.user.findUnique({
+      where: {
+        id: userId,
+        deletedAt: null,
+      },
+      select: {
+        createdAt: true,
+        reviewAskCount: true,
+        reviewAskedAt: true,
+        reviewClickedAt: true,
+        reviewOptOutAt: true,
+        reviewBannerClosedAt: true,
+      },
+    });
+  }
+
+  // Only one of the digests sent at the same time to a user of many
+  // organizations claims the ask
+  async claimReviewAsk(
+    userId: string,
+    lastAskedAt: Date | null,
+    reviewAskCount: number
+  ) {
+    const { count } = await this._user.model.user.updateMany({
+      where: {
+        id: userId,
+        reviewAskedAt: lastAskedAt,
+      },
+      data: {
+        reviewAskedAt: new Date(),
+        reviewAskCount,
+      },
+    });
+
+    return count > 0;
+  }
+
+  async setReviewAsk(
+    userId: string,
+    field: 'reviewClickedAt' | 'reviewOptOutAt' | 'reviewBannerClosedAt'
+  ) {
+    await this._user.model.user.updateMany({
+      where: {
+        id: userId,
+        [field]: null,
+      },
+      data: {
+        [field]: new Date(),
+      },
+    });
   }
 
   async updateTimezone(userId: string, body: TimezoneDto) {

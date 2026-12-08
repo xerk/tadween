@@ -5,6 +5,26 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Button, Input } from '@gitroom/frontend/components/tadween/ui';
 
+// Where the consent screen may send the browser after the server answers:
+// the client's callback, a web or app (cursor://) address, never a scheme the
+// browser would run on this page
+export const consentRedirect = (url: string) => {
+  try {
+    return [
+      'javascript:',
+      'data:',
+      'blob:',
+      'file:',
+      'vbscript:',
+      'about:',
+    ].includes(new URL(url).protocol)
+      ? null
+      : url;
+  } catch {
+    return null;
+  }
+};
+
 export const OAuthSelfHosted: FC<{
   appName: string;
   // clients that read the email from userinfo (ChatGPT) need one
@@ -54,8 +74,9 @@ export const OAuthSelfHosted: FC<{
           }),
         });
         const data = await response.json();
-        if (data.redirect) {
-          window.location.href = data.redirect;
+        const redirect = data.redirect && consentRedirect(data.redirect);
+        if (redirect) {
+          window.location.href = redirect;
           return;
         }
 

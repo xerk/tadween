@@ -6,7 +6,10 @@ import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { OAuthSelfHosted } from '@gitroom/frontend/components/oauth/self.hosted.component';
+import {
+  consentRedirect,
+  OAuthSelfHosted,
+} from '@gitroom/frontend/components/oauth/self.hosted.component';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
 import { mcpClientFromRequest } from '@gitroom/helpers/utils/mcp.client.match';
 import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
@@ -488,10 +491,12 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           })
         ).json();
 
-        // only ever the URL the backend built from the validated request
-        if (result.redirect) {
+        // only ever the URL the backend built from the validated request, and
+        // never a scheme the browser would run on this page
+        const redirect = result.redirect && consentRedirect(result.redirect);
+        if (redirect) {
           setPhase(action === 'approve' ? 'approved' : 'denied');
-          window.location.href = result.redirect;
+          window.location.href = redirect;
           return;
         }
         setActionError(

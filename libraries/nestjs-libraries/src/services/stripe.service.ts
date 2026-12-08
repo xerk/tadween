@@ -1163,10 +1163,12 @@ export class StripeService extends PaymentProviderAbstract {
   // product, created when the admin changed the plan's price.
   private async findOrCreatePrice(body: BillingSubscribeDto) {
     const priceData = (await this._plans.getPricing())[body.billing];
-    const amount =
+    // Prices are dollars to the cent (9.99): Stripe takes whole cents
+    const amount = Math.round(
       (body.period === 'MONTHLY'
         ? priceData.month_price
-        : priceData.year_price) * 100;
+        : priceData.year_price) * 100
+    );
     const allProducts = await stripe.products.list({
       active: true,
       limit: 100,

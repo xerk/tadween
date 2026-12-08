@@ -1977,13 +1977,20 @@ model Plan {
   name                   String
   description            String?
   tier                   SubscriptionTier
-  /// The regular ("list") price; checkout charges it unless a founder offer is open
+  /// The regular ("list") price; checkout charges it unless a founder offer is open.
+  /// Whole dollars, rounded when the plan has a price in cents (see below).
   monthlyPriceUsd        Int              @default(0)
   yearlyPriceUsd         Int              @default(0)
   /// Founder price charged instead of the list price while the founder window
   /// (platform settings, billing) is open. Null = no founder offer. The yearly
   /// founder price is derived with the yearly discount, like the list one.
   founderMonthlyPriceUsd Int?
+  /// Tadween: the same three prices in USD cents (999 = $9.99), so a price can
+  /// end in .99. They win over the whole-dollar columns; null on plans saved
+  /// before cents existed, where the whole-dollar price × 100 applies.
+  monthlyPriceCents        Int?
+  yearlyPriceCents         Int?
+  founderMonthlyPriceCents Int?
   /// Webhooks allowed on this plan (-1 unlimited, 0 none). Null = the tier's
   /// static value from pricing.ts.
   webhooks               Int?

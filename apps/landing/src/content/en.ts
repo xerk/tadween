@@ -18,9 +18,9 @@ export const en: Dict = {
     title: 'Social media scheduler with an AI agent | Tadween',
     description:
       'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language. Do it yourself or ask the AI agent. 7 days free.',
-    pricingTitle: 'Tadween pricing: Creator, Business and Agency, 7 days free',
+    pricingTitle: 'Tadween pricing: a free plan, then Creator, Business and Agency',
     pricingDescription:
-      'Creator, Business and Agency plans for creators, brands and agencies. Founder prices for the first customers, 7 days free, in US dollars.',
+      'A free plan, then Creator, Business and Agency plans for creators, brands and agencies. Founder prices for the first customers, 7 days free on paid plans, in US dollars.',
     organization: 'Tadween is a social media scheduler with an AI agent: one calendar for Facebook, Instagram, LinkedIn, Threads and YouTube, for posts in any language, and an MCP server for Claude, ChatGPT and Cursor.',
     ogLocale: 'en_US',
     features: {
@@ -301,7 +301,7 @@ export const en: Dict = {
   },
   pricing: {
     sectionTitle: 'Simple pricing',
-    sectionSub: 'Three plans, priced by how many channels and people you need. Every plan starts with seven days free.',
+    sectionSub: 'Start free, then pick a plan by how many channels and people you need. Every paid plan starts with seven days free.',
     pageTitle: 'Pricing',
     pageSub: 'Pick the plan that fits how many channels and people you have. The first customers get a founder price they keep.',
     periodLabel: 'Billing period',
@@ -320,6 +320,14 @@ export const en: Dict = {
     trial: 'Start {days} free trial',
     days: { other: '{n}-day' },
     subscribe: 'Get started',
+    free: {
+      name: 'Free',
+      for: 'To try Tadween on a few channels',
+      price: 'Free for as long as you use it',
+      noCard: 'No card needed',
+      upgrade: 'Upgrade when you need more channels, people or AI',
+      cta: 'Start free',
+    },
     seeAll: 'See full pricing',
     includedTitle: 'Every plan includes',
     included: 'Included',
@@ -347,16 +355,17 @@ export const en: Dict = {
     ],
     faqTitle: 'Questions',
     faq: [
-      { title: 'Is there a free trial?', content: 'Every plan starts with a 7-day free trial. You only pay if you keep using Tadween.' },
+      { ifFreePlan: true, title: 'Is there a free plan?', content: 'Yes. The Free plan costs nothing for as long as you use it, for one person on a few channels; its limits are on the Free card. Move to a paid plan when you need more channels, a team or more AI.' },
+      { title: 'Is there a free trial?', content: 'Every paid plan starts with a 7-day free trial. You only pay if you keep using it.' },
       { title: 'What is the founder price?', content: 'Our first paying customers get each plan at a lower founder price, for a limited number of spots. You keep that price for as long as you stay subscribed.' },
-      { title: 'What happens when the founder spots are gone?', content: 'New subscriptions pay the regular price shown under each plan. If you subscribed at a founder price, nothing changes for you.' },
+      { title: 'What happens when the founder spots are gone?', content: 'New subscriptions pay the regular price on offer at that time. If you subscribed at a founder price, nothing changes for you.' },
       { title: 'Will my price go up later?', content: 'Not while you stay subscribed to the same plan and billing period. If you cancel and subscribe again later, you pay the price on offer at that time.' },
       { title: 'Can I switch plans and keep my founder price?', content: 'The founder price belongs to the plan you subscribed to. When you switch plans or billing period, you move to that plan’s current price: its founder price while spots are left, its regular price after that.' },
       { title: 'What are AI credits?', content: 'AI features such as generated images use credits from your plan’s monthly allowance. If you run out, you can buy a credit pack in the app.' },
       { title: 'Which currency do I pay in?', content: 'US dollars, wherever you are. Payments go through Stripe, and VAT is added at checkout where it applies. If your card is in another currency, your bank may convert the amount.' },
       { title: 'Does it work with LinkedIn company pages?', content: 'Yes. Connect your profile and every page you admin, then schedule to one or many at once.' },
       { title: 'Which languages can I post in?', content: 'Any language. Right-to-left languages such as Arabic get right-to-left writing and previews, and the app itself is in English and Arabic.' },
-      { title: 'Is the API and MCP server on every plan?', content: 'Yes. Every paid plan includes the public API and the MCP server, so you can schedule from Claude, ChatGPT or your own code.' },
+      { title: 'Is the API and MCP server on every plan?', content: 'Yes. Every plan comes with the public API and the MCP server, so you can schedule from Claude, ChatGPT or your own code.' },
     ],
   },
   cta: {

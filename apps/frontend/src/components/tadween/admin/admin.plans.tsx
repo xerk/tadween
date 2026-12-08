@@ -38,9 +38,10 @@ import {
 
 const TIERS: Tier[] = ['STANDARD', 'TEAM', 'PRO', 'ULTIMATE'];
 
-// Same rule as the server (PlansService yearlyPriceFrom)
+// Same rule as the server (PlansService yearlyCentsFrom): 12 discounted
+// months, each to the cent ($9.99 at 20% off → $95.88)
 const yearlyFrom = (monthly: number, discount: number) =>
-  Math.round(monthly * 12 * (1 - discount / 100));
+  (12 * Math.round(Math.round(monthly * 100) * (1 - discount / 100))) / 100;
 
 const limit = (v: number, unit: string) =>
   v < 0 ? `Unlimited ${unit}` : `${v.toLocaleString('en-US')} ${unit}`;
@@ -96,14 +97,19 @@ const toForm = (p?: AdminPlan, position = 0): FormState => ({
 
 const int = (v: string) => (v.trim() === '' ? NaN : Number(v));
 
+// A price in dollars, to the cent (9.99)
+const isPrice = (n: number) =>
+  Number.isFinite(n) && n >= 0 && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
+
 const validate = (f: FormState) => {
   const errors: Partial<Record<keyof FormState, string>> = {};
   if (!/^[a-z0-9-]{2,32}$/.test(f.key)) errors.key = 'Lowercase letters, numbers and dashes, 2 to 32 characters.';
   if (!f.name.trim()) errors.name = 'Give the plan a name.';
-  (['monthlyPriceUsd', 'trialDays', 'channels', 'position'] as const).forEach((k) => {
+  (['trialDays', 'channels', 'position'] as const).forEach((k) => {
     const n = int(f[k]);
     if (!Number.isInteger(n) || n < 0) errors[k] = 'A whole number, 0 or more.';
   });
+  if (!isPrice(int(f.monthlyPriceUsd))) errors.monthlyPriceUsd = 'A price in dollars, like 19 or 19.99.';
   (['teamMembers', 'postsPerMonth', 'aiCredits'] as const).forEach((k) => {
     const n = int(f[k]);
     if (!Number.isInteger(n) || n < -1) errors[k] = 'A whole number; -1 means unlimited.';
@@ -114,7 +120,7 @@ const validate = (f: FormState) => {
   }
   if (f.founderMonthlyPriceUsd.trim() !== '') {
     const n = int(f.founderMonthlyPriceUsd);
-    if (!Number.isInteger(n) || n < 0) errors.founderMonthlyPriceUsd = 'Empty for no founder price, or a whole number.';
+    if (!isPrice(n)) errors.founderMonthlyPriceUsd = 'Empty for no founder price, or a price like 9.99.';
     else if (n >= int(f.monthlyPriceUsd)) errors.founderMonthlyPriceUsd = 'Lower than the list price, or empty.';
   }
   return errors;
@@ -165,9 +171,9 @@ const PlanDialog: FC<{
   });
   const postiz = stripePrice(form.tier);
   const monthly = int(form.monthlyPriceUsd);
-  const yearly = Number.isInteger(monthly) ? yearlyFrom(monthly, discount) : NaN;
+  const yearly = isPrice(monthly) ? yearlyFrom(monthly, discount) : NaN;
   const founder = int(form.founderMonthlyPriceUsd);
-  const founderYearly = Number.isInteger(founder) ? yearlyFrom(founder, discount) : NaN;
+  const founderYearly = isPrice(founder) ? yearlyFrom(founder, discount) : NaN;
 
   const submit = async () => {
     setSubmitted(true);
@@ -191,7 +197,7 @@ const PlanDialog: FC<{
       onClose={onClose}
       size="lg"
       title={plan ? `Edit ${plan.name}` : 'Add plan'}
-      description="Prices are whole US dollars. Checkout charges the founder price while the founder offer is open, then the list price; the yearly price follows the yearly discount."
+      description="Prices are US dollars, to the cent (19.99). Checkout charges the founder price while the founder offer is open, then the list price; the yearly price follows the yearly discount."
       footer={
         <>
           <span className="flex-1" />
@@ -227,20 +233,20 @@ const PlanDialog: FC<{
         <div className="grid gap-[8px]">
           <span className="pz-label">Prices</span>
           <div className="grid grid-cols-2 gap-[12px] mobile:grid-cols-1">
-            <Input label="List price, USD / month" inputMode="numeric" icon="credit-card" hint="The regular price." {...text('monthlyPriceUsd')} />
+            <Input label="List price, USD / month" inputMode="decimal" icon="credit-card" hint="The regular price." {...text('monthlyPriceUsd')} />
             <Input
               label="List price, USD / year"
-              value={Number.isNaN(yearly) ? '' : String(yearly)}
+              value={Number.isNaN(yearly) ? '' : yearly.toFixed(2)}
               readOnly
               hint={
                 Number.isNaN(yearly)
                   ? `${discount}% off 12 months`
-                  : `= ${formatUsd(yearly)}/yr, save ${formatUsd(monthly * 12 - yearly)} (${discount}% off)`
+                  : `= ${formatUsd(yearly / 12)}/mo, save ${formatUsd(monthly * 12 - yearly)} (${discount}% off)`
               }
             />
             <Input
               label="Founder price, USD / month"
-              inputMode="numeric"
+              inputMode="decimal"
               icon="star"
               placeholder="No founder price"
               hint="Charged instead while the founder offer is open. Empty: no founder price."
@@ -248,14 +254,18 @@ const PlanDialog: FC<{
             />
             <Input
               label="Founder price, USD / year"
-              value={Number.isNaN(founderYearly) ? '' : String(founderYearly)}
+              value={Number.isNaN(founderYearly) ? '' : founderYearly.toFixed(2)}
               readOnly
-              hint={`${discount}% off 12 founder months`}
+              hint={
+                Number.isNaN(founderYearly)
+                  ? `${discount}% off 12 founder months`
+                  : `= ${formatUsd(founderYearly / 12)}/mo (${discount}% off)`
+              }
             />
           </div>
           <p className="pz-note">
             {postiz
-              ? `Without this plan, Stripe charges $${postiz.month}/month or $${postiz.year}/year for the ${TIER_LABEL[form.tier]} tier. `
+              ? `Without this plan, Stripe charges ${formatUsd(postiz.month)}/month or ${formatUsd(postiz.year)}/year for the ${TIER_LABEL[form.tier]} tier. `
               : null}
             New checkouts use these prices; people already subscribed keep what they pay.
           </p>
@@ -609,11 +619,12 @@ export const AdminPlansPage = () => {
                 render: (p) => (
                   <span className="grid">
                     <span className="time">
-                      ${p.monthlyPriceUsd}/mo · ${p.yearlyPriceUsd}/yr
+                      {formatUsd(p.monthlyPriceUsd)}/mo · {formatUsd(p.yearlyPriceUsd)}/yr
                     </span>
                     {p.founderMonthlyPriceUsd !== null ? (
                       <span className="caption pz-muted time">
-                        Founder ${p.founderMonthlyPriceUsd}/mo · ${yearlyFrom(p.founderMonthlyPriceUsd, discount)}/yr
+                        Founder {formatUsd(p.founderMonthlyPriceUsd)}/mo ·{' '}
+                        {formatUsd(yearlyFrom(p.founderMonthlyPriceUsd, discount))}/yr
                       </span>
                     ) : null}
                   </span>

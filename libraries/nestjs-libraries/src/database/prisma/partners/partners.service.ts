@@ -1025,8 +1025,10 @@ export class PartnersService {
       subscription.period === 'MONTHLY' &&
       typeof subscription.priceCents === 'number'
         ? subscription.priceCents
-        : ((await this._plans.getPricing())[subscription.subscriptionTier]
-            ?.month_price || 0) * 100;
+        : Math.round(
+            ((await this._plans.getPricing())[subscription.subscriptionTier]
+              ?.month_price || 0) * 100
+          );
     if (monthCents <= 0 || !(await this._repository.claimReward(reward.id))) {
       return;
     }

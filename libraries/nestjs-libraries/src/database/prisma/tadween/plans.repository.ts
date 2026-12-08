@@ -3,6 +3,14 @@ import { Injectable } from '@nestjs/common';
 import { PlanDto } from '@gitroom/nestjs-libraries/dtos/tadween/admin.console.dto';
 import { SubscriptionTier } from '@prisma/client';
 
+// Prices arrive in dollars to the cent (9.99). They are stored in cents, and
+// rounded to whole dollars in the older columns. undefined and null pass
+// through (undefined leaves the stored value as it is).
+const cents = <T extends number | null | undefined>(usd: T) =>
+  (typeof usd === 'number' ? Math.round(usd * 100) : usd) as T;
+const wholeUsd = <T extends number | null | undefined>(usd: T) =>
+  (typeof usd === 'number' ? Math.round(usd) : usd) as T;
+
 // Only the fields the DTO describes reach the database (ValidationPipe does
 // not strip unknown keys).
 const toData = (body: PlanDto) => ({
@@ -10,10 +18,13 @@ const toData = (body: PlanDto) => ({
   name: body.name,
   description: body.description ?? null,
   tier: body.tier,
-  monthlyPriceUsd: body.monthlyPriceUsd,
-  yearlyPriceUsd: body.yearlyPriceUsd,
+  monthlyPriceUsd: wholeUsd(body.monthlyPriceUsd),
+  monthlyPriceCents: cents(body.monthlyPriceUsd),
+  yearlyPriceUsd: wholeUsd(body.yearlyPriceUsd),
+  yearlyPriceCents: cents(body.yearlyPriceUsd),
   // undefined leaves the stored value as it is (older clients)
-  founderMonthlyPriceUsd: body.founderMonthlyPriceUsd,
+  founderMonthlyPriceUsd: wholeUsd(body.founderMonthlyPriceUsd),
+  founderMonthlyPriceCents: cents(body.founderMonthlyPriceUsd),
   webhooks: body.webhooks,
   trialDays: body.trialDays,
   mostPopular: body.mostPopular,
@@ -92,10 +103,13 @@ export class PlansRepository {
     });
   }
 
-  setYearlyPrice(id: string, yearlyPriceUsd: number) {
+  setYearlyPrice(id: string, yearlyPriceCents: number) {
     return this._plans.model.plan.update({
       where: { id },
-      data: { yearlyPriceUsd },
+      data: {
+        yearlyPriceCents,
+        yearlyPriceUsd: Math.round(yearlyPriceCents / 100),
+      },
       select: { id: true },
     });
   }

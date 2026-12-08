@@ -74,6 +74,7 @@ jobs:
             -f Dockerfile.dev \
             --build-arg NEXT_PUBLIC_VERSION="$VERSION" \
             --build-arg NEXT_PUBLIC_GTM_ID=GTM-NBHBK5BD \
+            --build-arg NEXT_PUBLIC_FACEBOOK_PIXEL=2240679950186846 \
             --build-arg SENTRY_ORG=xerk-llc \
             --build-arg SENTRY_PROJECT=tadween-frontend \
             --build-arg SENTRY_RELEASE="$VERSION" \

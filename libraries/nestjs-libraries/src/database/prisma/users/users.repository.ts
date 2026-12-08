@@ -269,6 +269,15 @@ export class UsersRepository {
     });
   }
 
+  // Every session (and sign-in link) issued before now stops working
+  endSessions(id: string) {
+    return this._user.model.user.update({
+      where: { id },
+      data: { sessionsValidAfter: new Date() },
+      select: { id: true },
+    });
+  }
+
   changeAudienceSize(userId: string, audience: number) {
     return this._user.model.user.update({
       where: {

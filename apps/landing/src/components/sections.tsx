@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq } from '@/content/types';
 import { AI_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
-import { LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { BRAND_PROFILES, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
@@ -546,6 +546,12 @@ export function Footer({ t }: { t: Dict }) {
                   <bdi>{LEGAL.address}</bdi>
                 </span>
               ) : null}
+              {BRAND_PROFILES.map((p) => (
+                <a key={p.url} href={p.url} rel="me noopener" target="_blank">
+                  <img className="pz-icon" src={`/channels/${p.network}.png`} alt="" width={16} height={16} />
+                  <bdi>{networkName(t, p.network)}</bdi>
+                </a>
+              ))}
             </address>
           </div>
           {columns.map((c) => (

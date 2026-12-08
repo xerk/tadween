@@ -1,5 +1,5 @@
 import type { Dict, Faq } from '@/content/types';
-import { LEGAL, LEGAL_PHONE, SITE_URL } from './config';
+import { BRAND_PROFILES, LEGAL, LEGAL_PHONE, SITE_URL } from './config';
 import { PATHS, localePath, siteUrl } from './routes';
 
 // schema.org objects for <script type="application/ld+json">. Only facts the page itself
@@ -8,7 +8,8 @@ import { PATHS, localePath, siteUrl } from './routes';
 const ORG_ID = `${SITE_URL}/#organization`;
 
 /** The brand, with the company and support contact the footer and legal pages show (each
-    left out while its env value is unset). No sameAs until the brand's own profiles exist. */
+    left out while its env value is unset), and its own profiles (BRAND_PROFILES, also in the
+    footer) as sameAs. */
 export function organization(t: Dict) {
   const contact = LEGAL.email || LEGAL_PHONE;
   return {
@@ -21,6 +22,7 @@ export function organization(t: Dict) {
     logo: `${SITE_URL}/apple-icon.png`,
     description: t.meta.organization,
     ...(LEGAL.company ? { parentOrganization: { '@type': 'Organization', name: LEGAL.company } } : {}),
+    ...(BRAND_PROFILES.length ? { sameAs: BRAND_PROFILES.map((p) => p.url) } : {}),
     ...(contact
       ? {
           contactPoint: {

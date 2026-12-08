@@ -42,6 +42,11 @@ if (!Number.isInteger(REFERRAL_COOKIE_DAYS) || REFERRAL_COOKIE_DAYS < 1) throw n
 /** Tadween's own source (AGPL-3.0 asks that users of the hosted app can get the source). */
 export const SOURCE_URL = 'https://github.com/xerk/tadween';
 
+/** The brand's own profiles on other networks (a slug from lib/channels.ts and the public
+    URL), in the order the footer lists them. They are the Organization's sameAs, which ties
+    them to tadween.app for search engines and AI assistants; add each one as it goes live. */
+export const BRAND_PROFILES: { network: string; url: string }[] = [{ network: 'linkedin', url: 'https://www.linkedin.com/company/tadweenapp/' }];
+
 // ── Legal pages (/terms, /privacy, /refund, /contact) ──────────────────────────────────
 // The company details the legal pages name. One left unset shows as a marked placeholder
 // ("[Company legal name]") on the page, so nothing is invented; set them all before the site

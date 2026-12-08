@@ -15,23 +15,23 @@ export const en: Dict = {
   base: '',
   numberLocale: 'en-US',
   meta: {
-    title: 'Arabic and English social media scheduler | Tadween',
+    title: 'Social media scheduler with an AI agent | Tadween',
     description:
-      'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in Arabic and English, with an AI agent. 7 days free.',
+      'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language. Do it yourself or ask the AI agent. 7 days free.',
     pricingTitle: 'Tadween pricing: Creator, Business and Agency, 7 days free',
     pricingDescription:
       'Creator, Business and Agency plans for creators, brands and agencies. Founder prices for the first customers, 7 days free, in US dollars.',
-    organization: 'Tadween is a social media scheduler for Arabic and English: one calendar for Facebook, Instagram, LinkedIn, Threads and YouTube, with an AI agent and an MCP server.',
+    organization: 'Tadween is a social media scheduler with an AI agent: one calendar for Facebook, Instagram, LinkedIn, Threads and YouTube, for posts in any language, and an MCP server for Claude, ChatGPT and Cursor.',
     ogLocale: 'en_US',
     features: {
       title: 'Features: calendar, board, composer and AI agent | Tadween',
       description:
-        'Every tool in Tadween: calendar and board, a composer with network previews and Arabic writing, media library, analytics, team tools and an AI agent.',
+        'Every tool in Tadween: calendar and board, a composer with network previews and right-to-left writing, media library, analytics, team tools and an AI agent.',
     },
     agent: {
       title: 'AI agent and MCP server for social scheduling | Tadween',
       description:
-        'Ask Tadween’s agent to write and schedule posts in English or Arabic, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
+        'Ask Tadween’s agent to write and schedule posts in your language, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
     },
   },
   skip: 'Skip to content',
@@ -84,23 +84,23 @@ export const en: Dict = {
   },
   shotUrl: 'tadween',
   hero: {
-    eyebrow: 'One calendar, fluent in Arabic',
-    title: 'Your social week, written and scheduled.',
-    sub: 'Tadween is a social media scheduler for Arabic and English. Plan posts for Facebook, Instagram, LinkedIn, Threads and YouTube, see each one the way its network will show it, and publish at the hour you choose, or ask the AI agent to do it.',
+    eyebrow: 'Social media scheduler with an AI agent',
+    title: 'Plan and schedule your social posts on one calendar.',
+    sub: 'Tadween is a social media scheduler for Facebook, Instagram, LinkedIn, Threads and YouTube. Write in any language, see each post the way its network will show it, and publish at the hour you choose. Or ask the AI agent to do it for you.',
     primary: 'Start 7-day trial',
     secondary: 'See the product',
     fine: 'Seven days free · Cancel any time · Prices in US dollars',
     nets: 'Facebook, Instagram, LinkedIn, Threads and YouTube, plus 25+ more',
   },
   product: {
-    title: 'The calendar your week deserves',
-    sub: 'Every channel side by side. Try it: drag a post to move it, rest on it to read it, filter by network.',
+    title: 'See your whole week at once',
+    sub: 'Your channels sit side by side. Try it: drag a post to move it, rest on it to read it, or filter by network.',
     calloutA: 'Rest on a post to read it',
     calloutB: 'Drag to reschedule',
     demo: {
       label: 'Calendar demo',
       keyboardHint: 'Press Enter to read a post, and the arrow keys to move it.',
-      range: 'Oct 12 – 16, 2026',
+      range: 'Oct 12 to 16, 2026',
       month: 'October 2026',
       views: { label: 'View', week: 'Week', month: 'Month', board: 'Board' },
       filtersLabel: 'Networks',
@@ -123,39 +123,39 @@ export const en: Dict = {
       refusedPublished: 'Published posts stay put',
     },
   },
-  netstrip: { title: 'Five networks, one calendar', all: 'All channels' },
+  netstrip: { title: 'Built around five networks', all: 'All channels' },
   arabic: {
-    title: 'Arabic, done properly',
-    sub: 'Write in Arabic and the editor and the previews turn right to left on their own. The whole interface speaks Arabic too, in Tajawal, the same face as this page.',
-    bullets: ['Right-to-left editing and previews on every network', 'A full Arabic interface, and English when you switch', 'An English post and an Arabic post for the same moment'],
+    title: 'Right-to-left languages too',
+    sub: 'Type in Arabic, Hebrew, Persian or Urdu and the editor and the previews switch to right to left on their own. The app itself is in English and Arabic.',
+    bullets: ['Right-to-left editing and previews on every network', 'The app in English or Arabic, whichever you pick', 'Arabic punctuation and numbers where readers expect them'],
     more: { href: '/arabic-social-media-scheduler', label: 'How Tadween handles Arabic' },
   },
   agentTeaser: {
     eyebrow: 'AI agent',
-    title: 'Ask, and it’s on the calendar.',
-    sub: 'Tadween’s agent writes and schedules for you in English or Arabic, inside the app or from the AI tools you already use.',
+    title: 'Ask the agent to schedule it',
+    sub: 'Tadween’s agent writes and schedules posts in your language, inside the app or from the AI tools you already use.',
     link: 'Meet the agent',
     worksWith: 'Works with',
   },
   allFeatures: {
-    title: 'And everything around it',
-    sub: 'Every tool in Tadween, in one place.',
+    title: 'Everything else in Tadween',
+    sub: 'The media library, analytics, team tools and the rest.',
     more: 'See every feature',
   },
   steps: {
-    title: 'From idea to published in three steps',
+    title: 'How it works',
     items: [
       { title: 'Connect', body: 'Link your Facebook, Instagram, LinkedIn, Threads and YouTube accounts, with every page you manage. Each one connects through its own sign-in.' },
-      { title: 'Write', body: 'Draft in English or Arabic, add images or a carousel, and check each preview.' },
+      { title: 'Write', body: 'Draft in any language, add images or a carousel, and check each preview.' },
       { title: 'Schedule', body: 'Pick a time or the next free slot. Tadween publishes and posts your first comment.' },
     ],
   },
   homeFaq: {
     title: 'Questions',
     items: [
-      { title: 'What is Tadween?', content: 'A social media scheduler built for people who write in Arabic and English. You write, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, for profiles and pages alike, from one calendar.' },
+      { title: 'What is Tadween?', content: 'A social media scheduler with an AI agent. You write, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, for profiles and pages alike, from one calendar and in any language.' },
       { title: 'Which networks can I post to?', content: 'Tadween is built around five networks: Facebook, Instagram, LinkedIn (profiles and pages), Threads and YouTube. It also publishes to X, TikTok, Pinterest, Bluesky, Mastodon, Reddit, Telegram, Discord, Slack, Google Business Profile, Medium, WordPress and more.' },
-      { title: 'Does it really handle Arabic?', content: 'Yes. The editor and previews turn right to left for Arabic text, the interface is in Arabic, and posts keep their punctuation and numbers where Arabic readers expect them.' },
+      { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews. The app itself is in English and Arabic.' },
       { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list posts and add media. It can’t delete posts.' },
       { title: 'Can my team and clients work in it?', content: 'Invite teammates, keep each client’s channels under their own customer, and send preview links so people can comment before a post goes out.' },
       { title: 'Is there a free trial?', content: 'Every plan starts with seven days free, and prices are in US dollars.' },
@@ -163,7 +163,7 @@ export const en: Dict = {
   },
   featuresIndex: {
     title: 'Everything in Tadween',
-    sub: 'A calm scheduler for every channel you post to, in English and Arabic, for one person or a whole agency.',
+    sub: 'A scheduler for every channel you post to, in any language, for one person or a whole agency.',
     agentNav: { label: 'AI agent', blurb: 'Write and schedule by chat, or from Claude and ChatGPT' },
   },
   featurePage: {
@@ -174,8 +174,8 @@ export const en: Dict = {
   features: featuresEn,
   agentPage: {
     eyebrow: 'AI agent',
-    title: 'Your social media, run by chat',
-    sub: 'Ask Tadween’s agent to write, plan and schedule your posts in English or Arabic. Or connect the AI tools you already use, like Claude, ChatGPT and Cursor, to your calendar.',
+    title: 'Run your social media from a chat',
+    sub: 'Ask Tadween’s agent to write, plan and schedule your posts in your language. Or connect the AI tools you already use, like Claude, ChatGPT and Cursor, to your calendar.',
     chat: { title: 'Tadween agent', online: 'Your channels and calendar', input: 'Ask the agent…' },
     hero: {
       lang: 'en',
@@ -218,7 +218,7 @@ export const en: Dict = {
         posts: [{ net: 'linkedin-page', name: 'Cairo Coffee Co.', text: 'Cupping session this Thursday at 18:00…', when: 'Sat 09:00' }],
       },
       alsoTry: 'Also try',
-      suggestions: ['List my connected channels', 'What goes out this week?', 'Plan next week in Arabic and English'],
+      suggestions: ['List my connected channels', 'What goes out this week?', 'Draft next week’s posts'],
       steps: [
         { title: 'Copy the address', body: 'The same address for every client and every workspace.' },
         { title: 'Add it to your tool', body: 'As a custom connector, or a remote MCP server over HTTP.' },
@@ -260,7 +260,7 @@ export const en: Dict = {
       title: 'What the agent can do',
       sub: 'The same tools power the agent in Tadween and your AI client.',
       items: [
-        { icon: 'pencil', title: 'Write posts', body: 'Drafts in English or Arabic, shaped for each network and its character limit.' },
+        { icon: 'pencil', title: 'Write posts', body: 'Drafts in any language, shaped for each network and its character limit.' },
         { icon: 'calendar', title: 'Schedule or publish', body: 'Picks the channels, checks each network’s settings, and schedules, saves a draft or publishes now.' },
         { icon: 'calendar-days', title: 'Read your calendar', body: 'Lists the posts in any period, so you can ask what goes out this week.' },
         { icon: 'upload', title: 'Bring in media', body: 'Imports an image or video from a public link into your media library and attaches it.' },
@@ -268,9 +268,9 @@ export const en: Dict = {
         { icon: 'users', title: 'Work per client', body: 'Lists your customers and their channels, so agencies keep clients apart.' },
       ],
     },
-    cannot: 'The agent can’t delete posts or rewrite one that is already scheduled. Those stay your decisions, in the calendar.',
+    cannot: 'The agent can’t delete posts or rewrite one that is already scheduled. You do those yourself, in the calendar.',
     inApp: {
-      title: 'Inside Tadween, with nothing to set up',
+      title: 'Use it inside Tadween without any setup',
       sub: 'Open the agent from the sidebar. It knows your channels, your customers and your calendar, and keeps your past chats.',
       points: ['Pick channels and a customer for the chat', 'Suggested prompts to start from', 'Cards that show exactly what it scheduled'],
     },
@@ -294,7 +294,7 @@ export const en: Dict = {
       { title: 'Where do I find my API key?', content: 'In Tadween, open Settings, then API & MCP. You can copy the key and see the settings for each client there.' },
       { title: 'Will the agent post without asking me?', content: 'It does what you ask, and it asks before it schedules anything. You can always open the post on the calendar, edit it or delete it.' },
       { title: 'Can it delete posts?', content: 'No. The agent has no delete tool, and it can’t rewrite a post that is already scheduled. Those stay in the calendar.' },
-      { title: 'Does it write in Arabic?', content: 'Yes. Ask in Arabic or English and say which language the post should be in.' },
+      { title: 'Which languages does it write in?', content: 'Most languages. Ask in your own language and say which language the post should be in.' },
       { title: 'Is the agent on every plan?', content: 'The agent and the MCP connection come with every paid plan. Generated images and videos use your plan’s AI credits.' },
     ],
   },
@@ -354,12 +354,12 @@ export const en: Dict = {
       { title: 'What are AI credits?', content: 'AI features such as generated images use credits from your plan’s monthly allowance. If you run out, you can buy a credit pack in the app.' },
       { title: 'Which currency do I pay in?', content: 'US dollars, wherever you are. Payments go through Stripe, and VAT is added at checkout where it applies. If your card is in another currency, your bank may convert the amount.' },
       { title: 'Does it work with LinkedIn company pages?', content: 'Yes. Connect your profile and every page you admin, then schedule to one or many at once.' },
-      { title: 'Can I write in Arabic?', content: 'Tadween is built right-to-left from the start: Arabic previews, right-to-left writing and an Arabic interface.' },
+      { title: 'Which languages can I post in?', content: 'Any language. Right-to-left languages such as Arabic get right-to-left writing and previews, and the app itself is in English and Arabic.' },
       { title: 'Is the API and MCP server on every plan?', content: 'Yes. Every paid plan includes the public API and the MCP server, so you can schedule from Claude, ChatGPT or your own code.' },
     ],
   },
   cta: {
-    title: 'Plan next week in ten minutes.',
+    title: 'Plan next week’s posts today.',
     body: 'Seven days free. Bring your profiles and pages.',
     primary: 'Start 7-day trial',
     secondary: 'Sign in',
@@ -426,7 +426,7 @@ export const en: Dict = {
   legal: legalEn,
   compare: compareEn,
   footer: {
-    tagline: 'Social media scheduling in Arabic and English, for creators, brands and agencies.',
+    tagline: 'Social media scheduling with an AI agent, for creators, brands and agencies.',
     channelsTitle: 'Channels',
     columns: [
       {

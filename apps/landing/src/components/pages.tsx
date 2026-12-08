@@ -3,7 +3,7 @@ import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlo
 import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientKind } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
-import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE } from '@/lib/config';
+import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
 import { article, breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
@@ -1143,7 +1143,8 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
 
 /** Fills a legal text: {company} and the other company values from NEXT_PUBLIC_LEGAL_*
     (a marked placeholder until set), {email} as a mailto link, {date} as the last-updated
-    date, and {terms}, {privacy}, {refund}, {contact} and the platform policies as links. */
+    date, and {terms}, {privacy}, {refund}, {contact}, the platform policies and {source} (the
+    source code) as links. */
 function legalText(t: Dict, s: string): ReactNode {
   return s.split(/\{(\w+)\}/).map((part, i) => {
     if (i % 2 === 0) return part;
@@ -1164,6 +1165,7 @@ function legalText(t: Dict, s: string): ReactNode {
       const key = part as keyof typeof POLICY_URLS;
       return <a key={i} href={POLICY_URLS[key]} rel="noopener" target="_blank">{t.legal.links[key]}</a>;
     }
+    if (part === 'source') return <a key={i} href={SOURCE_URL} rel="noopener" target="_blank"><bdi>{t.legal.links.source}</bdi></a>;
     throw new Error(`Unknown token {${part}} in the legal copy.`);
   });
 }

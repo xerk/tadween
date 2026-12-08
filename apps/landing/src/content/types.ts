@@ -31,7 +31,8 @@ export interface LegalDoc {
 
 /** The company values the legal pages read from NEXT_PUBLIC_LEGAL_* (lib/config.ts). */
 export type LegalValueKey = 'company' | 'state' | 'address' | 'email' | 'law' | 'venue' | 'refundDays' | 'aiProviders' | 'emailProvider' | 'hostingProvider' | 'analytics';
-/** Links a legal text can name: the legal pages themselves and the platform policies. */
+/** Links a legal text can name: the legal pages themselves, the platform policies and Tadween's
+    source code. */
 export type LegalLinkKey =
   | 'terms'
   | 'privacy'
@@ -44,7 +45,8 @@ export type LegalLinkKey =
   | 'googlePermissions'
   | 'linkedinTerms'
   | 'metaTerms'
-  | 'stripePrivacy';
+  | 'stripePrivacy'
+  | 'source';
 
 export interface LegalCopy {
   crumb: string;
@@ -655,6 +657,9 @@ export interface Dict {
     tagline: string;
     channelsTitle: string;
     columns: { title: string; links: { href: string; label: string; external?: boolean }[] }[];
+    /** The accessible name of a link to one of the brand's own profiles ("{network}" is the
+        network), so it isn't confused with the channel page of the same name. */
+    profileLabel: string;
     copyright: string;
   };
 }

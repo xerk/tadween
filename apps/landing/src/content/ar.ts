@@ -1,4 +1,4 @@
-import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
+import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
 import { compareAr } from './compare.ar';
@@ -456,10 +456,10 @@ export const ar: Dict = {
           { href: '/ar/refund', label: 'سياسة الاسترداد' },
           { href: '/ar/delete-account', label: 'حذف الحساب' },
           { href: '/ar/contact', label: 'تواصل معنا' },
-          { href: SOURCE_URL, label: 'مفتوح المصدر', external: true },
         ],
       },
     ],
+    profileLabel: 'تدوين على {network}',
     copyright: '© ٢٠٢٦ تدوين، أحد منتجات {company}.',
   },
 };

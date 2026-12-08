@@ -547,8 +547,8 @@ export function Footer({ t }: { t: Dict }) {
                 </span>
               ) : null}
               {BRAND_PROFILES.map((p) => (
-                <a key={p.url} href={p.url} rel="me noopener" target="_blank">
-                  <img className="pz-icon" src={`/channels/${p.network}.png`} alt="" width={16} height={16} />
+                <a key={p.url} href={p.url} rel="me noopener" target="_blank" aria-label={t.footer.profileLabel.replace('{network}', networkName(t, p.network))}>
+                  <img className="pz-icon" src={networkBySlug(p.network)!.icon} alt="" width={16} height={16} loading="lazy" />
                   <bdi>{networkName(t, p.network)}</bdi>
                 </a>
               ))}

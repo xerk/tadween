@@ -17,6 +17,8 @@ import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/me
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
+import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 
 @Injectable()
 export class AuthService {
@@ -397,7 +399,11 @@ export class AuthService {
     language?: string
   ) {
     const providerInstance = this._providerManager.getProvider(provider);
-    const providerUser = await providerInstance.getUser(body.providerToken);
+    const providerToken = await this.loadProviderToken(
+      provider,
+      body.providerToken
+    );
+    const providerUser = await providerInstance.getUser(providerToken);
 
     if (!providerUser) {
       throw new Error('Invalid provider token');
@@ -466,7 +472,7 @@ export class AuthService {
 
     try {
       if (providerInstance?.postRegistration) {
-        await providerInstance.postRegistration(body.providerToken, create.id);
+        await providerInstance.postRegistration(providerToken, create.id);
       }
     } catch (err) {
       // Don't fail registration if postRegistration fails
@@ -635,7 +641,28 @@ export class AuthService {
       return { jwt: await this.jwt(checkExists), addedOrg };
     }
 
-    return { token };
+    return { token: await this.storeProviderToken(provider, token) };
+  }
+
+  // Sign-up after a social sign-in only accepts a handle this server handed
+  // out (checkExists), never a provider token sent by the client: a token
+  // issued to any other app for the same Google or GitHub account would
+  // otherwise sign in as its owner (upstream eabeaed6).
+  private async storeProviderToken(provider: string, token: string) {
+    const id = makeSecureId(64);
+    await ioRedis.set(`providerToken:${provider}:${id}`, token, 'EX', 3600);
+    return id;
+  }
+
+  private async loadProviderToken(provider: string, id: string) {
+    const token = id
+      ? await ioRedis.get(`providerToken:${provider}:${id}`)
+      : null;
+    if (!token) {
+      throw new Error('Invalid provider token');
+    }
+
+    return token;
   }
 
   private async jwt(user: User) {

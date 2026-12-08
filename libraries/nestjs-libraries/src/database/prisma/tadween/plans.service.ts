@@ -225,6 +225,12 @@ const LIMITS: Array<{
 export class PlansService {
   private _cache: { at: number; plans: Plan[] } | null = null;
   private _founderCache: { at: number; offer: FounderOffer } | null = null;
+  // The reads in progress. One request asks for the plans and the founder
+  // offer several times at once (pricing, public plans), so every caller that
+  // misses the cache waits for the same read instead of starting its own. A
+  // change drops them, so nothing older than the change is cached.
+  private _loading: Promise<Plan[] | null> | null = null;
+  private _founderLoading: Promise<FounderOffer> | null = null;
 
   constructor(
     private _repository: PlansRepository,
@@ -235,19 +241,35 @@ export class PlansService {
     if (this._cache && Date.now() - this._cache.at < TTL_MS) {
       return this._cache.plans;
     }
+    if (!this._loading) {
+      this._loading = this.readActivePlans();
+    }
+    const loading = this._loading;
+    const plans = await loading;
+    if (this._loading === loading) {
+      this._loading = null;
+      if (plans) {
+        this._cache = { at: Date.now(), plans };
+      }
+    }
+    return plans || [];
+  }
+
+  // null when the table can't be read (never rejects)
+  private async readActivePlans(): Promise<Plan[] | null> {
     try {
-      const plans = await this._repository.list(true);
-      this._cache = { at: Date.now(), plans };
-      return plans;
+      return await this._repository.list(true);
     } catch (e) {
       // Table not pushed yet: Postiz's static pricing.
-      return [];
+      return null;
     }
   }
 
   private invalidate() {
     this._cache = null;
     this._founderCache = null;
+    this._loading = null;
+    this._founderLoading = null;
   }
 
   // Whether checkout charges founder prices now: the window has a cap, has
@@ -261,6 +283,20 @@ export class PlansService {
     if (this._founderCache && Date.now() - this._founderCache.at < TTL_MS) {
       return this._founderCache.offer;
     }
+    if (!this._founderLoading) {
+      this._founderLoading = this.readFounderOffer();
+    }
+    const loading = this._founderLoading;
+    const offer = await loading;
+    if (this._founderLoading === loading) {
+      this._founderLoading = null;
+      this._founderCache = { at: Date.now(), offer };
+    }
+    return offer;
+  }
+
+  // Never rejects: an unreadable count closes the offer
+  private async readFounderOffer(): Promise<FounderOffer> {
     const window = await this._settings.getFounderWindow();
     let taken = 0;
     try {
@@ -272,7 +308,7 @@ export class PlansService {
       taken = window.cap;
     }
     const spotsLeft = Math.max(0, window.cap - taken);
-    const offer: FounderOffer = {
+    return {
       open:
         spotsLeft > 0 &&
         (!window.endsAt || Date.now() < new Date(window.endsAt).getTime()),
@@ -280,8 +316,6 @@ export class PlansService {
       spotsLeft,
       endsAt: window.endsAt,
     };
-    this._founderCache = { at: Date.now(), offer };
-    return offer;
   }
 
   // The pricing map every consumer used to import statically, with active DB
@@ -414,6 +448,7 @@ export class PlansService {
       }
       await this._repository.claimFounderSpot(customerId);
       this._founderCache = null;
+      this._founderLoading = null;
     } catch (e) {
       console.error('Error recording founder spot:', e);
     }

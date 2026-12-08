@@ -32,6 +32,11 @@ const TTL_MS = 15_000;
 @Injectable()
 export class PlatformSettingsService {
   private _cache: { at: number; values: Record<string, any> } | null = null;
+  // The read in progress. One request asks for several settings at once, so
+  // every caller that misses the cache waits for the same read instead of
+  // starting its own. A save drops it, so nothing older than the save is
+  // cached.
+  private _loading: Promise<Record<string, any> | null> | null = null;
 
   constructor(private _repository: PlatformSettingsRepository) {}
 
@@ -39,23 +44,38 @@ export class PlatformSettingsService {
     if (this._cache && Date.now() - this._cache.at < TTL_MS) {
       return this._cache.values;
     }
+    if (!this._loading) {
+      this._loading = this.read();
+    }
+    const loading = this._loading;
+    const values = await loading;
+    if (this._loading === loading) {
+      this._loading = null;
+      if (values) {
+        this._cache = { at: Date.now(), values };
+      }
+    }
+    return values || {};
+  }
+
+  // null when the table can't be read (never rejects)
+  private async read(): Promise<Record<string, any> | null> {
     try {
       const rows = await this._repository.getAll();
-      const values = rows.reduce(
+      return rows.reduce(
         (all, row) => ({ ...all, [row.key]: row.value }),
         {} as Record<string, any>
       );
-      this._cache = { at: Date.now(), values };
-      return values;
     } catch (e) {
       // Table not pushed yet (fresh deploy before `prisma db push`): behave like Postiz.
-      return {};
+      return null;
     }
   }
 
   private async save(key: string, value: any, userId: string) {
     await this._repository.set(key, value, userId);
     this._cache = null;
+    this._loading = null;
   }
 
   async getRegistrationMode(): Promise<RegistrationMode> {
@@ -214,6 +234,7 @@ export class PlatformSettingsService {
     }
     await this._repository.createIfMissing(KEYS.access, { cutoff }, 'system');
     this._cache = null;
+    this._loading = null;
   }
 
   // What any visitor may read: no secrets, nothing per-user. `ai.available`

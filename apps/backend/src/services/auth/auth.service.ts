@@ -566,6 +566,20 @@ export class AuthService {
       return false;
     }
 
+    // A password sign-in of an account without a workspace continues in the
+    // same person's Google/GitHub/Apple account (linkedUser), so a session
+    // opened with this password can belong to any of them: the reset ends
+    // the sessions of every one newer than this account, whatever their
+    // workspaces are now. Ended first, so a failure never leaves the new
+    // password with those sessions still open.
+    const linked = await this._userService.getProviderUsersByEmail(
+      getUser.email,
+      getUser.createdAt
+    );
+    if (linked.length) {
+      await this._userService.endSessions(linked.map((u) => u.id));
+    }
+
     return this._userService.updatePassword(user.id, body.password);
   }
 

@@ -61,8 +61,8 @@ export class AccessService implements OnModuleInit {
     return this._settings.getAccess();
   }
 
-  // The free plan as the pricing pages show it (null: no free plan). Posts
-  // are unlimited on it (freePlanValues), sent as -1 like a plan's.
+  // The free plan as the pricing pages show it (null: no free plan).
+  // Unlimited posts are sent as -1, like a plan's.
   async publicFreePlan() {
     const { freePlan } = await this._settings.getAccess();
     return freePlan.enabled
@@ -70,7 +70,7 @@ export class AccessService implements OnModuleInit {
           channels: freePlan.channels,
           members: freePlan.members,
           aiCredits: freePlan.aiCredits,
-          postsPerMonth: -1,
+          postsPerMonth: freePlan.postsPerMonth,
         }
       : null;
   }
@@ -102,6 +102,7 @@ export class AccessService implements OnModuleInit {
               channels: access.freePlan.channels,
               members: access.freePlan.members,
               aiCredits: access.freePlan.aiCredits,
+              postsPerMonth: access.freePlan.postsPerMonth,
             }
           : null,
     });

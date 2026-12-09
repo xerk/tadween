@@ -193,6 +193,9 @@ const FreePlanForm: FC<{
   const [aiCredits, setAiCredits] = useState(
     String(settings.freePlan.aiCredits)
   );
+  const [postsPerMonth, setPostsPerMonth] = useState(
+    String(settings.freePlan.postsPerMonth)
+  );
   const [cap, setCap] = useState(
     settings.cap === null ? '' : String(settings.cap)
   );
@@ -202,6 +205,9 @@ const FreePlanForm: FC<{
     channels: whole(channels, 0) ? undefined : 'A whole number, 0 or more.',
     members: whole(members, 1) ? undefined : 'A whole number, 1 or more.',
     aiCredits: whole(aiCredits, 0) ? undefined : 'A whole number, 0 or more.',
+    postsPerMonth: whole(postsPerMonth, -1)
+      ? undefined
+      : 'A whole number, or -1 for unlimited.',
     cap: cap.trim() === '' || whole(cap, 0) ? undefined : 'Empty for no cap, or a whole number.',
   };
   const valid = !Object.values(errors).some(Boolean);
@@ -212,6 +218,7 @@ const FreePlanForm: FC<{
       channels: Number(channels),
       members: Number(members),
       aiCredits: Number(aiCredits),
+      postsPerMonth: Number(postsPerMonth),
     },
     cap: cap.trim() === '' ? null : Number(cap),
   };
@@ -245,7 +252,7 @@ const FreePlanForm: FC<{
           />
         }
       />
-      <div className="grid grid-cols-4 gap-[12px] pt-[8px] mobile:grid-cols-1">
+      <div className="grid grid-cols-3 gap-[12px] pt-[8px] mobile:grid-cols-1">
         <Input
           label="Channels"
           inputMode="numeric"
@@ -264,6 +271,16 @@ const FreePlanForm: FC<{
           }
           hint="Including the owner. 1: no team."
           error={errors.members}
+        />
+        <Input
+          label="Posts a month"
+          inputMode="numeric"
+          value={postsPerMonth}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setPostsPerMonth(e.target.value)
+          }
+          hint="Each channel counts as one post. Drafts don't count. -1: unlimited."
+          error={errors.postsPerMonth}
         />
         <Input
           label="AI credits a month"

@@ -6,7 +6,10 @@ import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/o
 import { Organization } from '@prisma/client';
 import dayjs from 'dayjs';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
+import {
+  PlansService,
+  UNLIMITED,
+} from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import {
   AiCreditAction,
@@ -539,6 +542,31 @@ export class SubscriptionService {
     const limit =
       (await this._plans.getPricing())[tier]?.image_generation_count || 0;
     return { from, limit };
+  }
+
+  // The posts a month the workspace may schedule (its tier's posts_per_month,
+  // the free plan's while it is on), counted over the same month as AI
+  // credits. null: no limit (early access, unlimited plans).
+  async postsWindow(organizationId: string) {
+    const access = await this._access.forOrganizationId(organizationId);
+    if (access?.mode === 'early') {
+      return null;
+    }
+    // A workspace that can't be found or is waitlisted schedules nothing
+    const limit =
+      !access || access.waitlisted
+        ? 0
+        : (await this._plans.getPricing())[access.tier]?.posts_per_month ?? 0;
+    if (limit >= UNLIMITED) {
+      return null;
+    }
+    const subscription = await this._subscriptionRepository.getSubscription(
+      organizationId
+    );
+    const from = subscription
+      ? this.billingPeriodStart(subscription.createdAt)
+      : dayjs().startOf('month');
+    return { from: from.toDate(), limit };
   }
 
   private aiCreditsBalance(

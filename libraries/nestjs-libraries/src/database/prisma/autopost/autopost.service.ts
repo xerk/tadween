@@ -508,9 +508,10 @@ export class AutopostService {
 
     // Channels that pass the editor's validation are scheduled on the next
     // free slot; the rest (e.g. a network that needs media and the item has
-    // none) are kept as drafts to finish by hand
+    // none) are kept as drafts to finish by hand. So is the whole item when
+    // scheduling it would pass the plan's posts a month.
     const validation = await this._postsService.validatePosts(orgId, posts);
-    const isReady = (post: (typeof posts)[number]) => {
+    const passes = (post: (typeof posts)[number]) => {
       const check = validation.find((v) => v.id === post.integration.id);
       return (
         !!check &&
@@ -520,6 +521,11 @@ export class AutopostService {
         !check.tooLong
       );
     };
+    const passing = posts.filter(passes).length;
+    const fits =
+      !!passing &&
+      passing <= (await this._postsService.postsLeftThisMonth(orgId));
+    const isReady = (post: (typeof posts)[number]) => fits && passes(post);
 
     for (const type of ['schedule', 'draft'] as const) {
       const list = posts.filter((p) => isReady(p) === (type === 'schedule'));

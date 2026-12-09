@@ -44,7 +44,12 @@ export interface TadweenAccess {
   // created before the free plan started: full access, no plan needed
   earlyAccess?: boolean;
   // the free plan's limits while it applies to this workspace
-  freePlan?: { channels: number; members: number; aiCredits: number } | null;
+  freePlan?: {
+    channels: number;
+    members: number;
+    aiCredits: number;
+    postsPerMonth: number;
+  } | null;
   // in-app AI (copilot, agent, generators) can be used
   aiAvailable?: boolean;
   waitlisted?: boolean;

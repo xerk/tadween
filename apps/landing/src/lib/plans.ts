@@ -128,7 +128,7 @@ export const DEFAULT_PRICING: Pricing = {
   yearlyDiscountPercent: DEFAULT_DISCOUNT,
   founder: { open: true, cap: 300, spotsLeft: null },
   // The app's default free plan (tadween.defaults.ts DEFAULT_ACCESS).
-  free: freePlanView({ channels: 3, members: 1, aiCredits: 20, postsPerMonth: -1 }),
+  free: freePlanView({ channels: 3, members: 1, aiCredits: 20, postsPerMonth: 30 }),
   plans: [
     defaultPlan('creator', 'Creator', 'For creators and solo founders', [9.99, 95.88], [19.99, 191.88], { channels: 5, team: 0, aiCredits: 250 }),
     defaultPlan('business', 'Business', 'For brands and small teams', [19.99, 191.88], [39.99, 383.88], { channels: 15, team: 5, aiCredits: 750, webhooks: 10 }, true),

@@ -215,12 +215,15 @@ export class PostsController {
     return this._postsService.validatePosts(org.id, rawBody?.posts || []);
   }
 
+  // The posts a month are checked on the posts this save adds
+  // (assertPostsLeft), so a draft or a scheduled post can still be saved at
+  // the limit
   @Post('/')
-  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
   async createPost(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
-    @Body() rawBody: any
+    @Body() rawBody: any,
+    @Req() req: Request
   ) {
     // Server-side validation — never trust the client to have validated.
     const validation = await this._postsService.validatePosts(
@@ -260,6 +263,11 @@ export class PostsController {
     }
 
     const body = await this._postsService.mapTypeToPost(rawBody, org.id);
+    await this._postsService.assertPostsLeft(
+      org.id,
+      body,
+      isBillingExempt(user, req)
+    );
     const created = await this._postsService.createPost(org.id, body, 'WEB');
 
     // every save that schedules or publishes, a re-save of a scheduled post

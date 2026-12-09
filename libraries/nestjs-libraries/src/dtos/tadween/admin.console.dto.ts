@@ -274,6 +274,12 @@ export class FreePlanDto {
   @Min(0)
   @Max(1000000)
   aiCredits: number;
+
+  // Posts a month, one per channel (-1 = unlimited)
+  @IsInt()
+  @Min(-1)
+  @Max(1000000)
+  postsPerMonth: number;
 }
 
 export class AccessSettingsDto {

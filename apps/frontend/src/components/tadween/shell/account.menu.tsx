@@ -30,6 +30,7 @@ import {
 import { openSupportChat } from '@gitroom/frontend/components/layout/crisp.component';
 import { openCookieSettings } from '@gitroom/frontend/components/layout/consent.banner';
 import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
+import { useGlide } from '@gitroom/frontend/components/tadween/ui';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
   {
@@ -132,6 +133,8 @@ export const AccountMenu: FC = () => {
   const wrap = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const { span: glideSpan, move: glideTo, menu: glideMenu } =
+    useGlide('.tdw-acct-item');
 
   const place = useCallback(() => {
     const r = trigger.current?.getBoundingClientRect();
@@ -166,6 +169,8 @@ export const AccountMenu: FC = () => {
 
   useEffect(() => {
     if (!open) {
+      // the menu stays mounted: it opens again with no highlight
+      glideTo(null);
       return;
     }
     const onDown = (e: MouseEvent) => {
@@ -191,7 +196,7 @@ export const AccountMenu: FC = () => {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [open]);
+  }, [open, glideTo]);
 
   if (!user) {
     return null;
@@ -233,8 +238,11 @@ export const AccountMenu: FC = () => {
           aria-label={name}
           className={clsx('tdw-acct-menu', open && 'is-open')}
           style={style}
+          inert={!open}
           onClick={() => setOpen(false)}
+          {...glideMenu}
         >
+          <span ref={glideSpan} className="tdw-acct-glide" aria-hidden="true" />
           <Link href="/settings" role="menuitem" className="tdw-acct-item">
             <span className="tdw-acct-ico">
               <Icon>

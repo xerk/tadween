@@ -730,21 +730,58 @@ html[dir='rtl'] .tdw-side-heading-btn {
   }
 }
 
+// The account and workspace menus are spring menus, like the kit's popovers
+// (Spring menus in tadween-ui.scss): the panel grows from its trigger on a
+// spring from 0.9 and leaves the same way, faster; its rows rise in one after
+// another and a highlight glides under the row the pointer or focus is on
+// (useGlide). Closed, it stays laid out but hidden (and inert, in the menus).
 .tdw-acct-menu {
   position: fixed;
   z-index: var(--tdw-z-popover);
-  display: none;
+  display: grid;
+  gap: 1px;
   padding: 6px;
   border-radius: var(--tdw-radius-lg);
   background: var(--tdw-popover);
   box-shadow: var(--tdw-shadow-lg);
   color: var(--tdw-foreground);
   transform-origin: bottom left;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition: opacity 100ms linear 40ms, transform 400ms var(--tdw-ease-lead),
+    visibility 0s linear 400ms;
 
   &.is-open {
-    display: grid;
-    gap: 1px;
-    animation: tdw-acct-in 180ms var(--tdw-ease-spring);
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 100ms linear, transform 500ms var(--tdw-ease-grow),
+      visibility 0s;
+  }
+
+  > :not(.tdw-acct-glide) {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 400ms var(--tdw-ease-lead),
+      transform 400ms var(--tdw-ease-lead);
+  }
+
+  &.is-open > :not(.tdw-acct-glide) {
+    opacity: 1;
+    transform: none;
+    transition: opacity 450ms var(--tdw-ease-rise),
+      transform 450ms var(--tdw-ease-rise);
+    transition-delay: calc(30ms + var(--tdw-i, 7) * 35ms);
+  }
+
+  // the glide span is the first child: the rows start at the second
+  @for $i from 2 through 8 {
+    > :nth-child(#{$i}) {
+      --tdw-i: #{$i - 2};
+    }
   }
 }
 
@@ -752,10 +789,23 @@ html[dir='rtl'] .tdw-acct-menu {
   transform-origin: bottom right;
 }
 
-@keyframes tdw-acct-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.97);
+.tdw-acct-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--tdw-accent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide),
+    width 450ms var(--tdw-ease-glide), height 450ms var(--tdw-ease-glide);
+
+  &[data-on] {
+    opacity: 1;
+  }
+
+  &:not([data-on]) {
+    transition: opacity 150ms ease;
   }
 }
 
@@ -773,9 +823,8 @@ html[dir='rtl'] .tdw-acct-menu {
   cursor: pointer;
   color: var(--tdw-foreground);
 
-  &:hover,
+  // the highlight gliding under it marks the row the pointer or focus is on
   &:focus-visible {
-    background: var(--tdw-accent);
     outline: none;
   }
 
@@ -1195,8 +1244,15 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
     transition-duration: 1ms !important;
   }
 
-  .tdw-acct-menu.is-open {
-    animation: none;
+  // the menus fade in place, their rows together; the highlight jumps
+  .tdw-acct-menu,
+  .tdw-acct-menu.is-open,
+  .tdw-acct-menu > :not(.tdw-acct-glide),
+  .tdw-acct-menu.is-open > :not(.tdw-acct-glide),
+  .tdw-acct-glide {
+    transition-property: opacity, visibility !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0ms !important;
   }
 
   // the dock fades in place, the lens jumps

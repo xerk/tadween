@@ -7,6 +7,19 @@
 // switch with body.light / body.dark. Rules are copied as-is; keep class names
 // in sync with the design system when it changes.
 
+// Spring menus: the kit's Popover and Select here, and the shell's account and
+// workspace menus (app/tadween/shell.scss). The surface grows from its trigger
+// (stiffness 280, damping 22, over 500ms) and leaves on --tdw-ease-lead (400ms),
+// its rows rise in one after another (420/32, 450ms), the highlight glides from
+// row to row (380/28, 450ms) and a check just picked pops (520/16, 750ms).
+// Sampled with Animate UI's toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs).
+:root {
+  --tdw-ease-grow: linear(0, 0.0135, 0.05, 0.1039, 0.1703, 0.245, 0.3243, 0.4053, 0.4855, 0.5629, 0.6362, 0.7042, 0.7663, 0.8219, 0.871, 0.9136, 0.9499, 0.9802, 1.0049, 1.0245, 1.0396, 1.0505, 1.058, 1.0624, 1.0644, 1.0642, 1.0624, 1.0594, 1.0554, 1.0508, 1.0458, 1.0406, 1.0353, 1.0303, 1.0254, 1.0209, 1.0167, 1.0129, 1.0096, 1.0067, 1.0042, 1.002, 1.0003, 0.9989, 0.9978, 0.997, 0.9964, 0.9961, 1, 1);
+  --tdw-ease-rise: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1, 1);
+  --tdw-ease-glide: linear(0, 0.018, 0.0654, 0.1332, 0.214, 0.3017, 0.3916, 0.4801, 0.5645, 0.6429, 0.714, 0.7773, 0.8325, 0.8797, 0.9193, 0.9519, 0.9779, 0.9983, 1.0136, 1.0247, 1.0321, 1.0366, 1.0387, 1.039, 1.0378, 1.0356, 1.0328, 1.0295, 1.026, 1.0225, 1.0191, 1.0159, 1.0129, 1.0103, 1.0079, 1.0059, 1.0041, 1.0027, 1.0015, 1.0006, 0.9998, 0.9993, 0.9989, 1, 1);
+  --tdw-ease-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1, 1, 1);
+}
+
 .tdw-ui {
   // Colour aliases onto the app tokens
   --background: var(--tdw-background);
@@ -65,6 +78,9 @@
   --ease-bounce: var(--tdw-ease-bounce);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  // the physical side of the start and end edges, for transform-origin (mirrored below for RTL)
+  --pz-origin-start: left;
+  --pz-origin-end: right;
 
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -209,11 +225,12 @@
   .pz-tagpicker-new { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 500; color: var(--primary); background: var(--primary-soft); }
   /* ── Overlays: menu, dialog, sheet, toast ────────────── */
   .pz-menu-wrap { position: relative; display: inline-flex; }
+  // grows from its trigger and leaves faster, like .pz-pop (Spring menus, top of file)
   .pz-menu { position: absolute; z-index: 40; top: calc(100% + 6px); min-width: 200px; padding: 4px; border-radius: var(--radius-lg); background: var(--popover); box-shadow: var(--shadow-md);
-    transform-origin: top right; transition: opacity var(--duration-fast) ease, transform var(--duration-spring) var(--ease-spring); }
+    transform-origin: var(--pz-origin-end) top; transition: opacity 100ms linear, transform 500ms var(--tdw-ease-grow); }
   .pz-menu-end { inset-inline-end: 0; }
-  .pz-menu-start { inset-inline-start: 0; transform-origin: top left; }
-  .pz-menu[data-state="closed"] { opacity: 0; transform: scale(0.95) translateY(-4px); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-in); }
+  .pz-menu-start { inset-inline-start: 0; transform-origin: var(--pz-origin-start) top; }
+  .pz-menu[data-state="closed"] { opacity: 0; transform: scale(0.9); pointer-events: none; transition: opacity 100ms linear 40ms, transform 400ms var(--tdw-ease-lead); }
   .pz-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--foreground); text-align: start; cursor: pointer; }
   .pz-menu-item .pz-icon { color: var(--muted-foreground); }
   .pz-menu-item:hover, .pz-menu-item:focus-visible { background: var(--accent); outline: none; }
@@ -315,6 +332,8 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
     .pz-btn, .pz-iconbtn, .pz-chip, .pz-switch-thumb, .pz-seg-thumb, .pz-sheet, .pz-dialog, .pz-menu, .pz-li-doc-track, .pz-ob-bar span, .pz-collapse, .pz-cp-device { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; }
+    // menus fade in place: no growing, rising, gliding or turning, and the rows come together
+    .pz-menu, .pz-pop, .pz-pop :is(.pz-option, .pz-menu-item), .pz-glide, .pz-trigger-chev { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; transition-delay: 0ms !important; }
     .pz-btn:active:not(:disabled), .pz-iconbtn:active:not(:disabled), .pz-chip:active { transform: none; }
     .pz-spinner, .pz-spin { animation: pz-pulse 1.2s ease-in-out infinite !important; animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
     .pz-skeleton { animation: none; }
@@ -327,12 +346,29 @@
   }
   /* ── Pickers: popover, select, combobox, calendar, time ───────── */
   .pz-anchor { position: relative; display: block; }
+  // The popover grows from the corner at its trigger (start or end edge, above
+  // or below, mirrored right to left) on a spring from 0.9 and leaves the same
+  // way, faster. It rests at transform: none, so fixed content inside it stays
+  // fixed to the window. Spring menus: top of file.
   .pz-pop { position: absolute; z-index: 45; top: calc(100% + 6px); min-width: 100%; box-sizing: border-box; padding: 4px; border-radius: var(--radius-lg); background: var(--popover); box-shadow: var(--shadow-md);
-    transform-origin: top left; transition: opacity var(--duration-fast) ease, transform var(--duration-spring) var(--ease-spring); }
-  .pz-pop-start { inset-inline-start: 0; } .pz-pop-end { inset-inline-end: 0; transform-origin: top right; }
-  .pz-pop.is-up { top: auto; bottom: calc(100% + 6px); transform-origin: bottom left; }
-  .pz-pop[data-state="closed"] { opacity: 0; transform: scale(0.96) translateY(-4px); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-in); }
-  .pz-pop.is-up[data-state="closed"] { transform: scale(0.96) translateY(4px); }
+    --pz-pop-x: var(--pz-origin-start); --pz-pop-y: top;
+    transform-origin: var(--pz-pop-x) var(--pz-pop-y); transition: opacity 100ms linear, transform 500ms var(--tdw-ease-grow); }
+  .pz-pop-start { inset-inline-start: 0; } .pz-pop-end { inset-inline-end: 0; --pz-pop-x: var(--pz-origin-end); }
+  .pz-pop.is-up { top: auto; bottom: calc(100% + 6px); --pz-pop-y: bottom; }
+  .pz-pop[data-state="closed"] { opacity: 0; transform: scale(0.9); pointer-events: none; transition: opacity 100ms linear 40ms, transform 400ms var(--tdw-ease-lead); }
+  // Its menu rows and options rise in one after another (the first eight; the
+  // rest come with the eighth) and drop back together as it leaves
+  .pz-pop :is(.pz-option, .pz-menu-item) { position: relative; transition: opacity 450ms var(--tdw-ease-rise), transform 450ms var(--tdw-ease-rise); transition-delay: calc(30ms + var(--pz-i, 7) * 35ms); }
+  @for $i from 1 through 7 {
+    .pz-pop :is(.pz-option, .pz-menu-item):nth-of-type(#{$i}) { --pz-i: #{$i - 1}; }
+  }
+  .pz-pop[data-state="closed"] :is(.pz-option, .pz-menu-item) { opacity: 0; transform: translateY(6px); transition-duration: 400ms; transition-timing-function: var(--tdw-ease-lead); transition-delay: 0ms; }
+  // The highlight under the row the pointer, the arrows or the focus is on (useGlide)
+  .pz-glide { position: absolute; top: 0; left: 0; border-radius: 8px; background: var(--accent); pointer-events: none; opacity: 0;
+    transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide), width 450ms var(--tdw-ease-glide), height 450ms var(--tdw-ease-glide); }
+  .pz-glide[data-on] { opacity: 1; }
+  .pz-glide:not([data-on]) { transition: opacity 150ms ease; }
+  .pz-pop .pz-menu-item:hover, .pz-pop .pz-menu-item:focus-visible { background: none; }
   .pz-trigger { display: flex; align-items: center; gap: 8px; text-align: start; cursor: pointer; }
   .pz-trigger.is-open { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
   .pz-trigger-sm { height: 30px; font-size: 13px; padding: 0 8px 0 10px; }
@@ -340,12 +376,15 @@
   .pz-trigger-value { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .pz-trigger-value.is-placeholder { color: var(--muted-foreground); }
   .pz-trigger-meta { font-size: 12px; color: var(--muted-foreground); }
-  .pz-trigger-chev { color: var(--muted-foreground); transition: transform var(--duration-spring) var(--ease-spring); }
-  .pz-trigger.is-open .pz-trigger-chev { transform: rotate(180deg); }
-  .pz-listbox { max-height: 280px; overflow: auto; outline: none; display: grid; gap: 1px; }
+  // the chevron turns with the list: on its spring as it opens, faster as it closes
+  .pz-trigger-chev { color: var(--muted-foreground); transition: transform 400ms var(--tdw-ease-lead); }
+  .pz-trigger.is-open .pz-trigger-chev { transform: rotate(180deg); transition: transform 500ms var(--tdw-ease-grow); }
+  .pz-listbox { position: relative; max-height: 280px; overflow: auto; outline: none; display: grid; gap: 1px; }
   .pz-option { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 14px; line-height: 20px; cursor: pointer; color: var(--foreground); }
   .pz-option .pz-icon { color: var(--muted-foreground); }
-  .pz-option.is-active { background: var(--accent); }
+  // the active option is marked by the highlight gliding under it (.pz-glide)
+  .pz-option.is-active { background: none; }
+  .pz-option-check.is-picked { animation: pz-check-pop 750ms var(--tdw-ease-pop); }
   .pz-option[aria-selected="true"] { font-weight: 500; }
   .pz-option.is-disabled { opacity: 0.45; cursor: not-allowed; }
   .pz-option-text { flex: 1; min-width: 0; display: grid; }
@@ -544,9 +583,11 @@
 @keyframes pz-toast-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
 @keyframes pz-toast-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
 @keyframes pz-pop { from { transform: scale(0.6); } }
+@keyframes pz-check-pop { from { transform: scale(0.3); } }
 @keyframes pz-rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes pz-pulse { 50% { opacity: 0.4; } }
 @keyframes pz-halo { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 @keyframes pz-fade { from { opacity: 0; } }
 
 html[dir='rtl'] .tdw-ui .pz-drawer[data-state='closed'] { transform: translateX(-100%); }
+html[dir='rtl'] .tdw-ui { --pz-origin-start: right; --pz-origin-end: left; }

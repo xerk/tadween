@@ -13,10 +13,13 @@ import React, {
   useState,
 } from 'react';
 import { cx, Icon, IconName } from './primitives';
-import { usePresence } from './overlays';
+import { useGlide, usePresence } from './overlays';
 import { useControlled } from './forms';
 
-/* Popover — anchored to its trigger, flips above when there's no room */
+/* Popover — anchored to its trigger, flips above when there's no room. It
+   grows from the trigger on a spring and leaves the same way, faster; menu
+   rows (.pz-menu-item) and options rise in one after another, and a highlight
+   glides under the row the pointer or the focus is on (tadween-ui.scss) */
 export const Popover: FC<{
   open: boolean;
   onClose: () => void;
@@ -26,7 +29,11 @@ export const Popover: FC<{
   width?: number;
   className?: string;
 }> = ({ open, onClose, anchor, children, align = 'start', width, className }) => {
-  const { mounted, state } = usePresence(open, 180);
+  // kept through the exit (.pz-pop[data-state='closed'] in tadween-ui.scss)
+  const { mounted, state } = usePresence(open, 300);
+  const { span: glideSpan, menu: glideMenu } = useGlide(
+    '.pz-menu-item:not(:disabled)'
+  );
   const ref = useRef<HTMLDivElement>(null);
   const [up, setUp] = useState(false);
   const [flip, setFlip] = useState(false);
@@ -79,7 +86,10 @@ export const Popover: FC<{
       className={cx('pz-pop', `pz-pop-${side}`, up && 'is-up', className)}
       data-state={state}
       style={{ width }}
+      inert={!open}
+      {...glideMenu}
     >
+      <span ref={glideSpan} className="pz-glide" aria-hidden="true" />
       {children}
     </div>
   );
@@ -128,8 +138,13 @@ export function Select<T extends string | number = string>({
   );
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // the option picked while the list is open: its check pops in
+  const [picked, setPicked] = useState<T>();
   const btn = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
+  // state, not a ref: the list mounts after `open` (Popover), and the
+  // highlight is placed under the active option as soon as it does
+  const [list, setList] = useState<HTMLDivElement | null>(null);
+  const { span: glideSpan, move: glideTo } = useGlide();
   const typed = useRef({ s: '', t: 0 });
   const id = useId();
   const cur = options.find((o) => String(o.value) === String(v));
@@ -141,21 +156,27 @@ export function Select<T extends string | number = string>({
         options.findIndex((o) => String(o.value) === String(v))
       )
     );
+    setPicked(undefined);
     setOpen(true);
   };
   useEffect(() => {
-    if (!open) return;
-    const t = setTimeout(() => list.current?.focus(), 30);
+    if (!open || !list) return;
+    const t = setTimeout(() => list.focus(), 30);
     return () => clearTimeout(t);
-  }, [open]);
+  }, [open, list]);
   useEffect(() => {
-    list.current
+    list
       ?.querySelector(`[data-i="${active}"]`)
       ?.scrollIntoView({ block: 'nearest' });
-  }, [active, open]);
+  }, [active, open, list]);
+  // the highlight glides to the active option (arrows, typing, the pointer)
+  useLayoutEffect(() => {
+    glideTo(list?.querySelector<HTMLElement>(`[data-i="${active}"]`));
+  }, [active, list, glideTo]);
   const choose = (o: SelectOption<T>) => {
     if (o.disabled) return;
     set(o.value);
+    setPicked(o.value);
     setOpen(false);
     btn.current?.focus();
   };
@@ -242,13 +263,14 @@ export function Select<T extends string | number = string>({
         </button>
         <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>
           <div
-            ref={list}
+            ref={setList}
             role="listbox"
             tabIndex={-1}
             className="pz-listbox"
             aria-activedescendant={`${id}-o${active}`}
             onKeyDown={onKey}
           >
+            <span ref={glideSpan} className="pz-glide" aria-hidden="true" />
             {options.map((o, i) => (
               <div
                 key={String(o.value)}
@@ -273,7 +295,15 @@ export function Select<T extends string | number = string>({
                   ) : null}
                 </span>
                 {String(o.value) === String(v) ? (
-                  <Icon name="check" className="pz-option-check" />
+                  <Icon
+                    name="check"
+                    className={cx(
+                      'pz-option-check',
+                      picked !== undefined &&
+                        String(picked) === String(o.value) &&
+                        'is-picked'
+                    )}
+                  />
                 ) : null}
               </div>
             ))}

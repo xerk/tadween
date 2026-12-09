@@ -692,5 +692,7 @@ export interface Dict {
     privacy: string;
     /** The banner's accessible name, and the footer link that reopens it. */
     settings: string;
+    /** The small toast the banner folds into once the visitor accepts. */
+    accepted: string;
   };
 }

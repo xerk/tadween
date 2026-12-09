@@ -474,5 +474,6 @@ export const en: Dict = {
     reject: 'Reject',
     privacy: 'Privacy policy',
     settings: 'Cookie settings',
+    accepted: 'Cookies accepted',
   },
 };

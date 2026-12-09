@@ -9,6 +9,22 @@
   --duration-spring: 420ms;
   --ease-spring: linear(0, 0.0571, 0.1793, 0.3192, 0.4533, 0.571, 0.6691, 0.7483, 0.8106, 0.8587, 0.8954, 0.9231, 0.9437, 0.959, 0.9703, 0.9785, 0.9845, 0.9889, 0.992, 0.9943, 0.9959, 0.9971, 0.9979, 0.9985, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Springs (stiffness/damping, mass 1) sampled as linear() curves with Animate UI's toCssTiming
+     (.claude/skills/animate-ui/scripts/css-timing.mjs); each one names the duration it plays in.
+     The segmented control's thumb, the app's rubber pill (apps/frontend tadween.scss): the edge
+     leading the move springs ahead (640/38, 400ms) while the trailing one lags (150/16, 700ms),
+     and --ease-settle (600/44, 300ms) moves both edges together. */
+  --ease-lead: linear(0, 0.0295, 0.1033, 0.203, 0.3147, 0.4284, 0.537, 0.6363, 0.7237, 0.7982, 0.8598, 0.9093, 0.9479, 0.9769, 0.9978, 1.0121, 1.0211, 1.026, 1.0279, 1.0277, 1.026, 1.0234, 1.0203, 1.0171, 1.014, 1.0111, 1.0085, 1.0063, 1.0045, 1.003, 1.0018, 1.0009, 1.0002, 0.9998, 0.9995, 1);
+  --ease-trail: linear(0, 0.0073, 0.0276, 0.0588, 0.0986, 0.1454, 0.1972, 0.2528, 0.3106, 0.3696, 0.4287, 0.4871, 0.5441, 0.599, 0.6514, 0.7009, 0.7472, 0.7902, 0.8297, 0.8658, 0.8983, 0.9274, 0.9532, 0.9758, 0.9954, 1.012, 1.0261, 1.0376, 1.0469, 1.0541, 1.0595, 1.0632, 1.0655, 1.0664, 1.0663, 1.0653, 1.0635, 1.0611, 1.0581, 1.0548, 1.0512, 1.0474, 1.0435, 1.0395, 1.0356, 1.0318, 1.0281, 1.0245, 1.0212, 1.018, 1.0151, 1.0123, 1.0098, 1.0076, 1.0056, 1.0038, 1.0022, 1.0008, 0.9996, 0.9986, 0.9978, 0.9971, 0.9966, 0.9962, 0.9959, 1);
+  --ease-settle: linear(0, 0.0276, 0.095, 0.1842, 0.2826, 0.3819, 0.4765, 0.5634, 0.641, 0.7086, 0.7664, 0.8151, 0.8554, 0.8885, 0.9151, 0.9364, 0.9532, 0.9662, 0.9762, 0.9838, 0.9894, 0.9935, 0.9965, 0.9985, 0.9999, 1.0008, 1.0013, 1);
+  /* The odometer: a digit rolls on 280/22 (500ms); a column folds in or out on 380/22 (600ms). */
+  --ease-roll: linear(0, 0.0135, 0.05, 0.1039, 0.1703, 0.245, 0.3243, 0.4053, 0.4855, 0.5629, 0.6362, 0.7042, 0.7663, 0.8219, 0.871, 0.9136, 0.9499, 0.9802, 1.0049, 1.0245, 1.0396, 1.0505, 1.058, 1.0624, 1.0644, 1.0642, 1.0624, 1.0594, 1.0554, 1.0508, 1.0458, 1.0406, 1.0353, 1.0303, 1.0254, 1.0209, 1.0167, 1.0129, 1.0096, 1.0067, 1.0042, 1.002, 1.0003, 0.9989, 0.9978, 0.997, 0.9964, 0.9961, 1);
+  --ease-fold: linear(0, 0.0182, 0.0672, 0.1391, 0.2269, 0.3241, 0.4256, 0.5269, 0.6245, 0.7158, 0.7987, 0.872, 0.9351, 0.9879, 1.0305, 1.0635, 1.0877, 1.1039, 1.1132, 1.1167, 1.1154, 1.1103, 1.1024, 1.0924, 1.0812, 1.0694, 1.0575, 1.046, 1.0352, 1.0253, 1.0165, 1.0089, 1.0025, 0.9973, 0.9933, 0.9902, 0.9882, 0.9869, 0.9864, 0.9865, 0.987, 0.9878, 0.989, 0.9903, 0.9916, 0.993, 0.9944, 0.9956, 0.9968, 0.9979, 0.9988, 0.9996, 1.0002, 1.0007, 1.0011, 1.0013, 1);
+  /* The cookie bite: pop 520/16 (750ms) for the bite, soft 260/24 (550ms) for the card folding
+     into its toast, fade 420/32 (450ms) for what fades. */
+  --ease-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1);
+  --ease-soft: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1);
+  --ease-fade: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1);
   --nav-h: 68px;
   /* Layout: content sits in 1200px, full-bleed visuals in 1360px, reading text in 760px.
      The gutter keeps 16px on phones and grows to 40px on wide screens. */
@@ -67,10 +83,13 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-tip-wrap:hover .pz-tip { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); transition-delay: 400ms; }
 .pz-tip-wrap:focus-within .pz-tip { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-/* Segmented control */
+/* Segmented control. The thumb is placed by its two edges, so each can move on its own: the
+   edge leading the move (data-dir, set by Segmented) springs ahead and the other trails,
+   stretching the thumb like rubber. Logical insets mirror it right to left. */
 .pz-seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: var(--radius-md); background: var(--muted); isolation: isolate; }
-.pz-seg-thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; inset-inline-start: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 8px; background: var(--popover); box-shadow: var(--shadow-sm); transform: translateX(calc(100% * var(--i))); transition: transform var(--duration-spring) var(--ease-spring); }
-[dir='rtl'] .pz-seg-thumb { transform: translateX(calc(-100% * var(--i))); }
+.pz-seg-thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; inset-inline-start: calc(2px + (100% - 4px) / var(--n) * var(--i)); inset-inline-end: calc(2px + (100% - 4px) / var(--n) * (var(--n) - 1 - var(--i))); border-radius: 8px; background: var(--popover); box-shadow: var(--shadow-sm); transition: inset-inline-start 300ms var(--ease-settle), inset-inline-end 300ms var(--ease-settle); }
+.pz-seg[data-dir='next'] .pz-seg-thumb { transition: inset-inline-end 400ms var(--ease-lead), inset-inline-start 700ms var(--ease-trail); }
+.pz-seg[data-dir='prev'] .pz-seg-thumb { transition: inset-inline-start 400ms var(--ease-lead), inset-inline-end 700ms var(--ease-trail); }
 .pz-seg-item { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; padding: 6px var(--space-4); border: 0; background: transparent; color: var(--muted-foreground); border-radius: 8px; cursor: pointer; white-space: nowrap; transition: color var(--duration-fast) ease; }
 .pz-seg-item[aria-pressed='true'] { color: var(--foreground); }
 
@@ -87,7 +106,6 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-acc-chev { flex: none; color: var(--muted-foreground); transition: transform var(--duration-spring) var(--ease-spring); }
 .is-open > .pz-acc-h .pz-acc-chev { transform: rotate(180deg); }
 .pz-acc-body { padding: 0 24px 22px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
-@keyframes pz-rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* Logo */
 .pz-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); text-decoration: none; }
@@ -164,9 +182,31 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-tier-for { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: var(--muted-foreground); }
 .pz-tier-for:empty { margin: 0; }
 .pz-tier-price { display: flex; align-items: baseline; gap: 6px; margin-top: 28px; }
-.pz-tier-amount { display: inline-flex; align-items: flex-start; font-family: var(--font-sans); font-weight: 600; font-size: 56px; line-height: 56px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+.pz-tier-amount { display: inline-flex; align-items: flex-start; font-family: var(--font-sans); font-weight: 600; font-size: 56px; line-height: 56px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .pz-tier-cur { font-size: 28px; line-height: 36px; letter-spacing: 0; margin-inline-end: 2px; color: var(--muted-foreground); font-weight: 500; }
 .pz-tier-cents { font-size: 0.5em; line-height: 1.6; letter-spacing: -0.02em; }
+/* The odometer (PricingTable's TierAmount). Each digit is a column one digit wide and one line
+   tall (its ::before, hidden, sizes it) over a strip of 0 to 9 drawn by CSS, so the page's text
+   stays the price (.pz-roll-sr). The strip rolls to its digit (--d) on 280/22, and each higher
+   column waits 70ms more (--c, counted from the last cent), so a change ripples left. What the
+   value doesn't need (a leading digit, the cents of a whole price) folds away on 380/22: a grid
+   track going from 1fr to 0fr, narrowing as it goes. A column reaches 0.2em above and below its
+   line (its margins take that back) and its strip's lines are that much taller, so at rest only
+   its digit shows, and digits fade over that band as they roll past. */
+.pz-roll-col, .pz-roll-fold { --roll-delay: calc(var(--c, 0) * 70ms); display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 600ms var(--ease-fold) var(--roll-delay), transform 600ms var(--ease-fold) var(--roll-delay), opacity 300ms ease var(--roll-delay); }
+.pz-roll-col { --roll-pad: 0.2em; position: relative; overflow: hidden; padding-block: var(--roll-pad); margin-block: calc(var(--roll-pad) * -1); -webkit-mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); }
+.pz-roll-col::before { content: '0'; min-width: 0; visibility: hidden; }
+.pz-roll-fold > * { min-width: 0; overflow-x: clip; }
+.pz-roll-col[data-off], .pz-roll-fold[data-off] { grid-template-columns: 0fr; opacity: 0; transform: scaleX(0.45); }
+.pz-roll-strip { position: absolute; inset: 0 0 auto; line-height: calc(1lh + 2 * var(--roll-pad)); white-space: pre; text-align: center; transform: translateY(calc(var(--d, 0) * -10%)); transition: transform 500ms var(--ease-roll) var(--roll-delay); }
+.pz-roll-strip::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; }
+/* The founder spots left (SpotsCount) roll up from 0 once, as the chip first scrolls into view:
+   armed off screen, the strips wait on their first frame (0); then they run. */
+.pz-roll-count { display: inline-flex; direction: ltr; }
+.pz-roll-count.is-armed .pz-roll-strip { animation: pz-roll-up 500ms var(--ease-roll) var(--roll-delay) both paused; }
+.pz-roll-count.is-running .pz-roll-strip { animation-play-state: running; }
+@keyframes pz-roll-up { from { transform: translateY(0); } }
+.pz-roll-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pz-tier-per { font-size: 15px; color: var(--muted-foreground); }
 .pz-tier-bill { margin: 8px 0 0; min-height: 20px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
 /* Over the price: "Founder price" (its note in a tooltip) or the Free card's "No card needed" */
@@ -969,16 +1009,50 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
 /* The cookie banner (ConsentBanner): a bar floating at the foot of the page until the visitor
    answers. It sits above the support chat launcher (Crisp) so neither button is ever covered;
-   both buttons look the same. */
-.pz-consent { position: fixed; inset-inline: 0; bottom: 16px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; width: min(760px, calc(100% - 32px)); margin-inline: auto; padding: 14px 16px; padding-inline-start: 20px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg); color: var(--foreground); font-size: 14px; line-height: 20px; }
-.pz-consent p { flex: 1 1 280px; margin: 0; }
-.pz-consent p a { color: var(--primary); font-weight: 600; }
+   both buttons look the same. The cookie at its start keeps its own illustration colours. */
+.pz-consent { position: fixed; inset-inline: 0; bottom: 16px; z-index: 2147483000; width: min(760px, calc(100% - 32px)); margin-inline: auto; overflow: hidden; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg); color: var(--foreground); font-size: 14px; line-height: 20px; }
+.pz-consent-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; padding-inline-start: 20px; transition: opacity 450ms var(--ease-fade); }
+.pz-consent-copy { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; min-width: 0; }
+.pz-consent-copy p { flex: 1; min-width: 0; margin: 0; }
+.pz-consent-copy p a { color: var(--primary); font-weight: 600; }
 .pz-consent-actions { display: flex; flex: none; gap: 8px; }
 .pz-consent-actions .pz-btn { min-width: 96px; }
 @media (max-width: 640px) {
   .pz-consent-actions { flex: 1 1 100%; }
   .pz-consent-actions .pz-btn { flex: 1; }
 }
+.pz-consent-cookie { flex: none; display: block; overflow: visible; }
+.pz-consent-dough { fill: var(--cookie); }
+.pz-consent-edge { stroke: var(--cookie-edge); }
+.pz-consent-chips { fill: var(--cookie-chip); }
+.pz-consent-crumb.is-1 circle { fill: var(--cookie-edge); }
+.pz-consent-crumb.is-2 circle { fill: var(--cookie); }
+.pz-consent-crumb circle { opacity: 0; }
+.pz-consent-bite { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+.pz-consent-toast { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 450ms var(--ease-fade); }
+.pz-consent-toast b { font-weight: 600; color: var(--success); }
+/* The answer is saved on the click; then the banner leaves (the showcase's Cookie bite).
+   Accept: a bite comes out of the cookie on pop 520/16, the cookie flinches (a kick on the same
+   spring, sampled), and two crumbs fly out and fall away (280/22; their paths sampled from it).
+   At 0.75s the card folds into a 40px "Cookies accepted" toast on soft 260/24 while its copy
+   fades out and the toast's fades in (420/32); at 3s the toast fades up and away. Reject: the
+   card settles down and fades, nothing more. ConsentBanner's timers step it. */
+.pz-consent.is-bitten .pz-consent-bite { transform: scale(1); transition: transform 750ms var(--ease-pop); }
+.pz-consent.is-bitten .pz-consent-cookie { animation: pz-consent-nod 800ms linear(0, 0.5946, 0.9216, 0.9971, 0.877, 0.636, 0.3496, 0.0805, -0.1288, -0.258, -0.3065, -0.2879, -0.2239, -0.1382, -0.0518, 0.02, 0.0685, 0.0917, 0.0925, 0.0768, 0.0519, 0.0248, 0.0008, -0.0168, -0.0266, -0.029, -0.0257, -0.0188, -0.0105, -0.0026, 0.0036, 0.0074, 0.0089, 0.0084, 0.0066, 0.0041, 0.0016, -0.0005, -0.002, -0.0027, 0); }
+.pz-consent.is-bitten .pz-consent-crumb { animation: pz-consent-crumb-x 500ms var(--ease-roll) both; }
+.pz-consent.is-bitten .pz-consent-crumb circle { animation: pz-consent-crumb-y 600ms var(--crumb-fall) both, pz-consent-crumb-fade 600ms linear(0, 0.0024, 0.0278, 0.1006, 0.226, 0.3898, 0.5685, 0.7386, 0.8834, 0.994, 1 33.33%, 1) both; }
+.pz-consent-crumb.is-1 { --crumb-x: 12px; --crumb-y: 7px; --crumb-fall: linear(0, -0.0425, -0.1231, -0.1768, -0.1628, -0.0702, 0.0883, 0.2877, 0.5002, 0.702, 0.8765, 1.0147, 1.1143, 1.1778, 1.2104, 1.219, 1.2101, 1.1898, 1.1632, 1.134, 1.1052, 1.0786, 1.0552, 1.0355, 1.0197, 1.0075, 0.9986, 0.9926, 0.9889, 0.9871, 0.9867, 0.9872, 0.9885, 0.99, 0.9918, 0.9935, 1); }
+.pz-consent-crumb.is-2 { --crumb-x: 9px; --crumb-y: 18px; --crumb-fall: linear(0, 0.005, 0.0269, 0.0776, 0.1628, 0.279, 0.4159, 0.5604, 0.6999, 0.8247, 0.9284, 1.0084, 1.0652, 1.101, 1.1194, 1.1241, 1.1192, 1.1078, 1.0928, 1.0764, 1.0601, 1.0449, 1.0316, 1.0203, 1.0113, 1.0043, 0.9992, 0.9957, 0.9936, 0.9926, 0.9923, 0.9927, 0.9934, 0.9943, 0.9953, 0.9963, 1); }
+.pz-consent.is-toast { transition: width 550ms var(--ease-soft), height 550ms var(--ease-soft); }
+.pz-consent.is-toast .pz-consent-main { opacity: 0; }
+.pz-consent.is-toast .pz-consent-toast { opacity: 1; }
+.pz-consent.is-gone, .pz-consent.is-declined { opacity: 0; transform: translateY(var(--consent-drop)); transition: opacity 450ms var(--ease-fade), transform 450ms var(--ease-fade); }
+.pz-consent.is-gone { --consent-drop: -6px; }
+.pz-consent.is-declined { --consent-drop: 8px; }
+@keyframes pz-consent-nod { to { transform: rotate(-5.5deg); } }
+@keyframes pz-consent-crumb-x { to { transform: translateX(var(--crumb-x)); } }
+@keyframes pz-consent-crumb-y { to { transform: translateY(var(--crumb-y)); } }
+@keyframes pz-consent-crumb-fade { from { opacity: 1; } to { opacity: 0; } }
 
 /* Before the motion engine starts, hero copy that is about to animate stays hidden so it
    doesn't flash and then jump. The theme script adds `motion-ok` only when motion is
@@ -1056,6 +1130,12 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .sc-track { animation: none !important; }
   .pz-btn, .pz-seg-thumb, .pz-collapse { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; }
   .pz-btn:active { transform: none; }
+  /* prices show their new digits at once */
+  .pz-roll-col, .pz-roll-fold, .pz-roll-strip { transition: none; }
+  /* the cookie banner: the bite shows at once, nothing flies or moves, the card only fades */
+  .pz-consent.is-bitten .pz-consent-bite { transition: none; }
+  .pz-consent.is-bitten .pz-consent-cookie, .pz-consent.is-bitten .pz-consent-crumb, .pz-consent.is-bitten .pz-consent-crumb circle { animation: none; }
+  .pz-consent.is-gone, .pz-consent.is-declined { transform: none; }
   .cd-chip, .cd-cell, .cd-pill, .cd-card { transition-duration: 1ms !important; }
   .pz-chat [data-step], .pz-shot-zoom img, .pz-card, .pz-chcard { transition: none !important; }
 }

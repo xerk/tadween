@@ -14,6 +14,7 @@ import { CopyButton } from './CopyButton';
 import { fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import { JsonLd } from './JsonLd';
+import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
 import { PricingTable } from './PricingTable';
@@ -22,12 +23,14 @@ import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
     and the motion engine. `path` has no language prefix; `langs` lists the languages the page
-    exists in, and a page without a twin switches to the other language's home page. */
-function Shell({ t, path, children, jsonLd, langs = LANGS }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[]; langs?: Lang[] }) {
+    exists in, and a page without a twin switches to the other language's home page. `intro`
+    plays the loading intro over the page (the home pages). */
+function Shell({ t, path, children, jsonLd, langs = LANGS, intro }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[]; langs?: Lang[]; intro?: boolean }) {
   const other = t.lang === 'ar' ? 'en' : 'ar';
   const altHref = localePath(other, langs.includes(other) ? path : PATHS.home);
   return (
     <div className={cx('pz-landing', t.lang === 'ar' && 'is-ar')} data-landing>
+      {intro ? <HomeIntro /> : null}
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <a className="pz-skip" href="#main">
         {t.skip}
@@ -79,7 +82,7 @@ function PricingSection({ t, children }: { t: Dict; children: ReactNode }) {
 export async function LandingPage({ t }: { t: Dict }) {
   const pricing = await loadPricing();
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[organization(t), website(), softwareApplication(t)]}>
+    <Shell t={t} path={PATHS.home} jsonLd={[organization(t), website(), softwareApplication(t)]} intro>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />

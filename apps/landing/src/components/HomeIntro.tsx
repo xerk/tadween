@@ -1,12 +1,13 @@
 import { IntroController } from './IntroController';
 import { Logo } from './Logo';
 
-/* Runs before the intro paints. It plays on the first home page of a visit and on every reload,
-   and never under reduced motion (the theme script sets `motion-ok` only when motion is allowed).
-   Without JavaScript nothing sets `intro-on`, so the veil never shows. */
+/* Runs before the intro paints. It plays once per browser, the first time the home page opens
+   (remembered in localStorage), and again whenever the URL has `?intro`, to show it off. Never
+   under reduced motion (the theme script sets `motion-ok` only when motion is allowed). Without
+   JavaScript nothing sets `intro-on`, so the veil never shows. */
 const introScript = `(function(){var d=document.documentElement;if(!d.classList.contains('motion-ok'))return;
-try{var k='tadween-intro',n=performance.getEntriesByType('navigation')[0];
-if(sessionStorage.getItem(k)&&!(n&&n.type==='reload'))return;sessionStorage.setItem(k,'1')}catch(e){}
+var k='tadween-intro',again=/[?&]intro(=|&|$)/.test(location.search);
+try{if(localStorage.getItem(k)&&!again)return;localStorage.setItem(k,'1')}catch(e){}
 d.classList.add('intro-on')})();`;
 
 /** The home page's loading intro: on a veil over the page, the logo writes itself, the word

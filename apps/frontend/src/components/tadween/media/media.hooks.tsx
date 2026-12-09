@@ -284,3 +284,13 @@ export const downloadMedia = async (
     window.open(media.path, '_blank', 'noopener');
   }
 };
+
+// Several media, one after another: browsers block a burst of downloads
+export const downloadEach = async (
+  items: Pick<LibraryMedia, 'path' | 'originalName' | 'name'>[]
+) => {
+  for (const item of items) {
+    await downloadMedia(item);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+};

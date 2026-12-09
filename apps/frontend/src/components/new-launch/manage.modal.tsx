@@ -80,6 +80,7 @@ import { usePopupEscape } from '@gitroom/frontend/components/tadween/ui/overlays
 import { EditorChecks } from '@gitroom/frontend/components/tadween/editor/checks';
 import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
 import { TadweenIcon } from '@gitroom/frontend/components/tadween/editor/icons';
+import { dustAway } from '@gitroom/frontend/components/tadween/ui/dust';
 
 export const ManageModal: FC<AddEditModalProps> = (props) => {
   const t = useT();
@@ -277,8 +278,16 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     await fetch(`/posts/${existingData.group}`, {
       method: 'DELETE',
     });
-    mutate();
+    // Tadween: the composer closes first, so the post's chips on the calendar
+    // can be seen crumbling to dust; the calendar reloads once their space
+    // has closed
     modal.closeAll();
+    await dustAway(
+      document.querySelectorAll(
+        `[data-post-group="${CSS.escape(existingData.group)}"]`
+      )
+    );
+    mutate();
     return;
   }, [existingData, mutate, modal]);
 

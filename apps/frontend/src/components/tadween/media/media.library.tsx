@@ -26,6 +26,7 @@ import {
   Select,
   Skeleton,
 } from '@gitroom/frontend/components/tadween/ui';
+import { dustAway } from '@gitroom/frontend/components/tadween/ui/dust';
 import {
   TadweenSheet,
   usePhoneLayout,
@@ -393,8 +394,17 @@ export const MediaLibrary: FC<{
 
   const deleteMedia = useCallback(
     async (ids: string[]) => {
+      // once they're gone on the server, the files crumble to dust and the
+      // list reloads when their space has closed
+      let gone: Promise<void> = Promise.resolve();
       try {
         await actions.deleteMedia(ids);
+        gone = dustAway(
+          Array.from(
+            rootRef.current?.querySelectorAll<HTMLElement>('[data-media-id]') ||
+              []
+          ).filter((el) => ids.includes(el.dataset.mediaId || ''))
+        );
         setSelected((prev) => prev.filter((p) => !ids.includes(p.id)));
         setSheetOpen(false);
         setLightbox(null);
@@ -407,7 +417,7 @@ export const MediaLibrary: FC<{
       } catch (err) {
         fail(err);
       } finally {
-        reload();
+        gone.then(reload);
       }
     },
     [actions, toaster, t, reload, fail]

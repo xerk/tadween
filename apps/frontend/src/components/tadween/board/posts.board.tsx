@@ -330,6 +330,7 @@ export const PostsBoard: FC = () => {
     return (
       <BoardCard
         tone={tone}
+        group={first.group}
         density={density === 'compact' ? 'compact' : 'comfortable'}
         channels={card.posts.map((p) => ({
           id: p.id,

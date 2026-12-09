@@ -163,6 +163,7 @@ export const MediaTile: FC<
       aria-label={name}
       tabIndex={focused ? 0 : -1}
       data-media-id={media.id}
+      data-dust-slot
       className={clsx(
         'tdw-media-tile',
         selected && 'is-selected',
@@ -425,6 +426,7 @@ export const MediaRow: FC<
       aria-label={name}
       tabIndex={focused ? 0 : -1}
       data-media-id={media.id}
+      data-dust-slot
       className={clsx(
         'tdw-media-row',
         selected && 'is-selected',

@@ -61,6 +61,8 @@ export const BoardCard: FC<{
   onOpen: () => void;
   openLabel: string;
   density?: 'comfortable' | 'compact';
+  // the post group it shows, so a delete can find it and turn it to dust
+  group?: string;
 }> = ({
   tone,
   channels,
@@ -76,6 +78,7 @@ export const BoardCard: FC<{
   onOpen,
   openLabel,
   density = 'comfortable',
+  group,
 }) => {
   const t = useT();
   const shown = channels.slice(0, MAX_MARKS);
@@ -84,6 +87,7 @@ export const BoardCard: FC<{
     <article
       className={clsx('tdw-bcard', density === 'compact' && 'is-compact')}
       data-tone={tone}
+      data-post-group={group}
       tabIndex={0}
       aria-label={openLabel}
       onClick={onOpen}

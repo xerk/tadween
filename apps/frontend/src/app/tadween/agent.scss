@@ -258,9 +258,9 @@
   // a reply streamed in this view grows out of the Thinking pill instead (agent.chat.tsx, useReplyMotion)
   .tdw-ag-assistant.is-live { animation: none; }
   .tdw-ag-assistant-body { flex: 1; min-width: 0; display: grid; gap: 10px; }
-  // centred on the bubble's (and the pill's) first line
+  // centred on the bubble's (and the pill's) first line: 8px padding, a 28px line
   .tdw-ag-avatar {
-    display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: 6px; border-radius: 9px;
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: 8px; border-radius: 9px;
     background: var(--smart-soft); color: var(--smart);
   }
   .tdw-ag-copilot .copilotKitMarkdown { display: grid; gap: 10px; }
@@ -269,11 +269,11 @@
     padding: 8px 16px; border-radius: 20px; background: var(--muted);
   }
   .tdw-ag-copilot .copilotKitAssistantMessage .copilotKitInlineCode { background: var(--card); }
-  // the pill's word, fading out while the bubble grows out of the pill
+  // the pill's word, fading out while the bubble grows out of the pill, set exactly like the pill's
   .tdw-ag-copilot .copilotKitMarkdown.is-from-pill::before {
     content: var(--tdw-ag-ghost, '');
     position: absolute; top: 8px; inset-inline-start: 16px;
-    font-weight: 500; white-space: nowrap; color: var(--muted-foreground); pointer-events: none;
+    font-size: 1rem; line-height: 1.75; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); pointer-events: none;
     animation: tdw-ag-fade-out 500ms var(--tdw-ease-ag-fade) both;
   }
   // streamed words fade in sharp and new blocks rise a little; agent.chat.tsx marks only
@@ -297,16 +297,18 @@
     &:hover { background: var(--accent); color: var(--foreground); }
   }
 
-  // thinking: a pill beside the agent's mark, the same size and padding as the bubble it grows
-  // into. CopilotKit re-mounts it on every render of the list, so --tdw-ag-pill-at (set by
-  // Thinking) carries its entrance and shimmer on from where they were.
+  // thinking: a pill beside the agent's mark, the same padding as the bubble it grows into and
+  // its word set like the bubble's first line (CopilotKit's .copilotKitParagraph: 1rem / 1.75),
+  // so a one-line answer takes over at the pill's exact size. CopilotKit re-mounts it on every
+  // render of the list, so --tdw-ag-pill-at (set by Thinking) carries its entrance and shimmer
+  // on from where they were.
   .tdw-ag-thinking {
     display: flex; align-items: flex-start; gap: 12px;
     animation: tdw-ag-pill-in 650ms var(--tdw-ease-ag-enter) var(--tdw-ag-pill-at, 0ms) both;
   }
-  .tdw-ag-pill { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--muted); }
+  .tdw-ag-pill { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 20px; background: var(--muted); }
   .tdw-ag-pill-label {
-    font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap;
+    font-size: 1rem; line-height: 1.75; font-weight: 500; white-space: nowrap;
     background: linear-gradient(90deg, var(--muted-foreground) 20%, var(--foreground) 50%, var(--muted-foreground) 80%) 0 0 / 200% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: tdw-ag-shine 1.4s linear var(--tdw-ag-pill-at, 0ms) infinite;

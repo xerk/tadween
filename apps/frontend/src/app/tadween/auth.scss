@@ -266,8 +266,8 @@ body {
   .tdw-auth-eye-pupil { transform-origin: 12px 12px; transform: scale(0.5); transition: transform 500ms var(--tdw-ease-pw-eye); }
   // 22 is the slash's length (21.2); the long gap and the 23 offset keep no round cap behind
   .tdw-auth-eye-slash { stroke-dasharray: 22 40; stroke-dashoffset: 0; transition: stroke-dashoffset 500ms var(--tdw-ease-pw-eye); }
-  .tdw-auth-eye[aria-pressed='true'] .tdw-auth-eye-pupil { transform: none; }
-  .tdw-auth-eye[aria-pressed='true'] .tdw-auth-eye-slash { stroke-dashoffset: 23; }
+  .tdw-auth-eye.is-shown .tdw-auth-eye-pupil { transform: none; }
+  .tdw-auth-eye.is-shown .tdw-auth-eye-slash { stroke-dashoffset: 23; }
 
   // Strength meter (AuthField `meter`): the bars fill one after another, 60ms apart,
   // sliding in from the start of their track, and their colour walks from Weak
@@ -279,8 +279,8 @@ body {
   .tdw-pw-meter[data-score='3'] { --tdw-pw: var(--tdw-primary); }
   .tdw-pw-meter[data-score='4'] { --tdw-pw: var(--tdw-success); }
   .tdw-pw-bars { flex: 1; display: flex; gap: 6px; }
-  .tdw-pw-bars > i { position: relative; flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--tdw-muted); }
-  .tdw-pw-bars b {
+  .tdw-pw-bar { position: relative; flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--tdw-muted); }
+  .tdw-pw-fill {
     position: absolute;
     inset-block: 0;
     inset-inline: -12% 0;
@@ -289,13 +289,13 @@ body {
     transform: translateX(-100%);
     transition: transform 550ms var(--tdw-ease-pw-bar) calc(var(--i) * 60ms), background-color 250ms ease;
   }
-  .tdw-auth[dir='rtl'] .tdw-pw-bars > i:not(.is-on) b { transform: translateX(100%); }
-  .tdw-pw-bars > i.is-on b { transform: none; }
+  .tdw-auth[dir='rtl'] .tdw-pw-bar:not(.is-on) .tdw-pw-fill { transform: translateX(100%); }
+  .tdw-pw-bar.is-on .tdw-pw-fill { transform: none; }
   .tdw-pw-word { flex: none; min-width: 46px; text-align: end; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tdw-pw); transition: color 250ms ease; }
   .tdw-pw-word-text { display: inline-block; animation: tdw-pw-rise 500ms var(--tdw-ease-pw-eye) both; }
   // reduced motion: the bars still fill, all at once (tadween.scss flattens durations, not delays)
   @media (prefers-reduced-motion: reduce) {
-    .tdw-pw-bars b { transition-delay: 0s !important; }
+    .tdw-pw-fill { transition-delay: 0s !important; }
   }
 
   .tdw-auth .tdw-auth-submit {

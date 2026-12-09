@@ -143,7 +143,8 @@ const useFieldError = (name: string) => {
 };
 
 /* Show / hide for a password field. Hidden, the eye has its slash drawn and a
-   small pupil; shown, the slash draws back out and the pupil opens. */
+   small pupil; shown, the slash draws back out and the pupil opens. The label
+   says what a press does, so there's no pressed state to contradict it. */
 const PasswordEye: FC<{ shown: boolean; onToggle: () => void }> = ({
   shown,
   onToggle,
@@ -155,8 +156,7 @@ const PasswordEye: FC<{ shown: boolean; onToggle: () => void }> = ({
   return (
     <button
       type="button"
-      className="tdw-auth-eye"
-      aria-pressed={shown}
+      className={cx('tdw-auth-eye', shown && 'is-shown')}
       aria-label={label}
       title={label}
       onClick={onToggle}
@@ -203,13 +203,13 @@ const PasswordMeter: FC<{ name: string; wordId: string }> = ({
     <div className="tdw-pw-meter" data-score={score}>
       <span className="tdw-pw-bars" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
-          <i
+          <span
             key={i}
-            className={i < score ? 'is-on' : undefined}
+            className={cx('tdw-pw-bar', i < score && 'is-on')}
             style={{ ['--i' as string]: i }}
           >
-            <b />
-          </i>
+            <span className="tdw-pw-fill" />
+          </span>
         ))}
       </span>
       {/* mounted from the start so screen readers hear each change */}

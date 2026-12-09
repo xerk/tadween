@@ -103,15 +103,22 @@ const UserMessage: FC<UserMessageProps> = ({ message }) => {
 // since the last chunk. A position already on screen never animates again, even
 // when the markdown re-parses (a paragraph turning into a list, a closing **).
 
-// What the chat keeps between renders: when the current pill appeared and how
-// wide it was (CopilotKit re-creates its loading indicator on every render of
-// the list), and how many words and blocks of each answer are on screen.
+// What the chat keeps between renders: when the current pill appeared, where
+// it sits and its size (CopilotKit re-creates its loading indicator on every
+// render of the list), and how many words and blocks of each answer are on
+// screen.
 interface ReplyMemory {
-  pill: { since: number; gone: number; width: number };
+  pill: {
+    since: number;
+    gone: number;
+    width: number;
+    height: number;
+    inAnswer: boolean;
+  };
   shown: Map<string, { words: number; blocks: number }>;
 }
 const newReplyMemory = (): ReplyMemory => ({
-  pill: { since: 0, gone: -Infinity, width: 0 },
+  pill: { since: 0, gone: -Infinity, width: 0, height: 0, inAnswer: false },
   shown: new Map(),
 });
 const ReplyMemoryContext = createContext<RefObject<ReplyMemory>>({
@@ -119,27 +126,32 @@ const ReplyMemoryContext = createContext<RefObject<ReplyMemory>>({
 });
 
 // CopilotKit re-creates its loading indicator on every render of the list: a
-// pill replacing one gone this same moment carries on where it was (entrance
-// and shimmer, through --tdw-ag-pill-at) instead of entering again. Its width
-// is what the answer's bubble grows from.
+// pill replacing one gone this same moment, in the same place, carries on
+// where it was (entrance and shimmer, through --tdw-ag-pill-at) instead of
+// entering again. One that moves between an answer (under a running tool's
+// card) and its own row enters again. Its size is what the answer's bubble
+// grows from.
 const pillShown = (memory: ReplyMemory, el: HTMLElement) => {
   const now = performance.now();
-  if (now - memory.pill.gone > 100) {
+  const inAnswer = !!el.closest('.tdw-ag-assistant-body');
+  if (now - memory.pill.gone > 100 || inAnswer !== memory.pill.inAnswer) {
     memory.pill.since = now;
   }
+  memory.pill.inAnswer = inAnswer;
   el.style.setProperty(
     '--tdw-ag-pill-at',
     `${Math.round(memory.pill.since - now)}ms`
   );
-  memory.pill.width =
-    el.querySelector<HTMLElement>('.tdw-ag-pill')?.offsetWidth ||
-    memory.pill.width;
+  const pill = el.querySelector<HTMLElement>('.tdw-ag-pill');
+  if (pill) {
+    memory.pill.width = pill.offsetWidth;
+    memory.pill.height = pill.offsetHeight;
+  }
 };
 const pillGone = (memory: ReplyMemory) => {
   memory.pill.gone = performance.now();
 };
 
-const PILL_HEIGHT = 40;
 // The bubble's growth, stiffness/damping (mass 1), as in the approved prototype
 const BUBBLE_SPRING = { type: 'spring', stiffness: 260, damping: 26 } as const;
 
@@ -270,11 +282,13 @@ const useReplyMotion = (
       md.style.minWidth = `${pill.width}px`;
       md.classList.add('is-from-pill');
     }
-    const rtl = getComputedStyle(md).direction === 'rtl';
+    const style = getComputedStyle(md);
+    const rtl = style.direction === 'rtl';
+    const round = `round ${style.borderTopLeftRadius}`;
     let width = md.offsetWidth;
     let height = md.offsetHeight;
     const w = motionValue(fromPill ? pill.width : width);
-    const h = motionValue(fromPill ? PILL_HEIGHT : height);
+    const h = motionValue(fromPill ? pill.height : height);
     const paint = () => {
       const x = Math.max(0, width - w.get());
       const y = Math.max(0, height - h.get());
@@ -282,8 +296,8 @@ const useReplyMotion = (
         x < 0.5 && y < 0.5
           ? ''
           : rtl
-          ? `inset(0 0 ${y.toFixed(1)}px ${x.toFixed(1)}px round 20px)`
-          : `inset(0 ${x.toFixed(1)}px ${y.toFixed(1)}px 0 round 20px)`;
+          ? `inset(0 0 ${y.toFixed(1)}px ${x.toFixed(1)}px ${round})`
+          : `inset(0 ${x.toFixed(1)}px ${y.toFixed(1)}px 0 ${round})`;
     };
     const offW = w.on('change', paint);
     const offH = h.on('change', paint);
@@ -415,6 +429,16 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
     return () => observer.disconnect();
   }, []);
 
+  // A run ending on its own turns Stop into a disabled Send: if it had the
+  // focus, the focus goes back to the field instead of the page
+  const sendRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const button = sendRef.current;
+    if (!inProgress && button?.disabled && document.activeElement === button) {
+      textareaRef.current?.focus();
+    }
+  }, [inProgress]);
+
   // "Stopped" stays a moment after the user stops a reply
   useEffect(() => {
     if (!stopped) return;
@@ -523,6 +547,7 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
           </span>
           {/* one button that morphs between send and stop, so focus stays on it */}
           <button
+            ref={sendRef}
             type="button"
             className={cx('tdw-ag-send', canStop && 'is-stop')}
             disabled={!canSend && !canStop}

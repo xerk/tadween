@@ -15,7 +15,7 @@ export const en: Dict = {
   base: '',
   numberLocale: 'en-US',
   meta: {
-    title: 'Social media scheduler with an AI agent | Tadween',
+    title: 'Tadween: social media scheduler with an AI agent',
     description:
       'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language. Do it yourself or ask the AI agent. 7 days free.',
     pricingTitle: 'Tadween pricing: a free plan, then Creator, Business and Agency',
@@ -447,6 +447,7 @@ export const en: Dict = {
           { href: '/channels', label: 'Channels' },
           { href: '/pricing', label: 'Pricing' },
           { href: '/compare', label: 'Compare' },
+          { href: '/arabic-social-media-scheduler', label: 'Arabic social media scheduler' },
           ...(REFERRAL_PROGRAM ? [{ href: '/referral', label: 'Invite & earn' }] : []),
           { href: SIGN_UP_URL, label: 'Start free trial' },
           { href: SIGN_IN_URL, label: 'Sign in' },

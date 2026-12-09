@@ -108,10 +108,10 @@ export const channelsEn: ChannelsDict = {
       sample: 'Behind the scenes at Studio Nile: hiring week.',
     },
     facebook: {
-      title: 'Facebook page post scheduler | Tadween',
+      title: 'Facebook page post and reel scheduler | Tadween',
       description:
-        'Schedule posts and stories to the Facebook pages you manage: long text, photos or video with a title, and follow-up comments, all from one calendar.',
-      h1: 'Schedule posts to your Facebook pages',
+        'Schedule posts, reels and stories to the Facebook pages you manage: long text, photos or a video with a title, and follow-up comments, from one calendar.',
+      h1: 'Schedule posts and reels to your Facebook pages',
       intro: 'Connect the pages you manage and post text, photos, video and stories on the same calendar as your other networks.',
       formats: ['Text posts', 'Photos', 'Video, with an optional title', 'Stories (each picture or video becomes its own story)', 'Follow-up comments'],
       media: 'Posts can be text only, or carry photos or a video. A story needs at least one picture or video.',
@@ -123,6 +123,7 @@ export const channelsEn: ChannelsDict = {
       faq: [
         { title: 'Can I post to a personal Facebook profile?', content: 'No. Facebook only allows scheduling to pages through its API, so Tadween posts to pages you manage.' },
         { title: 'Can I schedule Facebook stories?', content: 'Yes. Set the post type to story and add at least one picture or video.' },
+        { title: 'Can I schedule Facebook reels?', content: 'Yes. Add one video to a post and Tadween publishes it to your page. Facebook now shares page videos as reels.' },
       ],
       sample: 'We’re hiring in Cairo. Two product designers, Arabic and English. Apply by the end of the month.',
     },
@@ -145,10 +146,10 @@ export const channelsEn: ChannelsDict = {
       ],
     },
     youtube: {
-      title: 'YouTube video scheduler | Tadween',
+      title: 'YouTube video and Shorts scheduler | Tadween',
       description:
-        'Schedule YouTube videos with a title, a description up to 5,000 characters, tags, a custom thumbnail and public, private or unlisted visibility.',
-      h1: 'Schedule YouTube videos',
+        'Schedule YouTube videos and Shorts with a title, a description up to 5,000 characters, tags, a custom thumbnail and public, private or unlisted visibility.',
+      h1: 'Schedule YouTube videos and Shorts',
       intro: 'Upload the video once, give it a title, tags and a thumbnail, choose who can see it, and Tadween publishes it at the hour you pick, on the same calendar as your other posts.',
       formats: ['One video per post', 'A title, up to 100 characters', 'Public, private or unlisted', 'Tags, up to 500 characters in total', 'A custom thumbnail (JPEG or PNG)', 'Made for kids: yes or no'],
       media: 'Every YouTube post is exactly one MP4 video. Text-only posts and pictures can’t be posted to YouTube.',
@@ -161,6 +162,7 @@ export const channelsEn: ChannelsDict = {
       faq: [
         { title: 'Why wasn’t my thumbnail set?', content: 'YouTube only allows custom thumbnails on verified accounts, in JPEG or PNG. If yours isn’t verified, the video is still uploaded and Tadween tells you the thumbnail couldn’t be set.' },
         { title: 'Can I upload a video as private or unlisted?', content: 'Yes. Choose public, private or unlisted in the YouTube settings of the post before you schedule it.' },
+        { title: 'Can I schedule YouTube Shorts?', content: 'Yes. Upload a vertical or square video of up to three minutes and YouTube publishes it as a Short. You schedule it like any other video.' },
       ],
     },
   },

@@ -17,7 +17,7 @@ export const en: Dict = {
   meta: {
     title: 'Tadween: social media scheduler with an AI agent',
     description:
-      'Plan, preview and schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language. Do it yourself or ask the AI agent. 7 days free.',
+      'Plan, preview and schedule posts, reels and Shorts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language, yourself or with the AI agent.',
     pricingTitle: 'Tadween pricing: a free plan, then Creator, Business and Agency',
     pricingDescription:
       'A free plan, then Creator, Business and Agency plans for creators, brands and agencies. Founder prices for the first customers, 7 days free on paid plans, in US dollars.',

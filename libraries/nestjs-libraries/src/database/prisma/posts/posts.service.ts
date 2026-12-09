@@ -59,6 +59,12 @@ import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validatio
 import { postContentPlainText } from '@gitroom/helpers/utils/sanitize.post.content';
 import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { countLength } from '@gitroom/helpers/utils/count.length';
+import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import {
+  AuthorizationActions,
+  Sections,
+  SubscriptionException,
+} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
 // Tadween analytics (getPublishedPostsSummary): the longest range, the most
 // dated rows and the newest posts with text one request returns
@@ -82,7 +88,8 @@ export class PostsService {
     private _shortLinkService: ShortLinkService,
     private _openaiService: OpenaiService,
     private _temporalService: TemporalService,
-    private _refreshIntegrationService: RefreshIntegrationService
+    private _refreshIntegrationService: RefreshIntegrationService,
+    private _subscriptionService: SubscriptionService
   ) {}
 
   searchForMissingThreeHoursPosts() {
@@ -1056,8 +1063,52 @@ export class PostsService {
     }
   }
 
-  async countPostsFromDay(orgId: string, date: Date) {
-    return this._postRepository.countPostsFromDay(orgId, date);
+  // Posts (one per channel) the workspace may still schedule this month under
+  // its plan's posts a month (Infinity: no limit)
+  async postsLeftThisMonth(orgId: string) {
+    const window = await this._subscriptionService.postsWindow(orgId);
+    if (!window) {
+      return Infinity;
+    }
+    return Math.max(
+      0,
+      window.limit -
+        (await this._postRepository.countPostsFromDay(orgId, window.from))
+    );
+  }
+
+  // Refuses (402, the posts-a-month paywall) when saving these posts would
+  // take the workspace past its plan's posts a month. Only posts that start
+  // counting do: new ones and drafts being scheduled. A draft, a settings
+  // update and a re-save of a scheduled or published post never count, so
+  // they still work at the limit. `exempt`: a super admin acting as themselves.
+  async assertPostsLeft(orgId: string, body: CreatePostDto, exempt = false) {
+    if (exempt || (body.type !== 'schedule' && body.type !== 'now')) {
+      return;
+    }
+    const left = await this.postsLeftThisMonth(orgId);
+    if (left === Infinity) {
+      return;
+    }
+    const ids = body.posts
+      .map((p) => p.value?.[0]?.id)
+      .filter((id): id is string => !!id);
+    const counted = new Set(
+      ids.length
+        ? (await this._postRepository.getCountedPosts(orgId, ids)).map(
+            (p) => p.id
+          )
+        : []
+    );
+    const adding = body.posts.filter(
+      (p) => !counted.has(p.value?.[0]?.id as string)
+    ).length;
+    if (adding > left) {
+      throw new SubscriptionException({
+        action: AuthorizationActions.Create,
+        section: Sections.POSTS_PER_MONTH,
+      });
+    }
   }
 
   getPostByForWebhookId(id: string, integrationId: string) {

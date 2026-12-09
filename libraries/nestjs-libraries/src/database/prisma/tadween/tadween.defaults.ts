@@ -307,6 +307,8 @@ export interface FreePlanLimits {
   members: number;
   // Monthly AI credits (0 = no in-app AI)
   aiCredits: number;
+  // Posts a month, one per channel (-1 = unlimited)
+  postsPerMonth: number;
 }
 
 export interface AccessSettings {
@@ -320,7 +322,13 @@ export interface AccessSettings {
 
 export const DEFAULT_ACCESS: AccessSettings = {
   payments: false,
-  freePlan: { enabled: true, channels: 3, members: 1, aiCredits: 20 },
+  freePlan: {
+    enabled: true,
+    channels: 3,
+    members: 1,
+    aiCredits: 20,
+    postsPerMonth: 30,
+  },
   cap: 100,
   cutoff: null,
 };

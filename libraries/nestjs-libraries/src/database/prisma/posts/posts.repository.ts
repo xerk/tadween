@@ -742,10 +742,13 @@ export class PostsRepository {
     });
   }
 
+  // The posts a month count: one per channel post (a thread's replies don't
+  // count), scheduled or published from `date` on
   countPostsFromDay(orgId: string, date: Date) {
     return this._post.model.post.count({
       where: {
         organizationId: orgId,
+        parentPostId: null,
         publishDate: {
           gte: date,
         },
@@ -761,6 +764,28 @@ export class PostsRepository {
           },
         ],
       },
+    });
+  }
+
+  // The posts among these that countPostsFromDay already counts (scheduled
+  // or published), whatever their date
+  getCountedPosts(orgId: string, ids: string[]) {
+    return this._post.model.post.findMany({
+      where: {
+        organizationId: orgId,
+        id: { in: ids },
+        parentPostId: null,
+        OR: [
+          {
+            deletedAt: null,
+            state: 'QUEUE',
+          },
+          {
+            state: 'PUBLISHED',
+          },
+        ],
+      },
+      select: { id: true },
     });
   }
 

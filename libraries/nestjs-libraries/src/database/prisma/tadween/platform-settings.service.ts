@@ -189,6 +189,11 @@ export class PlatformSettingsService {
         channels: count(free.channels, DEFAULT_ACCESS.freePlan.channels),
         members: count(free.members, DEFAULT_ACCESS.freePlan.members, 1),
         aiCredits: count(free.aiCredits, DEFAULT_ACCESS.freePlan.aiCredits),
+        postsPerMonth: count(
+          free.postsPerMonth,
+          DEFAULT_ACCESS.freePlan.postsPerMonth,
+          -1
+        ),
       },
       cap:
         stored.cap === null
@@ -212,6 +217,7 @@ export class PlatformSettingsService {
           channels: access.freePlan.channels,
           members: access.freePlan.members,
           aiCredits: access.freePlan.aiCredits,
+          postsPerMonth: access.freePlan.postsPerMonth,
         },
         cap: access.cap,
         cutoff: access.cutoff,

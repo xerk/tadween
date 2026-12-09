@@ -351,7 +351,14 @@ export const useAdminPlans = () =>
 // ── Free launch: payments switch, free plan, cap and waitlist ───────────────
 export interface AdminAccessSettings {
   payments: boolean;
-  freePlan: { enabled: boolean; channels: number; members: number; aiCredits: number };
+  freePlan: {
+    enabled: boolean;
+    channels: number;
+    members: number;
+    aiCredits: number;
+    // -1: unlimited
+    postsPerMonth: number;
+  };
   // null: no cap
   cap: number | null;
   // workspaces created before it keep full access (early access)

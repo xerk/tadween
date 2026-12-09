@@ -1260,6 +1260,12 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
   const fmt = new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 });
   const [cheapest, team] = [facts.plans[0], facts.plans[facts.plans.length - 1]];
   const freeChannels = pricing.free?.featureItems.find((f) => f.key === 'channels')?.value;
+  const freePosts = pricing.free?.featureItems.find((f) => f.key === 'posts')?.value ?? -1;
+  // "{n}" channels and "{posts}" a month of Tadween's free plan
+  const ourFree = (s: string) =>
+    s
+      .replace('{n}', fmt.format(freeChannels ?? 0))
+      .replace('{posts}', freePosts < 0 ? p.freePostsUnlimited : p.freePosts.replace('{n}', fmt.format(freePosts)));
   // The other tool's numbers, typed once in lib/compare.ts.
   const fill = (s: string) =>
     Object.entries({
@@ -1272,8 +1278,8 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
       teamYearly: team.perChannelYearly,
       discountAbove: facts.discountAbove ?? 0,
       // Tadween's own free plan, from the live settings like its prices
-      ourFree: freeChannels ? p.freeYes.replace('{n}', fmt.format(freeChannels)) : p.freeNo,
-      ourFreeAnswer: freeChannels ? p.freeAnswerYes.replace('{n}', fmt.format(freeChannels)) : p.freeAnswerNo,
+      ourFree: freeChannels ? ourFree(p.freeYes) : p.freeNo,
+      ourFreeAnswer: freeChannels ? ourFree(p.freeAnswerYes) : p.freeAnswerNo,
     }).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, typeof v === 'number' ? fmt.format(v) : v), s);
   // To the cent when a price isn't whole (Tadween's $9.99), like the pricing cards.
   const fmtCents = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

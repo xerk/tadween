@@ -388,11 +388,14 @@ export interface CompareDict {
     /** A Tadween price cell when no founder price applies. */
     tadweenCellRegular: string;
     /** Tadween's free plan, filled in for "{ourFree}" and "{ourFreeAnswer}" in a comparison:
-        with the free plan on ("{n}" is its channels), or without one. */
+        with the free plan on ("{n}" is its channels, "{posts}" its posts a month), or without one. */
     freeYes: string;
     freeNo: string;
     freeAnswerYes: string;
     freeAnswerNo: string;
+    /** The free plan's "{posts}": "{n}" posts a month, or unlimited ones. */
+    freePosts: string;
+    freePostsUnlimited: string;
     /** The other tool's cell: "{price}" (the total its pricing page shows) a month on "{plan}". */
     themCell: string;
     /** Under the price table, shown only while true: Tadween's yearly saving ("{pct}") and the

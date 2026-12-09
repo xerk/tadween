@@ -16,7 +16,8 @@ import {
 import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tadween/platform-settings.service';
 
 const TTL_MS = 15_000;
-const UNLIMITED = 1000000;
+// What -1 (unlimited) becomes in the pricing map
+export const UNLIMITED = 1000000;
 
 // One generated line of a plan's feature list. `key` is translated by the app
 // (tdw_plan_feature_<key>); `value` is the number it shows (-1 = unlimited).
@@ -208,8 +209,8 @@ const overlay = (
       : plan.webhooks,
 });
 
-// The FREE tier while the free plan is on: its limits from /admin, unlimited
-// posts, RSS auto-post and the public API (MCP); AI only with AI credits.
+// The FREE tier while the free plan is on: its limits from /admin, RSS
+// auto-post and the public API (MCP); AI only with AI credits.
 export const freePlanValues = (
   base: PricingInnerInterface,
   limits: FreePlanLimits
@@ -218,7 +219,8 @@ export const freePlanValues = (
   channel: limits.channels,
   team_members: limits.members > 1,
   team_members_count: limits.members - 1,
-  posts_per_month: UNLIMITED,
+  posts_per_month:
+    limits.postsPerMonth < 0 ? UNLIMITED : limits.postsPerMonth,
   ai: limits.aiCredits !== 0,
   image_generator: limits.aiCredits !== 0,
   image_generation_count: limits.aiCredits,

@@ -118,6 +118,8 @@ export const PaywallModal: FC = () => {
       ? t('tdw_paywall_free_plan_ai', 'Get AI with a plan')
       : reason?.section === 'webhooks'
       ? t('tdw_paywall_webhooks', 'Add more webhooks')
+      : reason?.section === 'posts_per_month'
+      ? t('tdw_paywall_posts', 'You’ve scheduled this month’s posts')
       : t('tdw_paywall_generic', 'Upgrade your plan');
 
   const close = () => setReason(null);
@@ -133,6 +135,10 @@ export const PaywallModal: FC = () => {
         ? free.members > 1
           ? t('tdw_free_limit_team_count', 'The free plan includes {{count}} members, the owner included.', { count: free.members })
           : t('tdw_free_limit_team', 'The free plan is for one person, so team members can’t be invited yet.')
+        : reason?.section === 'posts_per_month' &&
+          free &&
+          free.postsPerMonth >= 0
+        ? t('tdw_free_limit_posts', 'The free plan includes {{count}} posts a month, one per channel. Drafts don’t count, so you can still save this one as a draft.', { count: free.postsPerMonth })
         : reason?.section === 'free_plan_ai' ||
           ((reason?.section === 'ai' || reason?.section === 'ai_credits') && free)
         ? t('tdw_free_limit_ai', 'AI isn’t included in the free plan. You can still connect your own AI assistant through MCP in Settings.')

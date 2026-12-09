@@ -148,8 +148,9 @@ export class PublicIntegrationsController {
     };
   }
 
+  // The posts a month are checked on the posts this request adds
+  // (assertPostsLeft), like the dashboard's
   @Post('/posts')
-  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
   async createPost(
     @GetOrgFromRequest() org: Organization,
     @Body() rawBody: any
@@ -224,6 +225,8 @@ export class PublicIntegrationsController {
         }
       }
     }
+
+    await this._postsService.assertPostsLeft(org.id, body);
 
     const allowedCreationMethods = ['CLI', 'API'] as const;
     const creationMethod = allowedCreationMethods.includes(

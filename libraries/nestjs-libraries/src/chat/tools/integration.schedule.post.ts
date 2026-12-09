@@ -269,7 +269,11 @@ If validation fails, the result contains output.errors describing what to fix; t
             }
           }
 
-          return this.schedule(organizationId, inputData.socialPost);
+          return this.schedule(
+            organizationId,
+            inputData.socialPost,
+            (context?.requestContext as any)?.get('billingExempt') === 'true'
+          );
         },
       }),
     };
@@ -396,15 +400,21 @@ If validation fails, the result contains output.errors describing what to fix; t
               }),
               {} as Record<string, any>
             ),
-          }))
+          })),
+          (context?.requestContext as any)?.get('billingExempt') === 'true'
         );
       },
     });
   }
 
   // Validates every post the way the dashboard / public API do, then creates
-  // them. Shared by the key / value tool and the ChatGPT directory one
-  private async schedule(organizationId: string, socialPost: SchedulePost[]) {
+  // them. Shared by the key / value tool and the ChatGPT directory one.
+  // `exempt`: a super admin acting as themselves (no posts a month limit)
+  private async schedule(
+    organizationId: string,
+    socialPost: SchedulePost[],
+    exempt = false
+  ) {
     const finalOutput = [];
 
     const integrations = {} as Record<string, Integration>;
@@ -468,6 +478,25 @@ If validation fails, the result contains output.errors describing what to fix; t
           };
         }
       }
+    }
+
+    // The plan's posts a month, for the whole request before anything is
+    // created: every post scheduled here is new (drafts don't count)
+    const scheduling = socialPost.filter((p) => p.type !== 'draft').length;
+    const left =
+      scheduling && !exempt
+        ? await this._postsService.postsLeftThisMonth(organizationId)
+        : Infinity;
+    if (scheduling > left) {
+      return {
+        output: {
+          errors: `The workspace's plan allows ${left} more scheduled post${
+            left === 1 ? '' : 's'
+          } this month (each channel counts as one post), and this request schedules ${scheduling}. Nothing was created. Save them as drafts (type "draft") instead, or ask the user to upgrade in Billing: ${
+            process.env.FRONTEND_URL
+          }/billing`,
+        },
+      };
     }
 
     for (const post of socialPost) {

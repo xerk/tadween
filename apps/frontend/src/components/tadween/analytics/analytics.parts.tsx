@@ -174,6 +174,8 @@ export const KpiTile: FC<{
   }
   const change =
     typeof tile.delta === 'number' && isFinite(tile.delta) ? tile.delta : null;
+  // another metric in the same place starts afresh rather than rolling from this one
+  const metric = typeof tile.label === 'string' ? tile.label : undefined;
   const size = Math.abs(change || 0);
   return (
     <div
@@ -188,6 +190,7 @@ export const KpiTile: FC<{
         {change !== null ? (
           <span className="tdw-an-chip" title={tile.deltaLabel}>
             <RollingValue
+              key={metric}
               value={`${change > 0 ? '+' : change < 0 ? '−' : ''}${size.toFixed(size < 10 ? 1 : 0)}%`}
             />
             <span className="sr-only"> {tile.deltaLabel}</span>
@@ -195,7 +198,7 @@ export const KpiTile: FC<{
         ) : null}
       </div>
       <div className="metric tdw-an-metric">
-        <RollingValue value={tile.value} decimal={fmt.decimal} />
+        <RollingValue key={metric} value={tile.value} decimal={fmt.decimal} />
       </div>
       {tile.hint ? (
         <div className="tdw-an-hint">{tile.hint}</div>
@@ -204,7 +207,9 @@ export const KpiTile: FC<{
           {tile.deltaLabel || t('tdw_an_vs_previous', 'vs previous period')}
         </div>
       ) : null}
-      {tile.trend && tile.trend.length > 1 ? <Sparkline values={tile.trend} /> : null}
+      {tile.trend && tile.trend.length > 1 ? (
+        <Sparkline key={metric} values={tile.trend} />
+      ) : null}
     </div>
   );
 };

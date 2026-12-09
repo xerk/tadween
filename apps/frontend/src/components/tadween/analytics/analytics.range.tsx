@@ -295,16 +295,25 @@ const MonthsPane: FC<{ enterFrom: number; children: ReactNode }> = ({
 }) => {
   const [present, safeToRemove] = usePresence();
   // the direction of the move that replaced this pane
-  const leaveTo = -((usePresenceData() as number | undefined) || 1);
+  const moved = (usePresenceData() as number | undefined) || 1;
+  // kept from the moment it starts leaving, so a quick move back the other
+  // way doesn't pull it through the middle again
+  const leaveTo = useRef<number | null>(null);
   const reduce = useReduceMotion();
   const rtl = useRtl();
   const shift = useMotionValue(enterFrom);
   useEffect(() => {
-    const controls = present
-      ? animate(shift, 0, SPRING.soft)
-      : animate(shift, leaveTo, { ...SPRING.soft, onComplete: () => safeToRemove?.() });
+    if (present) {
+      const controls = animate(shift, 0, SPRING.soft);
+      return () => controls.stop();
+    }
+    if (leaveTo.current === null) leaveTo.current = -moved;
+    const controls = animate(shift, leaveTo.current, {
+      ...SPRING.soft,
+      onComplete: () => safeToRemove?.(),
+    });
     return () => controls.stop();
-  }, [present, leaveTo, shift, safeToRemove]);
+  }, [present, moved, shift, safeToRemove]);
   const speed = useVelocity(shift);
   const transform = useTransform(shift, (s) =>
     reduce ? 'none' : `translateX(${(s * 60 * (rtl ? -1 : 1)).toFixed(2)}%)`

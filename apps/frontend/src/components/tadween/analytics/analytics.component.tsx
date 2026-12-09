@@ -328,6 +328,9 @@ export const TadweenAnalytics: FC = () => {
   const loadingPosts = published.isLoading;
   const tileScope = selectedId || 'all';
   const loadingNetwork = networkData && analytics.isLoading;
+  // a network tile's change needs the previous period too: the tile waits for
+  // both, so its number and its change roll together
+  const loadingChange = networkData && analyticsBefore.isLoading;
   const hasExport =
     (series.length > 0 || dates.length > 0) && !loadingPosts && !loadingNetwork;
 
@@ -539,6 +542,7 @@ export const TadweenAnalytics: FC = () => {
                     deltaLabel={deltaLabel}
                     hint={s.average ? t('tdw_an_average', 'Average for the period') : undefined}
                     trend={values}
+                    loading={loadingChange}
                   />
                 );
               })

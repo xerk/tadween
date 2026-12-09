@@ -67,6 +67,7 @@ import {
 } from '@gitroom/frontend/components/tadween/ui';
 import { ChipPreview } from '@gitroom/frontend/components/tadween/workspace/chip.preview';
 import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { dustAway } from '@gitroom/frontend/components/tadween/ui/dust';
 
 // Extend dayjs with necessary plugins
 extend(isSameOrAfter);
@@ -248,6 +249,13 @@ export const usePostActions = (onMutate?: () => void) => {
         'success'
       );
 
+      // Tadween: the post's chips and cards crumble to dust, then the
+      // calendar reloads once their space has closed
+      await dustAway(
+        document.querySelectorAll(
+          `[data-post-group="${CSS.escape(post.group)}"]`
+        )
+      );
       mutate();
     },
     [toaster, t, fetch, mutate]
@@ -958,6 +966,7 @@ export const CalendarColumn: FC<{
           {list.map((post) => (
             <div
               key={post.id}
+              data-dust-slot
               className={clsx(
                 'text-textColor p-[2.5px] relative flex flex-col justify-center items-center'
               )}
@@ -1201,6 +1210,7 @@ const CalendarItem: FC<{
     <div
       ref={setChipRef}
       data-state={stateKey}
+      data-post-group={post.group}
       className={clsx('tdw-chip group', `tdw-chip--${display}`, isBeforeNow && 'is-past')}
       style={{ opacity }}
     >

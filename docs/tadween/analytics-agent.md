@@ -32,7 +32,7 @@ One number with its label, an optional change against the previous period and a 
 <KpiTile label="Posts published" value="50" delta={12.5} deltaLabel="vs the 30 days before" trend={[1, 3, 2, 5]} />
 ```
 
-`delta` is a percentage; pass `null` when the data can't say (it is never invented). `loading` renders the skeleton.
+`delta` is a percentage; pass `null` when the data can't say (it is never invented). It shows as a pill next to the label: green up, red down (the sparkline turns red too), grey flat. `loading` renders the skeleton until the tile has had numbers once; after that the tile keeps its last numbers, dimmed, and rolls them digit by digit to the new ones (Motion, `analytics.motion.tsx`). Key tiles by what they show, so a different metric or channel starts afresh instead of rolling from another's number.
 
 ### `ChartCard` + `TadweenChart` (`analytics.parts.tsx`, `analytics.chart.tsx`)
 
@@ -46,10 +46,10 @@ A titled card with a total, around a chart.js area or bar chart. Colours come fr
 
 ### `RangePicker` (`analytics.parts.tsx`)
 
-Segmented presets plus "Custom" (a popover asking for "the last N days", clamped to `max`).
+Segmented "last N days" presets plus the FROM–TO date range picker (`analytics.range.tsx`): quick ranges, a month grid (two months on wide screens, one in the phone sheet), typed dates and Apply / Cancel. The range is drawn by two springs measured in days, so the band grows across rows, follows the pointer before the last day is picked, and glides when a quick range is chosen; the months slide in from the side they come from (mirrored right to left). It has its own look (`.tdw-an-rp-*`), not the schedule picker's `.tdw-dp-day`.
 
 ```tsx
-<RangePicker presets={[7, 30, 90]} max={90} value={days} onChange={setDays} />
+<RangePicker presets={[7, 30, 90]} value={range} onChange={setRange} maxDays={365} min="2026-01-01" minReason="…" />
 ```
 
 ### `ChannelList` (`analytics.parts.tsx`)

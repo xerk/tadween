@@ -14,7 +14,7 @@ import {
   useState,
 } from 'react';
 import Link from 'next/link';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import useCookie from 'react-use-cookie';
 import i18next from 'i18next';
 import {
@@ -142,7 +142,96 @@ const useFieldError = (name: string) => {
   return t(entry[0], entry[1], { count: Number(count) });
 };
 
-/* A react-hook-form field: top label, kit input, inline error from formState */
+/* Show / hide for a password field. Hidden, the eye has its slash drawn and a
+   small pupil; shown, the slash draws back out and the pupil opens. */
+const PasswordEye: FC<{ shown: boolean; onToggle: () => void }> = ({
+  shown,
+  onToggle,
+}) => {
+  const t = useT();
+  const label = shown
+    ? t('tdw_auth_hide_password', 'Hide password')
+    : t('tdw_auth_show_password', 'Show password');
+  return (
+    <button
+      type="button"
+      className="tdw-auth-eye"
+      aria-pressed={shown}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle className="tdw-auth-eye-pupil" cx="12" cy="12" r="2.8" />
+        <path className="tdw-auth-eye-slash" d="M4.5 4.5l15 15" />
+      </svg>
+    </button>
+  );
+};
+
+/* How strong a new password looks, 0 (empty) to 4. Advice only: the API asks
+   for 3 characters and nothing here blocks the form. Under 8 characters is
+   weak; 8 or more is fair, and a number and a symbol add a level each. */
+const passwordScore = (value: string) => {
+  if (!value) {
+    return 0;
+  }
+  if (value.length < 8) {
+    return 1;
+  }
+  return 2 + (/\d/.test(value) ? 1 : 0) + (/[^A-Za-z0-9]/.test(value) ? 1 : 0);
+};
+
+/* Four bars fill one after another in the strength's colour and the word rises
+   in. It reads the field on its own, so only the meter re-renders per key. */
+const PasswordMeter: FC<{ name: string; wordId: string }> = ({
+  name,
+  wordId,
+}) => {
+  const t = useT();
+  const value = useWatch({ name }) as string | undefined;
+  const score = passwordScore(value || '');
+  const words = [
+    '',
+    t('tdw_auth_pw_weak', 'Weak'),
+    t('tdw_auth_pw_fair', 'Fair'),
+    t('tdw_auth_pw_good', 'Good'),
+    t('tdw_auth_pw_strong', 'Strong'),
+  ];
+  return (
+    <div className="tdw-pw-meter" data-score={score}>
+      <span className="tdw-pw-bars" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <i
+            key={i}
+            className={i < score ? 'is-on' : undefined}
+            style={{ ['--i' as string]: i }}
+          >
+            <b />
+          </i>
+        ))}
+      </span>
+      {/* mounted from the start so screen readers hear each change */}
+      <span id={wordId} className="tdw-pw-word" aria-live="polite">
+        {score ? (
+          <>
+            <span className="sr-only">
+              {t('tdw_auth_pw_strength', 'Password strength')}:{' '}
+            </span>
+            <span key={score} className="tdw-pw-word-text">
+              {words[score]}
+            </span>
+          </>
+        ) : null}
+      </span>
+    </div>
+  );
+};
+
+/* A react-hook-form field: top label, kit input, inline error from formState.
+   Password fields get a show / hide eye; `meter` adds the strength meter and
+   its advice (sign-up and a new password, not sign-in). */
 export const AuthField: FC<{
   name: string;
   label: ReactNode;
@@ -152,6 +241,8 @@ export const AuthField: FC<{
   aside?: ReactNode;
   /** message shown when the field is left empty */
   required?: string;
+  /** password strength meter under the field */
+  meter?: boolean;
 }> = ({
   name,
   label,
@@ -160,28 +251,54 @@ export const AuthField: FC<{
   autoComplete,
   aside,
   required,
+  meter,
 }) => {
+  const t = useT();
   const form = useFormContext();
   const id = useId();
   const error = useFieldError(name);
+  const [shown, setShown] = useState(false);
+  const password = type === 'password';
+  const hint = meter
+    ? t(
+        'tdw_auth_pw_hint',
+        'Use 8+ characters with a number and a symbol for a stronger password.'
+      )
+    : undefined;
+  const describedBy = cx(
+    (error || hint) && id + '-note',
+    meter && id + '-strength'
+  );
+  const input = (
+    <input
+      id={id}
+      type={password && shown ? 'text' : type}
+      placeholder={placeholder}
+      autoComplete={autoComplete}
+      className="pz-input"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy || undefined}
+      {...form.register(name, required ? { required } : undefined)}
+    />
+  );
   return (
     <Field
       id={id}
       label={label}
       error={error}
+      hint={hint}
       className={cx('tdw-auth-field', aside && 'has-aside')}
     >
       {aside ? <span className="tdw-auth-field-aside">{aside}</span> : null}
-      <input
-        id={id}
-        type={type}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        className="pz-input"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? id + '-note' : undefined}
-        {...form.register(name, required ? { required } : undefined)}
-      />
+      {password ? (
+        <span className="pz-input-wrap has-eye">
+          {input}
+          <PasswordEye shown={shown} onToggle={() => setShown((v) => !v)} />
+        </span>
+      ) : (
+        input
+      )}
+      {meter ? <PasswordMeter name={name} wordId={id + '-strength'} /> : null}
     </Field>
   );
 };

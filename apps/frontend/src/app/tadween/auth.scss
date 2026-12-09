@@ -30,10 +30,19 @@ $narrow: '(max-width: 1023.98px)';
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes tdw-pw-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
 
 body {
   .tdw-auth {
     --tdw-auth-field-border: color-mix(in oklab, var(--tdw-foreground) 14%, transparent);
+    // Password field springs (stiffness/damping, mass 1), sampled with Animate UI's
+    // toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs): the strength
+    // bars fill on 260/24 over 550ms; the eye and the strength word move on 300/24
+    // over 500ms.
+    --tdw-ease-pw-bar: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+    --tdw-ease-pw-eye: linear(0, 0.0144, 0.0529, 0.1092, 0.1779, 0.2544, 0.3348, 0.4162, 0.4961, 0.5725, 0.6441, 0.71, 0.7696, 0.8226, 0.8691, 0.909, 0.9428, 0.9708, 0.9936, 1.0115, 1.0253, 1.0354, 1.0423, 1.0465, 1.0485, 1.0488, 1.0476, 1.0454, 1.0424, 1.0389, 1.0351, 1.0311, 1.0272, 1.0233, 1.0196, 1.0162, 1.0131, 1.0103, 1.0078, 1.0057, 1.0038, 1.0023, 1.001, 1, 0.9992, 0.9986, 0.9981, 0.9978, 1, 1);
     position: relative;
     display: grid;
     min-height: 100dvh;
@@ -228,6 +237,66 @@ body {
   .tdw-auth-field.has-aside > * { grid-column: 1 / -1; }
   .tdw-auth-field.has-aside > .pz-label { grid-column: 1; grid-row: 1; }
   .tdw-auth-field.has-aside > .tdw-auth-field-aside { grid-column: 2; grid-row: 1; align-self: center; font-size: 13px; }
+
+  // Password fields (AuthField type="password"): the eye sits inside the input's
+  // end. Hidden, its slash is drawn and the pupil is small; shown, the slash draws
+  // back out and the pupil opens.
+  .tdw-auth-field .pz-input-wrap.has-eye .pz-input { padding-inline-end: 48px; }
+  .tdw-auth-eye {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 5px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--tdw-muted-foreground);
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tdw-auth-eye:hover { color: var(--tdw-foreground); background: var(--tdw-accent); }
+  }
+  .tdw-auth-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tdw-auth-eye-pupil { transform-origin: 12px 12px; transform: scale(0.5); transition: transform 500ms var(--tdw-ease-pw-eye); }
+  // 22 is the slash's length (21.2); the long gap and the 23 offset keep no round cap behind
+  .tdw-auth-eye-slash { stroke-dasharray: 22 40; stroke-dashoffset: 0; transition: stroke-dashoffset 500ms var(--tdw-ease-pw-eye); }
+  .tdw-auth-eye[aria-pressed='true'] .tdw-auth-eye-pupil { transform: none; }
+  .tdw-auth-eye[aria-pressed='true'] .tdw-auth-eye-slash { stroke-dashoffset: 23; }
+
+  // Strength meter (AuthField `meter`): the bars fill one after another, 60ms apart,
+  // sliding in from the start of their track, and their colour walks from Weak
+  // (destructive) through Fair (warning) and Good (primary) to Strong (success). The
+  // word rises in whenever it changes. The fill reaches 12% past the track's start so
+  // the spring's overshoot never opens a gap there.
+  .tdw-pw-meter { --tdw-pw: var(--tdw-destructive); display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .tdw-pw-meter[data-score='2'] { --tdw-pw: var(--tdw-warning); }
+  .tdw-pw-meter[data-score='3'] { --tdw-pw: var(--tdw-primary); }
+  .tdw-pw-meter[data-score='4'] { --tdw-pw: var(--tdw-success); }
+  .tdw-pw-bars { flex: 1; display: flex; gap: 6px; }
+  .tdw-pw-bars > i { position: relative; flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--tdw-muted); }
+  .tdw-pw-bars b {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -12% 0;
+    border-radius: 3px;
+    background: var(--tdw-pw);
+    transform: translateX(-100%);
+    transition: transform 550ms var(--tdw-ease-pw-bar) calc(var(--i) * 60ms), background-color 250ms ease;
+  }
+  .tdw-auth[dir='rtl'] .tdw-pw-bars > i:not(.is-on) b { transform: translateX(100%); }
+  .tdw-pw-bars > i.is-on b { transform: none; }
+  .tdw-pw-word { flex: none; min-width: 46px; text-align: end; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tdw-pw); transition: color 250ms ease; }
+  .tdw-pw-word-text { display: inline-block; animation: tdw-pw-rise 500ms var(--tdw-ease-pw-eye) both; }
+  // reduced motion: the bars still fill, all at once (tadween.scss flattens durations, not delays)
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-pw-bars b { transition-delay: 0s !important; }
+  }
 
   .tdw-auth .tdw-auth-submit {
     width: 100%;

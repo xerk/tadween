@@ -38,6 +38,7 @@ import {
   useTodayIntegrations,
 } from '@gitroom/frontend/components/tadween/today/today.hooks';
 import {
+  downloadEach,
   downloadMedia,
   LibraryFolder,
   LibraryMedia,
@@ -75,6 +76,10 @@ import {
   UploadEntry,
   useMediaUploads,
 } from '@gitroom/frontend/components/tadween/media/media.upload.dock';
+import {
+  useMediaZip,
+  ZipDock,
+} from '@gitroom/frontend/components/tadween/media/media.zip';
 
 // The media library, Drive-style: folders, grid / list, filters, selection
 // (click, shift, ctrl / cmd, drag box, keyboard), drag to move, an upload dock,
@@ -423,13 +428,14 @@ export const MediaLibrary: FC<{
     [actions, toaster, t, reload, fail]
   );
 
-  const downloadAll = useCallback(async (items: LibraryMedia[]) => {
-    // one after another: browsers block a burst of downloads
-    for (const item of items) {
-      await downloadMedia(item);
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-  }, []);
+  // two or more files come down as one media.zip
+  const zip = useMediaZip();
+  const startZip = zip.start;
+  const downloadAll = useCallback(
+    (items: LibraryMedia[]) =>
+      items.length > 1 ? startZip(items) : downloadEach(items),
+    [startZip]
+  );
 
   const folderActions = useCallback(
     (folder: LibraryFolder): MenuAction[] =>
@@ -1418,6 +1424,13 @@ export const MediaLibrary: FC<{
         )}
         <div className="tdw-media-main">
           {browse}
+          {!picker && (
+            <ZipDock
+              run={zip.run}
+              onDeliver={zip.deliver}
+              onClose={zip.close}
+            />
+          )}
           {dragging && (
             <div className="tdw-media-dropzone" aria-hidden="true">
               <div className="tdw-media-dropzone-card">

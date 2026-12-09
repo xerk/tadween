@@ -1408,21 +1408,24 @@ export const MediaLibrary: FC<{
         )}
         <div className="tdw-media-main">
           {browse}
-          {dragging && (
-            <div className="tdw-media-dropzone" aria-hidden="true">
-              <div className="tdw-media-dropzone-card">
-                <Icon name="upload" size={28} />
-                <strong>
-                  {t('tdw_media_drop_to_upload', 'Drop to upload')}
-                </strong>
-                <span>
-                  {t('tdw_media_drop_into', 'Into {{folder}}', {
-                    folder: currentName,
-                  })}
-                </span>
-              </div>
+          {/* always mounted: it lifts in as files come over and fades away
+              when they leave (media.scss, 10) */}
+          <div
+            className={clsx('tdw-media-dropzone', dragging && 'is-active')}
+            aria-hidden="true"
+          >
+            <div className="tdw-media-dropzone-card">
+              <Icon name="upload" size={28} />
+              <strong>
+                {t('tdw_media_drop_to_upload', 'Drop to upload')}
+              </strong>
+              <span>
+                {t('tdw_media_drop_into', 'Into {{folder}}', {
+                  folder: currentName,
+                })}
+              </span>
             </div>
-          )}
+          </div>
           {picker && (
             <UploadDock
               contained

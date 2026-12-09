@@ -168,7 +168,7 @@ export const KpiTile: FC<{
       <div className="pz-tile tdw-an-tile" aria-busy="true">
         <Skeleton width={96} height={12} />
         <Skeleton width={84} height={30} className="mt-[10px]" />
-        <Skeleton width="100%" height={36} className="mt-[12px]" />
+        <Skeleton width="100%" height={48} className="mt-[12px]" />
       </div>
     );
   }

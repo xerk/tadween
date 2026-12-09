@@ -116,13 +116,13 @@ const Band: FC<{
     return {
       shown: high.get() - low.get() > 0.02 && end > first && start < last + 1,
       start: startsHere
-        ? `max(${pct(first)}, calc(${pct(start)} - var(--rp-knob-r)))`
+        ? `max(${pct(first)}, calc(${pct(start)} - var(--an-rp-knob-r)))`
         : pct(first),
       end: endsHere
-        ? `max(${pct(6 - last)}, calc(${pct(7 - end)} - var(--rp-knob-r)))`
+        ? `max(${pct(6 - last)}, calc(${pct(7 - end)} - var(--an-rp-knob-r)))`
         : pct(6 - last),
-      startRadius: startsHere ? 'var(--rp-knob-r)' : '6px',
-      endRadius: endsHere ? 'var(--rp-knob-r)' : '6px',
+      startRadius: startsHere ? 'var(--an-rp-knob-r)' : '6px',
+      endRadius: endsHere ? 'var(--an-rp-knob-r)' : '6px',
     };
   });
   const opacity = useTransform(shape, (s) => (s.shown ? 1 : 0));
@@ -166,7 +166,7 @@ const Knob: FC<{
   });
   const top = useTransform(
     place,
-    (p) => `calc(${p.row} * var(--rp-row) + var(--rp-inset))`
+    (p) => `calc(${p.row} * var(--an-rp-row) + var(--an-rp-inset))`
   );
   const insetInlineStart = useTransform(place, (p) => pct(p.column));
   const opacity = useTransform(place, (p) => (p.shown ? 1 : 0));
@@ -229,6 +229,7 @@ const MonthGrid: FC<{
       ref={gridRef}
       className="tdw-an-rp-grid"
       role="grid"
+      aria-multiselectable="true"
       aria-label={fmt.month(month)}
       onKeyDown={onKey}
     >
@@ -245,7 +246,7 @@ const MonthGrid: FC<{
             {Array.from({ length: 7 }, (_, c) => {
               const n = rowStart + c;
               if (n < first || n > last) {
-                return <span key={c} aria-hidden="true" />;
+                return <span key={c} role="gridcell" />;
               }
               const day = firstDay.add(n - first, 'day').format(YMD);
               const off = outOfBounds(day, limits);
@@ -294,26 +295,26 @@ const MonthsPane: FC<{ enterFrom: number; children: ReactNode }> = ({
   children,
 }) => {
   const [present, safeToRemove] = usePresence();
-  // the direction of the move that replaced this pane
+  // the direction of the move that replaced this pane, read when it starts
+  // leaving and kept, so a quick move back the other way doesn't pull it
+  // through the middle; AnimatePresence hands a new safeToRemove each render
   const moved = (usePresenceData() as number | undefined) || 1;
-  // kept from the moment it starts leaving, so a quick move back the other
-  // way doesn't pull it through the middle again
-  const leaveTo = useRef<number | null>(null);
+  const latest = useRef({ moved, safeToRemove });
+  useEffect(() => {
+    latest.current = { moved, safeToRemove };
+  });
   const reduce = useReduceMotion();
   const rtl = useRtl();
   const shift = useMotionValue(enterFrom);
   useEffect(() => {
-    if (present) {
-      const controls = animate(shift, 0, SPRING.soft);
-      return () => controls.stop();
-    }
-    if (leaveTo.current === null) leaveTo.current = -moved;
-    const controls = animate(shift, leaveTo.current, {
-      ...SPRING.soft,
-      onComplete: () => safeToRemove?.(),
-    });
+    const controls = present
+      ? animate(shift, 0, SPRING.soft)
+      : animate(shift, -latest.current.moved, {
+          ...SPRING.soft,
+          onComplete: () => latest.current.safeToRemove?.(),
+        });
     return () => controls.stop();
-  }, [present, moved, shift, safeToRemove]);
+  }, [present, shift]);
   const speed = useVelocity(shift);
   const transform = useTransform(shift, (s) =>
     reduce ? 'none' : `translateX(${(s * 60 * (rtl ? -1 : 1)).toFixed(2)}%)`
@@ -462,7 +463,6 @@ const DateInput: FC<{
     </label>
   );
 };
-
 
 /* RangePanel: quick ranges, calendar, typed dates and the footer */
 const RangePanel: FC<{
@@ -815,7 +815,9 @@ const RangePanel: FC<{
 
           <div className="tdw-an-rp-foot">
             <div className={cx('tdw-an-rp-note', tooLong && 'is-error')}>
-              <SwapText text={summary} className="tdw-an-rp-summary" />
+              <span aria-hidden="true">
+                <SwapText text={summary} className="tdw-an-rp-summary" />
+              </span>
               <span className="sr-only" aria-live="polite">
                 {summary}
               </span>

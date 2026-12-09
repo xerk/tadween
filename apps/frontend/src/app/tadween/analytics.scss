@@ -228,7 +228,7 @@
   .tdw-an-roll-glyph { position: relative; display: inline-block; white-space: pre; }
   .tdw-an-roll-col { position: relative; display: inline-block; }
   .tdw-an-roll-size { visibility: hidden; }
-  .tdw-an-roll-digit { position: absolute; inset: 0; text-align: center; will-change: transform, opacity; }
+  .tdw-an-roll-digit { position: absolute; inset: 0; text-align: center; }
   .tdw-an-swap { position: relative; display: inline-block; max-width: 100%; }
   .tdw-an-swap-item { display: inline-block; max-width: 100%; }
 }
@@ -242,7 +242,7 @@
   .pz-pop.tdw-an-rp-pop { padding: 0; width: auto; min-width: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
 
   .tdw-an-rp {
-    --rp-month: 280px; --rp-gap: 24px; --rp-row: 40px; --rp-knob: 36px; --rp-knob-r: 18px; --rp-inset: 2px;
+    --an-rp-month: 280px; --an-rp-gap: 24px; --an-rp-row: 40px; --an-rp-knob: 36px; --an-rp-knob-r: 18px; --an-rp-inset: 2px;
     display: flex; color: var(--foreground); font-size: 14px;
   }
 
@@ -265,8 +265,8 @@
   }
 
   .tdw-an-rp-body { display: grid; gap: 12px; padding: 14px 16px; min-width: 0; }
-  .tdw-an-rp-cols { display: flex; gap: var(--rp-gap); }
-  .tdw-an-rp-col { flex: none; width: var(--rp-month); min-width: 0; }
+  .tdw-an-rp-cols { display: flex; gap: var(--an-rp-gap); }
+  .tdw-an-rp-col { flex: none; width: var(--an-rp-month); min-width: 0; }
   .tdw-an-rp-head { margin-bottom: 4px; padding-inline-start: 0; }
   .tdw-an-rp-head .tdw-dp-nav:disabled { opacity: 0.35; cursor: default; &:hover { background: none; } }
   .tdw-an-rp-title { flex: 1; min-width: 0; text-align: center; overflow: clip; white-space: nowrap; }
@@ -278,28 +278,28 @@
 
   // the months on show: a fixed box the panes slide through
   .tdw-an-rp-view {
-    position: relative; width: var(--rp-month); height: calc(var(--rp-row) * 6);
+    position: relative; width: var(--an-rp-month); height: calc(var(--an-rp-row) * 6);
     overflow: clip; overflow-clip-margin: 4px;
   }
-  .tdw-an-rp.is-double .tdw-an-rp-view { width: calc(var(--rp-month) * 2 + var(--rp-gap)); }
-  .tdw-an-rp-pane { position: absolute; inset: 0; display: flex; gap: var(--rp-gap); will-change: transform, opacity, filter; }
-  .tdw-an-rp-grid { position: relative; isolation: isolate; flex: none; width: var(--rp-month); }
-  .tdw-an-rp-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--rp-row); }
-  .tdw-an-rp-band { position: absolute; z-index: 0; top: var(--rp-inset); height: var(--rp-knob); background: var(--primary-soft); pointer-events: none; }
+  .tdw-an-rp.is-double .tdw-an-rp-view { width: calc(var(--an-rp-month) * 2 + var(--an-rp-gap)); }
+  .tdw-an-rp-pane { position: absolute; inset: 0; display: flex; gap: var(--an-rp-gap); will-change: transform, opacity, filter; }
+  .tdw-an-rp-grid { position: relative; isolation: isolate; flex: none; width: var(--an-rp-month); }
+  .tdw-an-rp-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--an-rp-row); }
+  .tdw-an-rp-band { position: absolute; z-index: 0; top: var(--an-rp-inset); height: var(--an-rp-knob); background: var(--primary-soft); pointer-events: none; }
   .tdw-an-rp-knob {
-    position: absolute; z-index: 1; width: var(--rp-knob); height: var(--rp-knob); margin-inline-start: calc(var(--rp-knob-r) * -1);
+    position: absolute; z-index: 1; width: var(--an-rp-knob); height: var(--an-rp-knob); margin-inline-start: calc(var(--an-rp-knob-r) * -1);
     border-radius: 50%; background: var(--tdw-primary-strong); pointer-events: none;
     transition: background-color 150ms ease, box-shadow 150ms ease;
     // the end following the pointer, before the last day is picked
     &.is-ring { background: var(--popover); box-shadow: inset 0 0 0 2px var(--primary); }
   }
   .tdw-an-rp-day {
-    position: relative; z-index: 2; display: grid; place-items: center; height: var(--rp-row); padding: 0;
+    position: relative; z-index: 2; display: grid; place-items: center; height: var(--an-rp-row); padding: 0;
     border: 0; background: none; color: var(--foreground); font-size: 14px; font-variant-numeric: tabular-nums; outline: none;
     &[aria-disabled='true'] { color: var(--muted-foreground); opacity: 0.4; cursor: not-allowed; &:active { transform: none; } }
   }
   .tdw-an-rp-num {
-    position: relative; display: grid; place-items: center; width: var(--rp-knob); height: var(--rp-knob); border-radius: 50%;
+    position: relative; display: grid; place-items: center; width: var(--an-rp-knob); height: var(--an-rp-knob); border-radius: 50%;
     transition: color 150ms ease, box-shadow 150ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -337,7 +337,7 @@
 
   // one month (a narrower screen, or the phone sheet): quick ranges become a
   // row of chips on top, scrolling sideways
-  .tdw-an-rp-pop .tdw-an-rp.is-single { --rp-month: 100%; width: 360px; max-width: calc(100vw - 32px); }
+  .tdw-an-rp-pop .tdw-an-rp.is-single { --an-rp-month: 100%; width: 360px; max-width: calc(100vw - 32px); }
   .tdw-an-rp.is-single {
     flex-direction: column;
     .tdw-an-rp-quick {
@@ -351,7 +351,7 @@
 }
 .tdw-ui.tdw-an-rp-sheet {
   padding: 0 16px 8px; background: transparent;
-  .tdw-an-rp { --rp-month: 100%; --rp-row: 44px; --rp-knob: 40px; --rp-knob-r: 20px; }
+  .tdw-an-rp { --an-rp-month: 100%; --an-rp-row: 44px; --an-rp-knob: 40px; --an-rp-knob-r: 20px; }
   .tdw-an-rp.is-single .tdw-an-rp-quick { padding: 0 0 12px; }
   .tdw-an-rp-body { padding: 12px 0 0; }
 }

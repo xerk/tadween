@@ -72,11 +72,10 @@ export const springTo = (
   value: MotionValue<number>,
   to: number,
   spring: Transition,
-  delay = 0,
-  velocity?: number
+  delay = 0
 ) => {
   const start = () => {
-    animate(value, to, velocity === undefined ? spring : { ...spring, velocity });
+    animate(value, to, spring);
   };
   if (!delay) {
     start();
@@ -180,17 +179,27 @@ const DigitColumn: FC<{ count: number; place: number; reduce: boolean }> = ({
       position.jump(count);
       return;
     }
-    const distance = count - position.get();
-    // a long way spins two turns at most: whole turns are skipped and the
-    // digit on show stays the same
-    if (Math.abs(distance) > 25) {
-      const velocity = position.getVelocity();
-      position.jump(
-        position.get() + Math.trunc((distance - Math.sign(distance) * 15) / 10) * 10
-      );
-      return springTo(position, count, SPRING.digit, place * RIPPLE, velocity);
+    const roll = () => {
+      const distance = count - position.get();
+      // a long way spins two turns at most: whole turns are skipped and the
+      // digit on show stays the same
+      if (Math.abs(distance) > 25) {
+        const velocity = position.getVelocity();
+        position.jump(
+          position.get() + Math.trunc((distance - Math.sign(distance) * 15) / 10) * 10
+        );
+        animate(position, count, { ...SPRING.digit, velocity });
+      } else {
+        animate(position, count, SPRING.digit);
+      }
+    };
+    // the column keeps rolling where it was until its turn comes
+    if (!place) {
+      roll();
+      return;
     }
-    return springTo(position, count, SPRING.digit, place * RIPPLE);
+    const timer = setTimeout(roll, place * RIPPLE);
+    return () => clearTimeout(timer);
   }, [count, place, reduce, position]);
   useEffect(() => () => position.stop(), [position]);
   return (
@@ -279,7 +288,8 @@ export const SwapText: FC<{
   className?: string;
 }> = ({ text, axis = 'y', dir = 1, distance = 8, className }) => {
   const rtl = useRtl();
-  const travel = distance * (axis === 'x' && rtl ? -1 : 1);
+  // reduced motion: the texts only fade
+  const travel = useReduceMotion() ? 0 : distance * (axis === 'x' && rtl ? -1 : 1);
   const variants = {
     enter: (d: number) => ({ opacity: 0, [axis]: (d || 1) * travel }),
     show: { opacity: 1, [axis]: 0 },

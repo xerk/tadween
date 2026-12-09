@@ -1912,6 +1912,7 @@
   "tdw_an_rp_too_long": "Pick up to {{max}} days.",
   "tdw_an_rp_summary": "{{range}} · {{days}} days",
   "tdw_an_rp_pick_end": "Now pick the last day",
+  "tdw_an_rp_picking": "{{day}} – now pick the last day",
   "tdw_an_rp_network_limit": "{{name}} shares only its last {{days}} days of analytics.",
   "tdw_an_totals_today_only": "{{metrics}}: the network only gives one total up to today, so they show when the range ends today.",
   "previous_month": "Previous month",

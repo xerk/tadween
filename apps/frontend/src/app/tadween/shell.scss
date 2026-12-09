@@ -13,13 +13,34 @@
 $tdw-desktop: '(min-width: 1026px)';
 $tdw-mobile: '(max-width: 1025px)';
 
+// The sidebar's springs, as CSS curves sampled with Animate UI's toCssTiming
+// (.claude/skills/animate-ui/scripts/css-timing.mjs). The width, and the rows
+// that follow it, move on 260/24 (550ms); the labels come and go on 300/26
+// (550ms); the collapse button's move and turn, and the header making room
+// for it, on 300/22 (650ms). The current item's card glides on
+// --tdw-ease-glide (380/28, tadween-ui.scss). The admin console's rail
+// (admin.scss) shares the width curve.
+:root {
+  --tdw-ease-side: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+  --tdw-ease-side-label: linear(0, 0.0142, 0.052, 0.1069, 0.1734, 0.2469, 0.3239, 0.4014, 0.4772, 0.5496, 0.6174, 0.6799, 0.7366, 0.7873, 0.832, 0.8709, 0.9042, 0.9324, 0.9559, 0.9751, 0.9906, 1.0027, 1.0119, 1.0186, 1.0233, 1.0262, 1.0278, 1.0282, 1.0278, 1.0267, 1.0251, 1.0232, 1.0211, 1.019, 1.0168, 1.0146, 1.0126, 1.0107, 1.0089, 1.0074, 1.0059, 1.0047, 1.0036, 1.0027, 1.0019, 1.0012, 1.0007, 1.0002, 0.9999, 0.9997, 1, 1, 1, 1, 1);
+  --tdw-ease-side-flip: linear(0, 0.0143, 0.0531, 0.1103, 0.1806, 0.2595, 0.3431, 0.4281, 0.5119, 0.5925, 0.6682, 0.7379, 0.8009, 0.8568, 0.9054, 0.947, 0.9816, 1.0099, 1.0322, 1.0492, 1.0614, 1.0694, 1.074, 1.0755, 1.0747, 1.072, 1.0678, 1.0626, 1.0567, 1.0504, 1.044, 1.0376, 1.0315, 1.0257, 1.0204, 1.0156, 1.0113, 1.0076, 1.0044, 1.0017, 0.9995, 0.9977, 0.9964, 0.9955, 0.9948, 0.9944, 0.9943, 0.9943, 0.9945, 0.9948, 0.9952, 0.9957, 0.9961, 0.9966, 0.9971, 0.9976, 0.998, 0.9984, 0.9988, 0.9991, 0.9994, 0.9996, 1, 1, 1);
+}
+
 // ── Widths ──────────────────────────────────────────────────────────────────
+// Collapsing, the rows keep their place at the start edge and only narrow, so
+// the icons stay put while the width springs: each icon lands on the rail's
+// centre line (26px into the 52px column) by a few pixels of padding.
 .tdw-side {
   --tdw-side-w: 256px;
-  --tdw-side-dur: 420ms;
+  --tdw-side-dur: 550ms;
+  --tdw-side-item-h: 36px;
   flex: none;
   width: var(--tdw-side-w);
-  transition: width var(--tdw-side-dur) var(--tdw-ease-spring);
+  transition: width var(--tdw-side-dur) var(--tdw-ease-side);
+
+  @media (max-height: 800px) {
+    --tdw-side-item-h: 34px;
+  }
 
   // The card is exactly one window tall and stays put while the page scrolls,
   // so Settings and the account always sit at its bottom edge.
@@ -34,6 +55,7 @@ $tdw-mobile: '(max-width: 1025px)';
   &.is-collapsed {
     @media #{$tdw-desktop} {
       --tdw-side-w: 72px;
+      --tdw-side-item-h: 40px;
     }
   }
 
@@ -52,7 +74,7 @@ $tdw-mobile: '(max-width: 1025px)';
 .tdw-side .tdw-side-inner {
   width: calc(var(--tdw-side-w) - 20px);
   inset-inline-start: 22px;
-  transition: width var(--tdw-side-dur) var(--tdw-ease-spring);
+  transition: width var(--tdw-side-dur) var(--tdw-ease-side);
 
   // inside the floating card: clear of its rounded top and bottom edges
   @media not #{$tdw-mobile} {
@@ -64,6 +86,7 @@ $tdw-mobile: '(max-width: 1025px)';
 }
 
 .tdw-side .tdw-side-body {
+  position: relative;
   gap: 14px;
   min-width: 0;
   min-height: 0;
@@ -100,31 +123,77 @@ $tdw-mobile: '(max-width: 1025px)';
   }
 }
 
-// Labels fade instead of jumping when the width changes.
+// Labels: expanding, they come back one after another from the top, sliding
+// in from the start edge; collapsing, they fade out together while their rows
+// narrow under them. `--tdw-side-i` is each label's place in that cascade.
 .tdw-side .tdw-side-label {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: opacity 180ms ease;
+  transition: opacity 550ms var(--tdw-ease-side-label),
+    translate 550ms var(--tdw-ease-side-label);
+  transition-delay: calc(60ms + var(--tdw-side-i, 14) * 25ms);
+}
+
+.tdw-side {
+  .tdw-side-top .tdw-side-label { --tdw-side-i: 0; }
+  .tdw-side-create .tdw-side-label { --tdw-side-i: 1; }
+  @for $k from 1 through 8 {
+    .tdw-side-nav:not(.is-secondary) > :nth-child(#{$k}) .tdw-side-label { --tdw-side-i: #{$k + 1}; }
+  }
+  .tdw-side-heading, .tdw-side-customer { --tdw-side-i: 10; }
+  @for $k from 1 through 3 {
+    .tdw-side-channel:nth-child(#{$k}) .tdw-side-label { --tdw-side-i: #{$k + 10}; }
+  }
+}
+
+// the channel menu keeps its quick hover fade and never slides: it holds
+// Postiz's fixed dropdown, which a moved ancestor would trap
+.tdw-side .tdw-side-chmenu.tdw-side-label {
+  transition: opacity 150ms ease;
 }
 
 @media #{$tdw-desktop} {
   .tdw-side.is-collapsed .tdw-side-label.tdw-side-label {
-    flex: 0 0 0;
-    width: 0;
+    flex-shrink: 1;
     opacity: 0;
     pointer-events: none;
+    transition-delay: 0ms;
+  }
+
+  .tdw-side.is-collapsed .tdw-side-label:not(.tdw-side-chmenu) {
+    translate: -10px 0;
+  }
+
+  html[dir='rtl'] .tdw-side.is-collapsed .tdw-side-label:not(.tdw-side-chmenu) {
+    translate: 10px 0;
+  }
+
+  // the channels' heading and customer picker leave the rail; back, they
+  // fade in with the cascade
+  .tdw-side:not(.is-collapsed) :is(.tdw-side-heading, .tdw-side-customer) {
+    @starting-style {
+      opacity: 0;
+    }
   }
 }
 
-// ── Header: logo, workspace, collapse toggle ────────────────────────────────
+// ── Header: workspace, collapse toggle ──────────────────────────────────────
+// The workspace's tile and name (the switcher) fill the row; the collapse
+// button sits at its end. On the rail the header grows a row and the button
+// moves down under the tile, which stays where it was.
 .tdw-side-top {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
+  align-items: flex-start;
+  flex: none;
+  height: 44px;
   padding-inline: 2px;
+}
+
+.tdw-side .tdw-side-top {
+  transition: height 650ms var(--tdw-ease-side-flip);
 }
 
 .tdw-side-brand {
@@ -133,14 +202,44 @@ $tdw-mobile: '(max-width: 1025px)';
   display: flex;
   align-items: center;
   gap: 10px;
+  height: 44px;
+  margin-inline-end: 36px;
+  padding-inline: 6px 8px;
+  border-radius: 12px;
+}
 
-  > svg {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    margin: 0;
+.tdw-side .tdw-side-brand {
+  transition: background-color 150ms ease,
+    margin var(--tdw-side-dur) var(--tdw-ease-side),
+    padding var(--tdw-side-dur) var(--tdw-ease-side),
+    gap var(--tdw-side-dur) var(--tdw-ease-side);
+}
+
+// A workspace's tile: one of three gradients picked from its id, with its
+// initial (sidebar.tsx). The gradients are the workspace colours the design
+// keeps apart from the theme, the same in light and dark.
+.tdw-ws-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--tdw-radius-md);
+  background: linear-gradient(140deg, var(--tdw-ws-from), var(--tdw-ws-mid) var(--tdw-ws-at), var(--tdw-ws-to));
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+
+  &.is-g1 { --tdw-ws-from: #7fe3ff; --tdw-ws-mid: #2b8cff; --tdw-ws-to: #5a35ff; --tdw-ws-at: 45%; }
+  &.is-g2 { --tdw-ws-from: #f6c98a; --tdw-ws-mid: #e0803f; --tdw-ws-to: #b8443a; --tdw-ws-at: 50%; }
+  &.is-g3 { --tdw-ws-from: #8fe0d0; --tdw-ws-mid: #2aa590; --tdw-ws-to: #1b5fae; --tdw-ws-at: 50%; }
+
+  &.is-small {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 12px;
   }
 }
 
@@ -151,13 +250,9 @@ $tdw-mobile: '(max-width: 1025px)';
   text-align: start;
 }
 
-// With more than one workspace the brand is the switcher
+// With more than one workspace the tile and name are the switcher
 .tdw-side-switch {
-  margin: -4px 0;
-  padding: 4px 8px 4px 4px;
-  border-radius: 10px;
   color: var(--tdw-foreground);
-  transition: background-color 150ms ease;
 
   &:hover,
   &[aria-expanded='true'] {
@@ -170,29 +265,61 @@ $tdw-mobile: '(max-width: 1025px)';
   }
 }
 
-html[dir='rtl'] .tdw-side-switch {
-  padding: 4px 4px 4px 8px;
-}
-
+// The workspace menu: a spring menu like the account menu (.tdw-acct-menu
+// below), hanging under the header, or beside the tile on the rail
 .tdw-acct-menu.tdw-side-switch-menu {
   transform-origin: top left;
+
+  &.is-beside {
+    transform-origin: left 22px;
+  }
 }
 
 html[dir='rtl'] .tdw-acct-menu.tdw-side-switch-menu {
   transform-origin: top right;
+
+  &.is-beside {
+    transform-origin: right 22px;
+  }
+}
+
+.tdw-side-switch-head {
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tdw-muted-foreground);
+}
+
+.tdw-acct-item.tdw-side-switch-row {
+  height: 48px;
+  padding-inline: 8px;
+
+  > svg {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--tdw-primary);
+  }
+}
+
+.tdw-side-switch-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  text-align: start;
 }
 
 .tdw-side-switch-name {
-  flex: 1;
-  min-width: 0;
-  text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
 }
 
 .tdw-side-switch-role {
-  flex: none;
   font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
   color: var(--tdw-muted-foreground);
 }
 
@@ -211,14 +338,15 @@ html[dir='rtl'] .tdw-acct-menu.tdw-side-switch-menu {
 }
 
 .tdw-side-toggle {
-  flex: none;
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 2px;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 8px;
   color: var(--tdw-muted-foreground);
-  transition: background-color 150ms ease, color 150ms ease;
 
   &:hover {
     background: var(--tdw-accent);
@@ -235,28 +363,44 @@ html[dir='rtl'] .tdw-acct-menu.tdw-side-switch-menu {
   }
 }
 
+// `translate` moves it, so the press's scale (tadween.scss) still applies
+.tdw-side .tdw-side-toggle {
+  transition: background-color 150ms ease, color 150ms ease,
+    transform 100ms ease-out,
+    translate 650ms var(--tdw-ease-side-flip),
+    inset-inline-end 650ms var(--tdw-ease-side-flip);
+}
+
+// its arrow turns to point the other way on the rail
+.tdw-side-toggle-arrow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 650ms var(--tdw-ease-side-flip);
+}
+
 html[dir='rtl'] .tdw-side-toggle svg {
   transform: scaleX(-1);
 }
 
 @media #{$tdw-desktop} {
-  .tdw-side.is-collapsed .tdw-side-top {
-    flex-direction: column;
-    gap: 10px;
-    padding-inline: 0;
-  }
+  .tdw-side.is-collapsed {
+    .tdw-side-top {
+      height: 88px;
+    }
 
-  .tdw-side.is-collapsed .tdw-side-brand {
-    flex: none;
-    gap: 0;
-    margin: 0;
-    padding: 2px;
+    .tdw-side-brand {
+      gap: 0;
+      margin-inline-end: 0;
+      padding-inline: 6px;
+    }
 
-    > svg {
-      width: 40px;
-      height: 40px;
-      min-width: 40px;
-      min-height: 40px;
+    .tdw-side-toggle {
+      translate: 0 44px;
+      inset-inline-end: 10px;
+    }
+
+    .tdw-side-toggle-arrow {
+      transform: rotate(180deg);
     }
   }
 }
@@ -276,14 +420,18 @@ html[dir='rtl'] .tdw-side-toggle svg {
   flex-direction: row;
   justify-content: flex-start;
   gap: 12px;
-  height: 36px;
+  height: var(--tdw-side-item-h);
   padding: 0 12px;
   border-radius: 9px;
   font-size: 14px;
   font-weight: 500;
   color: var(--tdw-muted-foreground);
   transition: background-color 150ms ease, color 150ms ease,
-    padding var(--tdw-side-dur) var(--tdw-ease-spring);
+    width var(--tdw-side-dur) var(--tdw-ease-side),
+    height var(--tdw-side-dur) var(--tdw-ease-side),
+    margin var(--tdw-side-dur) var(--tdw-ease-side),
+    padding var(--tdw-side-dur) var(--tdw-ease-side),
+    gap var(--tdw-side-dur) var(--tdw-ease-side);
 
   &:hover {
     background: var(--tdw-accent);
@@ -327,10 +475,40 @@ html[dir='rtl'] .tdw-side-toggle svg {
     line-height: 1.2;
     text-align: start;
   }
+}
 
-  @media (max-height: 800px) {
-    height: 34px;
+// The current page's card (SidebarGlide in sidebar.tsx): it glides from item
+// to item under them, sized like the items and on their springs. While it
+// shows, the current item drops its own card.
+.tdw-side-glide {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  inset-inline: 0;
+  height: var(--tdw-side-item-h);
+  border-radius: 9px;
+  background: var(--tdw-card);
+  box-shadow: var(--tdw-shadow-sm);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide),
+    inset-inline var(--tdw-side-dur) var(--tdw-ease-side),
+    height var(--tdw-side-dur) var(--tdw-ease-side);
+
+  &[data-on] {
+    opacity: 1;
   }
+
+  &[data-follow] {
+    transition: opacity 150ms ease,
+      inset-inline var(--tdw-side-dur) var(--tdw-ease-side),
+      height var(--tdw-side-dur) var(--tdw-ease-side);
+  }
+}
+
+.tdw-side:has(.tdw-side-glide[data-on]) .tdw-side-item.bg-boxFocused {
+  background: transparent;
+  box-shadow: none;
 }
 
 // Upgrade, above Admin / Settings (tadween/billing/upgrade.link.tsx): brand
@@ -351,13 +529,16 @@ html[dir='rtl'] .tdw-side-toggle svg {
 }
 
 @media #{$tdw-desktop} {
+  // 40px wide, the icon on the rail's centre line
+  .tdw-side.is-collapsed .tdw-side-glide {
+    inset-inline: 6px;
+  }
+
   .tdw-side.is-collapsed .tdw-side-item {
-    justify-content: center;
+    width: calc(100% - 12px);
     gap: 0;
-    width: 40px;
-    height: 40px;
-    margin-inline: auto;
-    padding: 0;
+    margin-inline: 6px;
+    padding-inline: 9px;
   }
 }
 
@@ -376,8 +557,6 @@ html[dir='rtl'] .tdw-side-toggle svg {
   font-size: 14px;
   font-weight: 600;
   box-shadow: var(--tdw-shadow-sm);
-  transition: filter 150ms ease, transform 120ms ease,
-    padding var(--tdw-side-dur) var(--tdw-ease-spring);
 
   &:hover {
     filter: brightness(1.06);
@@ -400,6 +579,15 @@ html[dir='rtl'] .tdw-side-toggle svg {
     flex: 1;
     text-align: start;
   }
+}
+
+.tdw-side .tdw-side-create {
+  transition: filter 150ms ease, transform 120ms ease,
+    width var(--tdw-side-dur) var(--tdw-ease-side),
+    margin var(--tdw-side-dur) var(--tdw-ease-side),
+    padding var(--tdw-side-dur) var(--tdw-ease-side),
+    gap var(--tdw-side-dur) var(--tdw-ease-side),
+    border-radius var(--tdw-side-dur) var(--tdw-ease-side);
 }
 
 .tdw-side-section {
@@ -527,10 +715,18 @@ html[dir='rtl'] .tdw-side-heading-btn {
   border-radius: 9px;
   font-size: 14px;
   color: var(--tdw-foreground);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease,
+    height var(--tdw-side-dur) var(--tdw-ease-side),
+    padding var(--tdw-side-dur) var(--tdw-ease-side),
+    gap var(--tdw-side-dur) var(--tdw-ease-side);
 
   &:hover {
     background: var(--tdw-accent);
+  }
+
+  .tdw-ch-avatar {
+    transition: width var(--tdw-side-dur) var(--tdw-ease-side),
+      height var(--tdw-side-dur) var(--tdw-ease-side);
   }
 
   &.is-disabled .tdw-side-chname,
@@ -605,11 +801,10 @@ html[dir='rtl'] .tdw-side-heading-btn {
 @media #{$tdw-desktop} {
   .tdw-side.is-collapsed {
     .tdw-side-create {
-      justify-content: center;
+      width: calc(100% - 12px);
       gap: 0;
-      width: 40px;
-      margin-inline: auto;
-      padding: 0;
+      margin-inline: 6px;
+      padding-inline: 11px;
       border-radius: 12px;
     }
 
@@ -627,10 +822,14 @@ html[dir='rtl'] .tdw-side-heading-btn {
     }
 
     .tdw-side-channel {
-      justify-content: center;
       gap: 0;
       height: 44px;
-      padding: 0;
+      padding-inline: 10px 0;
+    }
+
+    // the Reconnect pill folds away with the name instead of overflowing
+    .tdw-side-fix {
+      padding-inline: 0;
     }
 
     .tdw-side-channel .tdw-ch-avatar {
@@ -670,6 +869,14 @@ html[dir='rtl'] .tdw-side-heading-btn {
     outline: 2px solid var(--tdw-ring);
     outline-offset: -2px;
   }
+}
+
+.tdw-side .tdw-acct-trigger {
+  transition: background-color 150ms ease,
+    width var(--tdw-side-dur) var(--tdw-ease-side),
+    margin var(--tdw-side-dur) var(--tdw-ease-side),
+    padding var(--tdw-side-dur) var(--tdw-ease-side),
+    gap var(--tdw-side-dur) var(--tdw-ease-side);
 }
 
 .tdw-acct-avatar {
@@ -722,11 +929,10 @@ html[dir='rtl'] .tdw-side-heading-btn {
 
 @media #{$tdw-desktop} {
   .tdw-side.is-collapsed .tdw-acct-trigger {
-    justify-content: center;
+    width: calc(100% - 8px);
     gap: 0;
-    width: 44px;
-    margin-inline: auto;
-    padding: 6px 0;
+    margin-inline: 4px;
+    padding-inline: 6px;
   }
 }
 
@@ -1240,8 +1446,13 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
   .tdw-side,
   .tdw-side .tdw-side-inner,
   .tdw-side .tdw-side-item,
-  .tdw-side .tdw-side-label {
+  .tdw-side .tdw-side-label,
+  .tdw-side .tdw-side-top,
+  .tdw-side .tdw-side-toggle,
+  .tdw-side-toggle-arrow,
+  .tdw-side-glide {
     transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 
   // the menus fade in place, their rows together; the highlight jumps

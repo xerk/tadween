@@ -3,6 +3,7 @@
 import React, { ReactNode, useCallback, useEffect, useRef } from 'react';
 import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import {
+  SidebarGlide,
   SidebarHeader,
   useSidebarCollapsed,
 } from '@gitroom/frontend/components/tadween/shell/sidebar';
@@ -225,6 +226,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           className="tdw-side-inner fixed h-full flex flex-1 top-0"
                         >
                           <div className="tdw-side-body flex flex-col h-full gap-[32px] flex-1 py-[12px]">
+                            <SidebarGlide collapsed={sidebar.collapsed} />
                             <SidebarHeader
                               collapsed={sidebar.collapsed}
                               onToggle={sidebar.toggle}

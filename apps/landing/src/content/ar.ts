@@ -18,7 +18,7 @@ export const ar: Dict = {
   // Western digits (7.99, 2,000) with Arabic wording, like the app
   numberLocale: 'ar-EG-u-nu-latn',
   meta: {
-    title: 'برنامج جدولة منشورات التواصل الاجتماعي مع وكيل ذكي | تدوين',
+    title: 'تدوين: برنامج جدولة منشورات التواصل الاجتماعي مع وكيل ذكي',
     description:
       'خطّط منشوراتك على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب بأي لغة، وعاينها كما ستظهر، وجدولها بنفسك أو اطلب ذلك من الوكيل الذكي. سبعة أيام مجانًا.',
     pricingTitle: 'أسعار تدوين: خطة مجانية، ثم Creator وBusiness وAgency',

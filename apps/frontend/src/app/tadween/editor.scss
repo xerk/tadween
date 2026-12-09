@@ -6,7 +6,10 @@
 //   · "All channels" identity in the shared preview (launches/general.preview.component.tsx)
 //   · "preview as" avatar row in the inspector  (new-launch/select.current.tsx)
 //   · lock card and "own version" note       (tadween/editor/scope.tsx)
-//   · character counter + per-channel list   (launches/information.component.tsx)
+//   · character counter + per-channel list   (launches/information.component.tsx,
+//                                              tadween/editor/counter.tsx)
+//   · @mention picker and chip               (tadween/editor/mention.list.tsx)
+//   · drop overlay over a post               (tadween/editor/drop.hint.tsx)
 //   · checks chip                            (tadween/editor/checks.tsx)
 //   · settings panel, footer buttons, split "Add to calendar ▾ Post now"
 //   · desktop layout: header, editor column, inspector (preview / settings),
@@ -23,8 +26,50 @@
 @keyframes tdw-ed-dot {
   from { transform: scale(0); }
 }
-
+// the counter's ring, once, as the post goes past the limit
+@keyframes tdw-ed-ring-kick {
+  from { scale: 1; }
+  to { scale: 1.195; }
+}
+// the number left coming in under the ring's count
+@keyframes tdw-ed-left-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
 body {
+  // Springs for the composer's motion (counter, mention picker, drop overlay),
+  // as CSS linear() curves sampled from the springs (stiffness/damping, mass 1)
+  // with Animate UI's toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs).
+  // settle 280/22 (500ms): the counter's ring filling, the mention list opening
+  --tdw-ed-spring-settle: linear(0, 0.0135, 0.05, 0.1039, 0.1703, 0.245, 0.3243, 0.4053, 0.4855, 0.5629, 0.6362, 0.7042, 0.7663, 0.8219, 0.871, 0.9136, 0.9499, 0.9802, 1.0049, 1.0245, 1.0396, 1.0505, 1.058, 1.0624, 1.0644, 1.0642, 1.0624, 1.0594, 1.0554, 1.0508, 1.0458, 1.0406, 1.0353, 1.0303, 1.0254, 1.0209, 1.0167, 1.0129, 1.0096, 1.0067, 1.0042, 1.002, 1.0003, 0.9989, 0.9978, 0.997, 0.9964, 0.9961, 1, 1);
+  // fade 420/32 (450ms): the number left coming in
+  --tdw-ed-spring-fade: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1, 1);
+  // glide 380/28 (450ms): the mention highlight following the arrows and the pointer
+  --tdw-ed-spring-glide: linear(0, 0.018, 0.0654, 0.1332, 0.214, 0.3017, 0.3916, 0.4801, 0.5645, 0.6429, 0.714, 0.7773, 0.8325, 0.8797, 0.9193, 0.9519, 0.9779, 0.9983, 1.0136, 1.0247, 1.0321, 1.0366, 1.0387, 1.039, 1.0378, 1.0356, 1.0328, 1.0295, 1.026, 1.0225, 1.0191, 1.0159, 1.0129, 1.0103, 1.0079, 1.0059, 1.0041, 1.0027, 1.0015, 1.0006, 0.9998, 0.9993, 0.9989, 1, 1);
+  // soft 260/24 (550ms): the mention list's height following its rows
+  --tdw-ed-spring-soft: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+  // pop 520/16 (750ms): a mention chip popping in (read by mention.list.tsx)
+  --tdw-ed-spring-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1, 1, 1);
+  // kick (730ms): the pop spring at rest, released with a velocity, swinging out
+  // and back. The same sampling, normalised to its peak, so an animation from
+  // rest to rest + peak on this curve replays it (the ring's pulse: velocity 7,
+  // a peak of scale 1.195). toCssTiming only samples 0 to 1, so this one was
+  // sampled from the spring's own formula, every 10ms like it.
+  --tdw-ed-spring-kick: linear(0, 0.329, 0.5936, 0.7907, 0.9208, 0.9877, 0.9974, 0.9579, 0.8784, 0.7687, 0.6384, 0.4968, 0.3524, 0.2125, 0.0831, -0.0311, -0.127, -0.2026, -0.2574, -0.2917, -0.307, -0.3053, -0.2893, -0.2618, -0.2259, -0.1844, -0.1403, -0.096, -0.0536, -0.0149, 0.0187, 0.0465, 0.068, 0.083, 0.0918, 0.095, 0.0931, 0.0871, 0.0777, 0.0661, 0.053, 0.0393, 0.0257, 0.0129, 0.0014, -0.0084, -0.0164, -0.0225, -0.0266, -0.0288, -0.0293, -0.0283, -0.0261, -0.023, -0.0192, -0.0151, -0.0109, -0.0068, -0.0029, 0.0005, 0.0034, 0.0057, 0.0074, 0.0084, 0.009, 0.009, 0.0086, 0.0078, 0.0068, 0.0056, 0.0043, 0.003, 0.0017, 0);
+
+  // People in the mention list without a picture: initials on their own colour
+  &.light {
+    --tdw-avatar-1: #ceece7; --tdw-avatar-1-text: #117264;
+    --tdw-avatar-2: #f7e8d2; --tdw-avatar-2-text: #8e5e1f;
+    --tdw-avatar-3: #d9e3f7; --tdw-avatar-3-text: #355ca3;
+    --tdw-avatar-4: #f3dce8; --tdw-avatar-4-text: #94436d;
+  }
+  &.dark {
+    --tdw-avatar-1: #14312e; --tdw-avatar-1-text: #4db6a7;
+    --tdw-avatar-2: #3d2d19; --tdw-avatar-2-text: #e1a85b;
+    --tdw-avatar-3: #1e293e; --tdw-avatar-3-text: #7298df;
+    --tdw-avatar-4: #38222f; --tdw-avatar-4-text: #d080a9;
+  }
+
   // ── Channel avatar ───────────────────────────────────────────────────────
   .tdw-ch-avatar {
     position: relative;
@@ -328,13 +373,37 @@ body {
   }
   .is-near > .tdw-counter-btn,
   .is-over > .tdw-counter-btn { color: var(--tdw-counter-ink); font-weight: 600; }
+  // the last 20 characters (data-left, counter.tsx): the ring warns and the
+  // number left takes the count's place; past the limit both turn red
+  .tdw-counter-btn[data-left] { color: var(--tdw-counter-ink); font-weight: 600; }
+  .tdw-counter-btn[data-left='last'] { --tdw-counter-ink: var(--tdw-warning); }
+  .tdw-counter-btn[data-left='over'] { --tdw-counter-ink: var(--tdw-destructive); }
+  .tdw-counter-btn[data-left='over'] .tdw-counter-ring {
+    animation: tdw-ed-ring-kick 730ms var(--tdw-ed-spring-kick);
+  }
   .tdw-counter-track { fill: none; stroke: var(--tdw-border); stroke-width: 2.5; }
+  // the fill follows the count on a spring (a stroke offset: an SVG arc can't
+  // fill with a transform)
   .tdw-counter-fill {
     fill: none;
     stroke: var(--tdw-counter-ink);
     stroke-width: 2.5;
     stroke-linecap: round;
-    transition: stroke-dashoffset 400ms var(--tdw-ease-spring), stroke 150ms ease;
+    transition: stroke-dashoffset 500ms var(--tdw-ed-spring-settle), stroke 150ms ease;
+  }
+  // the count and the number left share one place
+  .tdw-counter-nums {
+    display: inline-grid;
+    justify-items: start;
+    > * { grid-area: 1 / 1; }
+  }
+  .tdw-counter-num { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), filter 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .tdw-counter-btn[data-left] .tdw-counter-num { opacity: 0; filter: blur(2px); }
+  .tdw-counter-left {
+    // "−12" reads left to right in Arabic too
+    direction: ltr;
+    unicode-bidi: isolate;
+    animation: tdw-ed-left-in 450ms var(--tdw-ed-spring-fade) both;
   }
   .tdw-limits {
     position: absolute;
@@ -379,6 +448,167 @@ body {
   .tdw-limits-empty,
   .tdw-limits-note { margin: 4px 6px; font-size: 12px; line-height: 17px; color: var(--tdw-muted-foreground); }
   .tdw-limits-empty { color: var(--tdw-warning); }
+
+  // ── @mention picker ──────────────────────────────────────────────────────
+  // The list (tadween/editor/mention.list.tsx) sits in TipTap's floating
+  // element, outside .tdw-ui, so it takes the --tdw-* tokens. It grows from
+  // the caret (--tdw-mention-origin, set where it is placed), its height
+  // follows its rows (it clips, the rows scroll inside) and one highlight
+  // glides between them.
+  .tdw-mention {
+    width: 260px;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-popover);
+    color: var(--tdw-foreground);
+    box-shadow: var(--tdw-shadow-md);
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: var(--tdw-mention-origin, 0 top);
+    transition:
+      transform 500ms var(--tdw-ed-spring-settle),
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      height 550ms var(--tdw-ed-spring-soft);
+    &.is-open { opacity: 1; transform: none; }
+  }
+  .tdw-mention-in {
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .tdw-mention-note {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-mention-list { position: relative; padding: 6px; }
+  .tdw-mention-hl {
+    position: absolute;
+    top: 6px;
+    inset-inline: 6px;
+    height: 44px;
+    border-radius: var(--tdw-radius-md);
+    background: var(--tdw-muted);
+    pointer-events: none;
+    transform: translateY(calc(var(--i, 0) * 44px));
+    transition: transform 450ms var(--tdw-ed-spring-glide);
+  }
+  .tdw-mention-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--tdw-radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .tdw-mention-av {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+    @for $i from 1 through 4 {
+      &.is-tone-#{$i} {
+        background: var(--tdw-avatar-#{$i});
+        color: var(--tdw-avatar-#{$i}-text);
+      }
+    }
+  }
+  .tdw-mention-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // the mention in the post: a chip that pops in when it is picked
+  // (mention.list.tsx). Its "@" sits on the side its name reads from, in an
+  // Arabic post too.
+  .ProseMirror .mention {
+    unicode-bidi: plaintext;
+    padding: 0 6px;
+    border-radius: var(--tdw-radius-sm);
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-weight: 500;
+  }
+
+  // ── Drop overlay ─────────────────────────────────────────────────────────
+  // Files dragged over a post (tadween/editor/drop.hint.tsx): the post dims
+  // and a card lifts, glowing in primary, with "Drop to upload".
+  .tdw-ed-drop {
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tdw-card) 72%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s linear 200ms;
+    // showing, it takes the drop, like the overlay it replaced: the editor
+    // underneath would otherwise paste a dragged link or picture as well
+    &.is-active { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  }
+  .tdw-ed-drop-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 18px 28px;
+    border: 1.5px dashed var(--tdw-primary);
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-size: 14px;
+    font-weight: 600;
+    transform: translateY(6px) scale(0.985);
+    transition: transform 500ms var(--tdw-ed-spring-settle);
+    // the glow: a ring and a soft shadow in primary, faded in
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--tdw-primary) 18%, transparent),
+        0 10px 26px color-mix(in srgb, var(--tdw-primary) 14%, transparent);
+      opacity: 0;
+      transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+      pointer-events: none;
+    }
+    svg {
+      transform: translateY(3px);
+      transition: transform 500ms var(--tdw-ed-spring-settle);
+    }
+  }
+  .tdw-ed-drop.is-active .tdw-ed-drop-card {
+    transform: none;
+    &::after { opacity: 1; }
+    svg { transform: none; }
+  }
 
   // ── Checks chip ──────────────────────────────────────────────────────────
   .tdw-checks-anchor { position: relative; display: flex; min-width: 0; }
@@ -867,6 +1097,16 @@ body {
   @media (min-width: 1026px) and (prefers-reduced-motion: reduce) {
     .tdw-drawer .tdw-cm,
     .tdw-cm-stage { transition: none; }
+  }
+  // the counter, the mention list and the drop overlay still show (at once,
+  // tadween.scss shortens every transition); nothing grows, slides or pulses
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-counter-btn[data-left='over'] .tdw-counter-ring,
+    .tdw-counter-left { animation: none; }
+    .tdw-mention { transform: none; }
+    .tdw-mention-hl { transition: none; }
+    .tdw-ed-drop-card,
+    .tdw-ed-drop-card svg { transform: none; }
   }
 
   // Phones: the composer has its own top bar, accessory bar and sheets

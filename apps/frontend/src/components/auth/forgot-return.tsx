@@ -76,6 +76,7 @@ export function ForgotReturn({ token }: { token: string }) {
               type="password"
               autoComplete="new-password"
               label={t('label_new_password', 'New Password')}
+              meter
             />
             <AuthField
               name="repeatPassword"

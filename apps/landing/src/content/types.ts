@@ -128,6 +128,10 @@ export interface ChannelCopy {
   media: string;
   /** Variants of the character limit, when there are any. */
   limitNote?: string;
+  /** Replace the shared character-limit question and closing line where "{name}" doesn't read
+      well in them (a company page, a video). */
+  limitQ?: string;
+  ctaTitle?: string;
   features: { title: string; body: string }[];
   faq: Faq[];
   /** The sample post typed into the composer for this network's screenshot (see
@@ -157,7 +161,11 @@ export interface ChannelsDict {
     formatsTitle: string;
     mediaTitle: string;
     featuresTitle: string;
+    /** Reasons every channel page lists. In `body`, "{agent}", "{claude}" and "{chatgpt}" become
+        links to the AI agent, Claude and ChatGPT pages. */
     shared: { icon: IconName; title: string; body: string }[];
+    /** The link text for "{agent}" in `shared`: the AI agent page. */
+    agentName: string;
     /** Caption under the composer screenshot; "{name}" is the network. */
     previewTitle: string;
     previewSub: string;
@@ -692,5 +700,7 @@ export interface Dict {
     privacy: string;
     /** The banner's accessible name, and the footer link that reopens it. */
     settings: string;
+    /** The small toast the banner folds into once the visitor accepts. */
+    accepted: string;
   };
 }

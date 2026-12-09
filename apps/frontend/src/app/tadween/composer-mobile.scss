@@ -686,8 +686,10 @@ body {
         border-radius: 10px;
         &:active { background: var(--tdw-muted); }
       }
-      .tdw-counter:not(.is-over) .tdw-counter-num { display: none; }
-      .tdw-counter-num { font-size: 13px; }
+      // the ring alone, until the last characters bring the number left in
+      .tdw-counter-num { display: none; }
+      .tdw-counter-btn:not([data-left]) .tdw-counter-nums { display: none; }
+      .tdw-counter-nums { font-size: 13px; }
       // the list opens in a sheet instead
       .tdw-limits { display: none !important; }
     }

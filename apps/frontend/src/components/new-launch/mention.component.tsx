@@ -1,8 +1,11 @@
 'use client';
 
-import React, { FC, useEffect, useImperativeHandle, useState } from 'react';
 import { computePosition, flip, shift } from '@floating-ui/dom';
 import { posToDOMRect, ReactRenderer } from '@tiptap/react';
+import {
+  setMentionOrigin,
+  TadweenMentionList,
+} from '@gitroom/frontend/components/tadween/editor/mention.list';
 
 // Debounce utility for TipTap
 const debounce = <T extends any[]>(
@@ -26,96 +29,6 @@ const debounce = <T extends any[]>(
   };
 };
 
-const MentionList: FC = (props: any) => {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const selectItem = (index: number) => {
-    const item = props.items[index];
-
-    if (item) {
-      props.command(item);
-    }
-  };
-
-  const upHandler = () => {
-    setSelectedIndex(
-      (selectedIndex + props.items.length - 1) % props.items.length
-    );
-  };
-
-  const downHandler = () => {
-    setSelectedIndex((selectedIndex + 1) % props.items.length);
-  };
-
-  const enterHandler = () => {
-    selectItem(selectedIndex);
-  };
-
-  useEffect(() => setSelectedIndex(0), [props.items]);
-
-  useImperativeHandle(props.ref, () => ({
-    onKeyDown: ({ event }: { event: any }) => {
-      if (event.key === 'ArrowUp') {
-        upHandler();
-        return true;
-      }
-
-      if (event.key === 'ArrowDown') {
-        downHandler();
-        return true;
-      }
-
-      if (event.key === 'Enter') {
-        enterHandler();
-        return true;
-      }
-
-      return false;
-    },
-  }));
-
-  if (props?.stop) {
-    return null;
-  }
-
-  return (
-    <div className="dropdown-menu bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto p-2">
-      {props?.items?.none ? (
-        <div className="flex items-center justify-center p-2 text-gray-500">
-          We don't have autocomplete for this social media
-        </div>
-      ) : props?.loading ? (
-        <div className="flex items-center justify-center p-2 text-gray-500">
-          Loading...
-        </div>
-      ) : props?.items ? (
-        props.items.length === 0 ? (
-          <div className="p-2 text-gray-500 text-center">No results found</div>
-        ) : (
-          props?.items?.map((item: any, index: any) => (
-            <button
-              className={`flex gap-[10px] w-full p-2 text-start rounded hover:bg-gray-100 ${
-                index === selectedIndex ? 'bg-blue-100' : ''
-              }`}
-              key={item.id || index}
-              onClick={() => selectItem(index)}
-            >
-              <img
-                src={item.image || '/no-picture.jpg'}
-                alt={item.label}
-                className="w-[30px] h-[30px] rounded-full object-cover"
-              />
-              <div className="flex-1 text-gray-800">{item.label}</div>
-            </button>
-          ))
-        )
-      ) : (
-        <div className="p-2 text-gray-500 text-center">Loading...</div>
-      )}
-    </div>
-  );
-};
-
 const updatePosition = (editor: any, element: any) => {
   if (!editor?.view || !element) {
     return;
@@ -134,12 +47,13 @@ const updatePosition = (editor: any, element: any) => {
     placement: 'bottom-start',
     strategy: 'absolute',
     middleware: [shift(), flip()],
-  }).then(({ x, y, strategy }) => {
+  }).then(({ x, y, strategy, placement, middlewareData }) => {
     element.style.width = 'max-content';
     element.style.position = strategy;
     element.style.left = `${x}px`;
     element.style.top = `${y}px`;
     element.style.zIndex = '1000';
+    setMentionOrigin(element, placement, middlewareData);
   });
 };
 
@@ -175,7 +89,7 @@ export const suggestion = (
 
       return {
         onBeforeStart: (props: any) => {
-          component = new ReactRenderer(MentionList, {
+          component = new ReactRenderer(TadweenMentionList, {
             props: {
               ...props,
               loading: true,

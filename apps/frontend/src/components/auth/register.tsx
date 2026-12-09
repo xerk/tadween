@@ -235,6 +235,7 @@ export function RegisterAfter({
             type="password"
             autoComplete="new-password"
             label={t('label_password', 'Password')}
+            meter
           />
           <AuthLegal />
           <AuthSubmit loading={loading}>

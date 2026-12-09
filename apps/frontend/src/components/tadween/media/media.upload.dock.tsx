@@ -607,7 +607,7 @@ export const UploadDock: FC<{
       </header>
       {!!counts.active && (
         <span className="pz-progress tdw-media-dock-total" aria-hidden="true">
-          <span style={{ width: `${Math.round(counts.progress * 100)}%` }} />
+          <span style={{ ['--p' as string]: counts.progress }} />
         </span>
       )}
       <ul className="tdw-media-dock-list">
@@ -655,9 +655,7 @@ export const UploadDock: FC<{
               </span>
               {item.status === 'uploading' && (
                 <span className="pz-progress" aria-hidden="true">
-                  <span
-                    style={{ width: `${Math.round(item.progress * 100)}%` }}
-                  />
+                  <span style={{ ['--p' as string]: item.progress }} />
                 </span>
               )}
             </span>

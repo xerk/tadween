@@ -107,6 +107,11 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-full: 9999px;
+  /* The cookie on the cookie banner keeps its own illustration colours, the same in both themes
+     (the owner's choice, from the motion showcase). Used nowhere else. */
+  --cookie: #dba861;
+  --cookie-edge: #c48d45;
+  --cookie-chip: #6b4226;
   --blur-thin: 12px;
   --blur-regular: 20px;
   --blur-thick: 32px;

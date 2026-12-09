@@ -597,6 +597,11 @@ export function Footer({ t }: { t: Dict }) {
         </div>
         <p className="pz-foot-legal">
           <span>{t.footer.copyright.replaceAll('{company}', LEGAL.company || 'Tadween')}</span>
+          {/* AI Agents Directory keeps its free listing of Tadween live while this badge, as they
+              supply it, links back to them from the site. */}
+          <a className="pz-foot-badge" href="https://aiagentsdirectory.com" target="_blank" rel="noopener" title="Discover AI Agents Directory">
+            <img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Featured on AI Agents Directory" width={200} height={50} loading="lazy" />
+          </a>
         </p>
       </div>
     </footer>

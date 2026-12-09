@@ -528,6 +528,9 @@ export interface Dict {
   hero: {
     eyebrow: string;
     title: string;
+    /** The title as the hero shows it, with logo tiles: "{ai}" cycles AI tools, "{net}"
+        networks. Each placeholder is its own word. */
+    titleMarks: string;
     sub: string;
     primary: string;
     secondary: string;

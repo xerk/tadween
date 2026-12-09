@@ -307,8 +307,32 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-hero-nets { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted-foreground); font-size: 14px; }
 .pz-hero-nets span { display: inline-flex; gap: 4px; }
 .pz-hero-nets img { border-radius: 6px; }
+/* Twinkle, the mascot (components/Mascot.tsx), in the room at the end of the buttons' row.
+   Hidden where that row leaves no room for it (and so never drawn). */
+.pz-hero-cta { display: flex; align-items: center; gap: 16px; justify-self: stretch; }
+.pz-mascot { flex: none; position: relative; z-index: 2; width: clamp(100px, 7vw, 116px); aspect-ratio: 1 / 1; margin-inline-start: auto; margin-block: -28px; }
+/* 1240px: below it the buttons' row leaves no room beside the buttons */
+@media (max-width: 1240px) { .pz-mascot { display: none; } }
 .lw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
 .lw-i { display: inline-block; will-change: transform; }
+.lw.is-mark { overflow: visible; }
+/* A logo tile in the hero title (components/LogoCycle.tsx): an app icon the size of a capital,
+   whose mark swaps every few seconds, the old one leaving upwards as the next rises */
+.pz-logotile { position: relative; display: inline-block; width: 0.8em; height: 0.8em; margin-inline: 0.02em; vertical-align: -0.06em; border-radius: 0.2em; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 0.08em 0.2em -0.06em rgba(0, 0, 0, 0.35); }
+.pz-logotile-face { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: translateY(70%) scale(0.7); transition: transform 560ms var(--ease-spring), opacity 300ms ease; }
+.pz-logotile-face.is-on { opacity: 1; transform: none; }
+.pz-logotile-face.is-off { transform: translateY(-70%) scale(0.7); }
+.pz-logotile-mark { width: 56%; height: 56%; background: var(--fg); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.is-ar .pz-logotile { vertical-align: -0.02em; }
+/* The home hero's backdrop: a dot grid that fades out from the middle, and two slow glows in the
+   brand's mint and the logo's gold. Transform only; still under reduced motion. */
+.pz-hero.is-home { isolation: isolate; overflow: clip; }
+.pz-hero.is-home::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 65% at 50% 40%, #000 20%, transparent 75%); pointer-events: none; }
+.pz-hero-glow { position: absolute; z-index: -1; width: 46vw; max-width: 720px; aspect-ratio: 1 / 1; border-radius: 50%; filter: blur(80px); opacity: 0.22; pointer-events: none; animation: pz-glow 18s ease-in-out infinite alternate; }
+.pz-hero-glow.is-a { top: -18%; inset-inline-start: -10%; background: var(--primary); }
+.pz-hero-glow.is-b { bottom: -30%; inset-inline-end: 8%; background: var(--smart); opacity: 0.12; animation-duration: 24s; animation-direction: alternate-reverse; }
+@keyframes pz-glow { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 4vw, 0) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .pz-hero-glow { animation: none; } .pz-logotile-face { transition: none; } }
 
 /* The showcase columns: two slow loops, paused on hover, still under reduced motion */
 .sc-stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; height: min(680px, 78vh); min-height: 520px; overflow: hidden; mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 84%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 84%, transparent); }

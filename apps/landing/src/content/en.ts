@@ -86,6 +86,7 @@ export const en: Dict = {
   hero: {
     eyebrow: 'Social media scheduler with an AI agent',
     title: 'Plan and schedule your social posts on one calendar.',
+    titleMarks: 'Plan {ai} and schedule your social {net} posts on one calendar.',
     sub: 'Tadween is a social media scheduler for Facebook, Instagram, LinkedIn, Threads and YouTube. Write in any language, see each post the way its network will show it, and publish at the hour you choose. Or ask the AI agent to do it for you.',
     primary: 'Start for free',
     secondary: 'See the product',

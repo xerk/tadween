@@ -170,7 +170,6 @@ export const PlanCard: FC<{
       ) : null}
       <div className="tdw-plan-price">
         <PriceAmount
-          key={period}
           className="tdw-plan-amount"
           value={amount ?? planPrice(plan, period)}
         />

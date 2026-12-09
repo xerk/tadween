@@ -3,6 +3,7 @@
 //   · Schedule picker  (components/launches/helpers/date.picker.tsx)
 //   · Toasts           (libraries/react-shared-libraries/src/toaster/toaster.tsx)
 //   · Empty states, skeletons, neutral banners
+//   · Dust             (components/tadween/ui/dust.ts)
 // Tokens come from ../tadween.scss. Popovers are portalled to <body>, so they
 // are scoped globally rather than under the theme class.
 
@@ -365,6 +366,15 @@
   border-radius: 8px;
   color: var(--tdw-muted-foreground);
   &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+}
+
+// ── Dust ────────────────────────────────────────────────────────────────────
+// The canvas a deleted post or file crumbles on (dust.ts): placed over it with
+// fixed coordinates and its layer set inline, never in the way of the pointer.
+.tdw-dust {
+  position: fixed;
+  pointer-events: none;
+  contain: strict;
 }
 
 // ── Empty states ────────────────────────────────────────────────────────────

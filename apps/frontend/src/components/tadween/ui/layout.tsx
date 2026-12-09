@@ -4,12 +4,14 @@
 // Section/Row pieces from pages.tsx).
 import React, {
   FC,
+  Fragment,
   ReactNode,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { cx, Icon, IconName, Skeleton } from './primitives';
 
 /* Table — sticky header; loading and empty states */
@@ -228,27 +230,169 @@ export function RadioGroup<T extends string>({
   );
 }
 
-/* UsageMeter — limits; turns warning at 80%, destructive at 100% */
+/* One column of RollingNumber: a 0 to 9 strip, drawn by CSS, rolled to `digit`; `c` counts
+   the columns from the last one, for the ripple to the left */
+const RollColumn: FC<{ digit: number; c: number; off?: boolean }> = ({
+  digit,
+  c,
+  off,
+}) => (
+  <span
+    className="pz-roll-col"
+    data-off={off ? '' : undefined}
+    aria-hidden="true"
+    style={{ ['--roll-d' as string]: digit, ['--roll-c' as string]: c }}
+  >
+    <span className="pz-roll-strip" />
+  </span>
+);
+
+/* RollingNumber — an odometer (tadween-ui.scss): a new value rolls each digit to its place,
+   the higher ones a beat later. The columns are kept by place, so the same ones roll: those
+   the value doesn't need fold away (leading digits; the fraction when the value is whole, as
+   a price's cents). It reads left to right in Arabic too, its prefix included (a class, not
+   dir="ltr", which global.scss turns into rtl). Screen readers get `label`, or the number. */
+export const RollingNumber: FC<{
+  // a count or an amount, 0 or more (anything else shows 0)
+  value: number;
+  // fraction digits kept as columns, shown only when the value has them
+  decimals?: number;
+  // integer columns kept ready, so a longer value unfolds into them
+  digits?: number;
+  // thousands separator; none by default
+  group?: string;
+  // a currency sign before the digits
+  prefix?: string;
+  label?: string;
+  fractionClassName?: string;
+  // roll up from 0 the first time it shows
+  rollIn?: boolean;
+  className?: string;
+}> = ({
+  value,
+  decimals = 0,
+  digits = 1,
+  group,
+  prefix,
+  label,
+  fractionClassName,
+  rollIn,
+  className,
+}) => {
+  const scale = 10 ** decimals;
+  const units = Number.isFinite(value) ? Math.round(Math.max(0, value) * scale) : 0;
+  const whole = Math.floor(units / scale);
+  const fraction = units % scale;
+  const used = String(whole).length;
+  const columns = Math.max(digits, used);
+  return (
+    <span className={cx('pz-roll', rollIn && 'is-rolling-in', className)}>
+      <span className="pz-sr">{label ?? String(value)}</span>
+      {prefix ? <span aria-hidden="true">{prefix}</span> : null}
+      {Array.from({ length: columns }, (_, k) => {
+        const place = columns - 1 - k;
+        const shown = place < used;
+        return (
+          <Fragment key={place}>
+            <RollColumn
+              digit={Math.floor(whole / 10 ** place) % 10}
+              c={place + decimals}
+              off={!shown}
+            />
+            {group && place > 0 && place % 3 === 0 ? (
+              <span
+                className="pz-roll-fold"
+                data-off={shown ? undefined : ''}
+                aria-hidden="true"
+                style={{ ['--roll-c' as string]: place + decimals }}
+              >
+                <span>{group}</span>
+              </span>
+            ) : null}
+          </Fragment>
+        );
+      })}
+      {decimals ? (
+        <span
+          className={cx('pz-roll-fold', fractionClassName)}
+          data-off={fraction ? undefined : ''}
+          aria-hidden="true"
+        >
+          <span>
+            .
+            {Array.from({ length: decimals }, (_, k) => {
+              const place = decimals - 1 - k;
+              return (
+                <RollColumn
+                  key={place}
+                  digit={Math.floor(fraction / 10 ** place) % 10}
+                  c={place}
+                />
+              );
+            })}
+          </span>
+        </span>
+      ) : null}
+    </span>
+  );
+};
+
+/* UsageMeter — a plan limit: the count rolls in, the bar fills on a spring and the legend
+   keys used and left. Warning at 80%, destructive at 100%, with a chip that says so */
 export const UsageMeter: FC<{
   label: ReactNode;
   used: number;
   limit: number;
   hint?: ReactNode;
 }> = ({ label, used, limit, hint }) => {
+  const t = useT();
+  const labelId = useId();
   const unlimited = !isFinite(limit) || limit < 0;
   const pct = unlimited ? 0 : Math.min(100, (used / Math.max(limit, 1)) * 100);
   const tone = pct >= 100 ? 'is-over' : pct >= 80 ? 'is-near' : '';
   return (
     <div className={cx('pz-usage', tone)}>
       <div className="pz-usage-row">
-        <span className="pz-usage-label">{label}</span>
-        <span className="time pz-usage-num">
-          {used} <span className="pz-muted">/ {unlimited ? '∞' : limit}</span>
-        </span>
+        <span id={labelId}>{label}</span>
+        {tone ? (
+          <span className="pz-usage-chip">
+            {tone === 'is-over'
+              ? t('tdw_usage_limit_reached', 'Limit reached')
+              : t('tdw_usage_near_limit', 'Near the limit')}
+          </span>
+        ) : null}
       </div>
-      <span className="pz-progress" role="progressbar" aria-valuenow={used}>
-        <span style={{ width: unlimited ? '6%' : `${pct}%` }} />
+      <p className="pz-usage-big">
+        <RollingNumber value={used} rollIn />
+        <span>
+          {t('tdw_usage_of', 'of {{n}}', { n: unlimited ? '∞' : limit })}
+        </span>
+      </p>
+      <span
+        className="pz-usage-bar"
+        role="progressbar"
+        aria-labelledby={labelId}
+        {...(unlimited
+          ? { 'aria-valuetext': String(used) }
+          : { 'aria-valuenow': used, 'aria-valuemin': 0, 'aria-valuemax': limit })}
+      >
+        <span
+          className="pz-usage-fill"
+          style={{ ['--pct' as string]: `${unlimited ? 6 : pct}%` }}
+        />
       </span>
+      {unlimited ? null : (
+        <ul className="pz-usage-legend">
+          <li>
+            {t('tdw_usage_used', 'Used')}
+            <RollingNumber value={used} rollIn />
+          </li>
+          <li className="is-left">
+            {t('tdw_usage_left', 'Left')}
+            <RollingNumber value={Math.max(0, limit - used)} rollIn />
+          </li>
+        </ul>
+      )}
       {hint ? <span className="caption pz-muted">{hint}</span> : null}
     </div>
   );

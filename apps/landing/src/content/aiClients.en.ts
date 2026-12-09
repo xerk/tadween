@@ -82,7 +82,7 @@ export const aiClientsEn: AiClientsDict = {
       },
       {
         title: 'Will {name} post without asking me?',
-        content: '{name} calls Tadween only when you ask it to, and many clients ask you to confirm each action. It can’t delete posts or rewrite one that is already scheduled. Every post it schedules is on your calendar, where you can edit or remove it.',
+        content: '{name} calls Tadween only when you ask it to, and many clients ask you to confirm each action. It can delete a post when you ask, but it can’t rewrite the text of one that is already scheduled. Every post it schedules is on your calendar, where you can edit or remove it.',
       },
       {
         title: 'Will posts go out if I close {name}?',

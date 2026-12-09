@@ -91,7 +91,7 @@ export const compareEn: CompareDict = {
           title: 'AI tools',
           body: [
             'Buffer’s pricing page lists an AI Assistant that refines and repurposes your content, on every plan, and connections that let you manage your queue and draft posts from Claude, manage your content from ChatGPT and Codex, and automate Buffer from Cursor.',
-            'Tadween has its own agent inside the app, which writes and schedules posts in your language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients connect to. The agent can’t delete posts.',
+            'Tadween has its own agent inside the app, which writes and schedules posts in your language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients connect to.',
           ],
         },
         {

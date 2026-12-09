@@ -135,6 +135,9 @@ export const useFormatters = () => {
     const valid = (ymd: string) => dayjs(ymd).isValid();
     return {
       weekStart: us ? 0 : 1,
+      // the separator before decimals ("4.5%"), so a rolling number keeps its places
+      decimal:
+        decimal.formatToParts(1.5).find((p) => p.type === 'decimal')?.value || '.',
       count: (v: number) => number.format(Math.round(v)),
       percent: (v: number) => `${decimal.format(v)}%`,
       // YYYY-MM-DD (as the networks send it) to "3 Oct"

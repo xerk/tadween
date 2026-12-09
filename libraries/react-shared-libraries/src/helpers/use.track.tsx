@@ -6,10 +6,11 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 export const useTrack = () => {
   const user = useUser();
   const fetch = useFetch();
-  const { facebookPixel } = useVariables();
+  const { facebookPixel, trackingAllowed } = useVariables();
   return useCallback(
     async (track: TrackEnum, additional?: Record<string, any>) => {
-      if (!facebookPixel) {
+      // ads measurement refused, or not accepted yet in the consent region
+      if (!facebookPixel || !trackingAllowed) {
         return;
       }
       try {
@@ -30,7 +31,8 @@ export const useTrack = () => {
             }),
           })
         ).json();
-        if (window.fbq) {
+        // no id when the server refused it (an answer given in this tab)
+        if (uq && window.fbq) {
           // @ts-ignore
           window.fbq('track', TrackEnum[track], additional, {
             eventID: uq,
@@ -40,6 +42,6 @@ export const useTrack = () => {
         console.log(e);
       }
     },
-    [user]
+    [user, trackingAllowed]
   );
 };

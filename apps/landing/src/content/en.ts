@@ -1,4 +1,4 @@
-import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { COOKIE_SETTINGS_HREF, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
 import { compareEn } from './compare.en';
@@ -461,10 +461,18 @@ export const en: Dict = {
           { href: '/refund', label: 'Refund Policy' },
           { href: '/delete-account', label: 'Delete account' },
           { href: '/contact', label: 'Contact' },
+          { href: COOKIE_SETTINGS_HREF, label: 'Cookie settings' },
         ],
       },
     ],
     profileLabel: 'Tadween on {network}',
     copyright: '© 2026 Tadween, a product of {company}.',
+  },
+  consent: {
+    text: 'We use cookies to measure our ads and see how Tadween is used. You can accept or reject them.',
+    accept: 'Accept',
+    reject: 'Reject',
+    privacy: 'Privacy policy',
+    settings: 'Cookie settings',
   },
 };

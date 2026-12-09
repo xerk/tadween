@@ -2,8 +2,24 @@ import { Request, Response } from 'express';
 import { randomInt } from 'crypto';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  CONSENT_COOKIE,
+  countryFromHeaders,
+  isConsentRegion,
+  trackingAllowed,
+} from '@gitroom/helpers/utils/tracking.consent';
 
 const DAY = 1000 * 60 * 60 * 24;
+
+// Whether this browser may get the Meta cookies and Conversions API events:
+// the visitor accepted (tdw_consent), or never chose and is outside the
+// consent region (the EEA, the UK and Switzerland). Cloudflare sends the
+// country to the origin in cf-ipcountry.
+export const adTrackingAllowed = (req: Request) =>
+  trackingAllowed(
+    req?.cookies?.[CONSENT_COOKIE],
+    isConsentRegion(countryFromHeaders((name) => req?.headers?.[name]))
+  );
 
 const cookieOptions = (expiresInDays: number, httpOnly: boolean) => ({
   domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),

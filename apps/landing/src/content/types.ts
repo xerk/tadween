@@ -681,4 +681,14 @@ export interface Dict {
     profileLabel: string;
     copyright: string;
   };
+  /** The cookie banner (ConsentBanner), shown in the EEA, the UK and Switzerland until the
+      visitor answers, and from the footer's "Cookie settings" link. */
+  consent: {
+    text: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+    /** The banner's accessible name, and the footer link that reopens it. */
+    settings: string;
+  };
 }

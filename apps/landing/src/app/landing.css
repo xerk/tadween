@@ -907,7 +907,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
 /* Printing a legal page: just the document, black on white, with link targets spelled out. */
 @media print {
-  .pz-nav, .pz-sheet, .pz-skip, .pz-foot, .pz-legal-toc, .pz-crumbs { display: none !important; }
+  .pz-nav, .pz-sheet, .pz-skip, .pz-foot, .pz-consent, .pz-legal-toc, .pz-crumbs { display: none !important; }
   .pz-landing, body { background: #fff !important; color: #000 !important; }
   .pz-phead { padding-top: 0; }
   .pz-phead + .pz-sec { padding-top: 16px; }
@@ -966,6 +966,19 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-legal a { color: inherit; }
 .pz-foot-legal:has(.pz-foot-badge) { align-items: center; }
 .pz-foot-badge { display: inline-flex; line-height: 0; }
+
+/* The cookie banner (ConsentBanner): a bar floating at the foot of the page until the visitor
+   answers. It sits above the support chat launcher (Crisp) so neither button is ever covered;
+   both buttons look the same. */
+.pz-consent { position: fixed; inset-inline: 0; bottom: 16px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; width: min(760px, calc(100% - 32px)); margin-inline: auto; padding: 14px 16px; padding-inline-start: 20px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg); color: var(--foreground); font-size: 14px; line-height: 20px; }
+.pz-consent p { flex: 1 1 280px; margin: 0; }
+.pz-consent p a { color: var(--primary); font-weight: 600; }
+.pz-consent-actions { display: flex; flex: none; gap: 8px; }
+.pz-consent-actions .pz-btn { min-width: 96px; }
+@media (max-width: 640px) {
+  .pz-consent-actions { flex: 1 1 100%; }
+  .pz-consent-actions .pz-btn { flex: 1; }
+}
 
 /* Before the motion engine starts, hero copy that is about to animate stays hidden so it
    doesn't flash and then jump. The theme script adds `motion-ok` only when motion is

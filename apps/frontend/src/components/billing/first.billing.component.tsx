@@ -33,6 +33,7 @@ import {
   languages,
 } from '@gitroom/react/translation/i18n.config';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
@@ -403,6 +404,7 @@ export const FirstBillingComponent: FC<{
   // /billing?plan=TIER (the upgrade paywall) picks that plan
   const preselect = useSearchParams().get('plan');
   const [skipping, setSkipping] = useState(false);
+  const { fbc, fbp } = useMetaCookies();
   const trialing = isOnFreeTrial(user);
   const trialDays = user?.allowTrial ? featured?.trialDays || 0 : 0;
   const daysLeft = user?.trialEndsAt
@@ -425,7 +427,12 @@ export const FirstBillingComponent: FC<{
     setSkipping(true);
     const res = await fetch('/billing/trial', {
       method: 'POST',
-      body: JSON.stringify({ billing: featured.tier, period: 'MONTHLY' }),
+      body: JSON.stringify({
+        billing: featured.tier,
+        period: 'MONTHLY',
+        ...(fbc ? { fbc } : {}),
+        ...(fbp ? { fbp } : {}),
+      }),
     });
     const data = res.ok ? await res.json() : {};
     const result = data.check
@@ -449,7 +456,7 @@ export const FirstBillingComponent: FC<{
     }
     // the app opens (onDone also refreshes the user, now on its trial)
     onDone();
-  }, [featured, onDone]);
+  }, [featured, onDone, fbc, fbp]);
 
   const showVideo = () => {
     if (!video) {

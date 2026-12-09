@@ -1244,3 +1244,60 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
   place-items: center;
   padding: 24px 16px 64px;
 }
+
+// ── Cookie banner (components/layout/consent.banner.tsx) ────────────────────
+// Floats at the foot of every page (above the phone dock) until the visitor
+// accepts or rejects. Narrow enough on desktop to stay clear of the support
+// chat launcher in the corner; on phones the two buttons share a row below
+// the text. Both buttons look the same.
+.tdw-ui .tdw-cookie-banner {
+  position: fixed;
+  z-index: var(--tdw-z-sheet);
+  bottom: calc(var(--tdw-dock-space) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  width: min(760px, calc(100vw - 32px));
+  padding: 14px 16px;
+  padding-inline-start: 20px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.tdw-ui .tdw-cookie-banner-text {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.tdw-ui .tdw-cookie-banner-text a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.tdw-ui .tdw-cookie-banner-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+
+  .pz-btn {
+    min-width: 96px;
+  }
+}
+
+@media #{$tdw-mobile} {
+  .tdw-ui .tdw-cookie-banner-actions {
+    flex: 1 1 100%;
+
+    .pz-btn {
+      flex: 1;
+    }
+  }
+}

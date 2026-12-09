@@ -30,6 +30,7 @@ import {
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
 import {
   AuthorizationActions,
   Sections,
@@ -58,6 +59,16 @@ export class BillingController {
   // default when it has none) handles the action.
   private provider(org: Organization) {
     return this._paymentService.getProviderForOrganization(org.id, 'web');
+  }
+
+  // The Meta cookies (fbc / fbp) go to the Stripe metadata, for the webhook's
+  // Conversions API events, only when ads measurement is allowed
+  private withAllowedAdIds(req: Request, body: BillingSubscribeDto) {
+    if (adTrackingAllowed(req)) {
+      return body;
+    }
+    const { fbc, fbp, ...rest } = body;
+    return rest as BillingSubscribeDto;
   }
 
   private async assertNoOtherSubscribedAccount(user: User) {
@@ -131,7 +142,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }
@@ -154,7 +165,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }
@@ -196,7 +207,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }

@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { PostHogProvider } from 'posthog-js/react';
 import { FC, ReactNode, useEffect } from 'react';
 import i18next from '@gitroom/react/translation/i18next';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
 import {
   defaultNS,
   fallbackLng,
@@ -122,8 +123,11 @@ export const PHProvider: FC<{
   host?: string;
   proxy?: boolean;
 }> = ({ children, phkey, host, proxy }) => {
+  const { trackingAllowed } = useVariables();
   useEffect(() => {
-    if (!phkey || !host) {
+    // analytics refused, or not accepted yet in the consent region: PostHog
+    // never loads, and the helpers above do nothing
+    if (!phkey || !host || !trackingAllowed) {
       return;
     }
     const region = posthogRegion(host);

@@ -3035,5 +3035,10 @@
   "tdw_ref_show_less": "Show less",
   "tdw_ref_how_2_prelaunch": "Your friend joins with your link, skips the waitlist and gets started right away.",
   "tdw_ref_how_3_prelaunch": "When paid plans launch, friends who subscribe count toward your rewards.",
-  "tdw_ref_rewards_paid_plan": "Rewards unlock on a paid plan"
+  "tdw_ref_rewards_paid_plan": "Rewards unlock on a paid plan",
+  "tdw_consent_text": "We use cookies to measure our ads and see how Tadween is used. You can accept or reject them.",
+  "tdw_consent_accept": "Accept",
+  "tdw_consent_reject": "Reject",
+  "tdw_consent_privacy": "Privacy policy",
+  "tdw_cookie_settings": "Cookie settings"
 }

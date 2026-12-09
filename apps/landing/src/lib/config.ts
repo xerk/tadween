@@ -45,6 +45,22 @@ export const REFERRAL_COOKIE_DAYS = Number(env(process.env.NEXT_PUBLIC_REFERRAL_
 // A typo would set a cookie that expires at once; fail the build instead.
 if (!Number.isInteger(REFERRAL_COOKIE_DAYS) || REFERRAL_COOKIE_DAYS < 1) throw new Error(`NEXT_PUBLIC_REFERRAL_COOKIE_DAYS must be a whole number of days, got "${process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DAYS}".`);
 
+// ── Cookie consent ─────────────────────────────────────────────────────────────────────
+/** Where ads measurement and analytics wait for the cookie banner's answer: the EEA (EU,
+    Iceland, Liechtenstein, Norway), the UK and Switzerland. The app and the API keep the same
+    list in libraries/helpers/src/utils/tracking.consent.ts; change both together. */
+export const CONSENT_REGION = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT',
+  'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH',
+];
+/** The cookie that holds the answer (granted or denied), shared with the app. */
+export const CONSENT_COOKIE = 'tdw_consent';
+/** The domain of the tdw_consent cookie, such as .tadween.app so the app on its own subdomain
+    reads the same answer. Unset: a cookie for this host only. */
+export const CONSENT_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN);
+/** The footer's "Cookie settings" link, which reopens the banner (ConsentBanner). */
+export const COOKIE_SETTINGS_HREF = '#cookie-settings';
+
 /** Tadween's own source (AGPL-3.0 asks that users of the hosted app can get the source). The
     Terms (section 8) link it with the {source} token; since the footer link was dropped, that
     is the only place the site or the app offers it, so keep it. */

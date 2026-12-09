@@ -40,11 +40,15 @@ export class TrackService {
     const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL;
     const userAgent = agent || user?.agent;
     // website events are rejected without a user agent; a /t call without an
-    // event the app knows has nothing to send
+    // event the app knows has nothing to send. The server sets _fbp for every
+    // browser where ads measurement is allowed (applyTrackCookies), so an
+    // event without fbp comes from one where it isn't (tdw_consent), such as
+    // the Stripe webhook's for a checkout that didn't carry it.
     if (
       !accessToken ||
       !pixelId ||
       !userAgent ||
+      !fbp ||
       typeof TrackEnum[tt] !== 'string'
     ) {
       return;

@@ -11,6 +11,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { hasLinks } from '@gitroom/helpers/utils/strip.links';
 import { countLength } from '@gitroom/helpers/utils/count.length';
 import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { EditorCounterButton } from '@gitroom/frontend/components/tadween/editor/counter';
 
 export const InformationComponent: FC<{
   chars: Record<string, number>;
@@ -166,8 +167,6 @@ export const InformationComponent: FC<{
     !!display?.limit &&
     display.limit - display.count < Math.min(300, display.limit * 0.1);
 
-  const ring = 2 * Math.PI * 7;
-  const fill = display?.limit ? Math.min(1, display.count / display.limit) : 0;
   const hasList = (isGlobal && !!selectedIntegrations.length) || !isValid;
 
   return (
@@ -180,29 +179,12 @@ export const InformationComponent: FC<{
         !selectedIntegrations.length && 'mobile:hidden'
       )}
     >
-      <button
-        type="button"
-        className="tdw-counter-btn"
-        aria-expanded={hasList ? open : undefined}
+      <EditorCounterButton
+        count={display?.count}
+        limit={display?.limit}
+        expanded={hasList ? open : undefined}
         onClick={() => hasList && setOpen(!open)}
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="9" cy="9" r="7" className="tdw-counter-track" />
-          <circle
-            cx="9"
-            cy="9"
-            r="7"
-            className="tdw-counter-fill"
-            strokeDasharray={ring}
-            strokeDashoffset={ring * (1 - fill)}
-          />
-        </svg>
-        {!!display && (
-          <span className="tdw-counter-num">
-            {display.count.toLocaleString()}/{display.limit.toLocaleString()}
-          </span>
-        )}
-      </button>
+      />
       {hasList && (
         <div className="tdw-limits" role="dialog">
           {!isPicture && !totalChars && (

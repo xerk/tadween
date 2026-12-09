@@ -6,7 +6,7 @@ import SafeImage from '@gitroom/react/helpers/safe.image';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { GlobalIcon } from '@gitroom/frontend/components/ui/icons';
 
-const initials = (value: string) =>
+export const initials = (value: string) =>
   value
     .split(/[\s@._-]+/)
     .filter(Boolean)

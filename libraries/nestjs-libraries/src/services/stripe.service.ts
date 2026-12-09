@@ -1330,6 +1330,10 @@ export class StripeService extends PaymentProviderAbstract {
         billing: body.billing,
         period: body.period,
         uniqueId,
+        // the Meta ids or the opt-out, for applyTrialPlan to put on the trial
+        ...(body.fbc ? { fbc: body.fbc } : {}),
+        ...(body.fbp ? { fbp: body.fbp } : {}),
+        ...(body.adsDenied ? { adsDenied: body.adsDenied } : {}),
       },
     });
 
@@ -1403,6 +1407,11 @@ export class StripeService extends PaymentProviderAbstract {
         billing: meta.billing,
         period: meta.period,
         uniqueId: meta.uniqueId,
+        // the Meta ids of the plan's checkout replace the sign-up's, and an
+        // opt-out from either one stays (no Meta event from the webhook)
+        ...(meta.fbc ? { fbc: meta.fbc } : {}),
+        ...(meta.fbp ? { fbp: meta.fbp } : {}),
+        ...(meta.adsDenied === '1' ? { adsDenied: '1' } : {}),
       },
     });
     await stripe.customers
@@ -2030,7 +2039,9 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   // Facebook pixel and PostHog events for the user who checked out the
-  // subscription. Never throws, tracking must not affect billing.
+  // subscription. Never throws, tracking must not affect billing. Nothing for
+  // a subscription marked adsDenied: ads measurement and analytics weren't
+  // allowed in that browser (tdw_consent).
   private async trackSubscription(
     metadata: Stripe.Metadata,
     eventId: string,
@@ -2038,8 +2049,8 @@ export class StripeService extends PaymentProviderAbstract {
     additional: Record<string, any>
   ) {
     try {
-      const { userId, fbc, fbp } = metadata || {};
-      if (!userId) {
+      const { userId, fbc, fbp, adsDenied } = metadata || {};
+      if (!userId || adsDenied === '1') {
         return;
       }
 

@@ -42,6 +42,13 @@ interface VariableContextInterface {
   recaptchaSiteKey?: string;
   termsUrl?: string;
   privacyUrl?: string;
+  // Tadween: the visitor is in the EEA, the UK or Switzerland, where ads
+  // measurement and analytics wait for the cookie banner's answer
+  consentRegion?: boolean;
+  // ads measurement and analytics may run (tdw_consent and the region)
+  trackingAllowed?: boolean;
+  // the root domain, for cookies shared with the landing site (tdw_consent)
+  cookieDomain?: string;
 }
 const VariableContext = createContext({
   stripeClient: '',
@@ -82,6 +89,9 @@ const VariableContext = createContext({
   recaptchaSiteKey: '',
   termsUrl: '',
   privacyUrl: '',
+  consentRegion: false,
+  trackingAllowed: false,
+  cookieDomain: '',
 } as VariableContextInterface);
 export const VariableContextComponent: FC<
   VariableContextInterface & {

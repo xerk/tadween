@@ -48,6 +48,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { FinishTrial } from '@gitroom/frontend/components/billing/finish.trial';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
+import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 
 // What each plan card compares at a glance, as on the plan step
 const CARD_ROWS = ['channels', 'posts', 'team', 'ai_images'];
@@ -115,6 +116,7 @@ export const MainBillingComponent: FC<{
   const toast = useToaster();
   const user = useUser();
   const dub = useDubClickId();
+  const { fbc, fbp } = useMetaCookies();
   const dialogs = useBillingDialogs();
   const events = useFireEvents();
   const router = useRouter();
@@ -263,6 +265,8 @@ export const MainBillingComponent: FC<{
             utm,
             billing: tier,
             ...(dub ? { dub } : {}),
+            ...(fbc ? { fbc } : {}),
+            ...(fbp ? { fbp } : {}),
           }),
         })
       ).json();
@@ -315,7 +319,7 @@ export const MainBillingComponent: FC<{
         })
       );
     },
-    [subscription, period, utm, dub, planFor]
+    [subscription, period, utm, dub, fbc, fbp, planFor]
   );
 
   if (user?.isLifetime) {

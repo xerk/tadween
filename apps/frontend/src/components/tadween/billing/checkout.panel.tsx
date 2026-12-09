@@ -31,6 +31,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
+import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 import { PublicPlan } from '@gitroom/frontend/components/tadween/instance/instance.settings';
 import {
   Button,
@@ -81,6 +82,7 @@ export const waitForSubscription = async (
 const useCheckoutSession = (tier: string, period: BillingPeriod) => {
   const fetch = useFetch();
   const dub = useDubClickId();
+  const { fbc, fbp } = useMetaCookies();
   const load = useCallback(async () => {
     const res = await fetch('/billing/embedded', {
       method: 'POST',
@@ -88,6 +90,8 @@ const useCheckoutSession = (tier: string, period: BillingPeriod) => {
         billing: tier,
         period,
         ...(dub ? { dub } : {}),
+        ...(fbc ? { fbc } : {}),
+        ...(fbp ? { fbp } : {}),
       }),
     });
     if (!res.ok) {
@@ -101,7 +105,7 @@ const useCheckoutSession = (tier: string, period: BillingPeriod) => {
       // saves a card for that trial (setup mode), nothing is charged
       trialEnd?: string | null;
     };
-  }, [tier, period, dub]);
+  }, [tier, period, dub, fbc, fbp]);
   return useSWR(`/billing/embedded/${tier}/${period}`, load, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,

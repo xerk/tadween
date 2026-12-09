@@ -42,7 +42,10 @@ import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
-import { applyTrackCookies } from '@gitroom/nestjs-libraries/track/track.cookies';
+import {
+  adTrackingAllowed,
+  applyTrackCookies,
+} from '@gitroom/nestjs-libraries/track/track.cookies';
 import {
   AuthorizationActions,
   Sections,
@@ -554,6 +557,15 @@ export class UsersController {
     @Body()
     body: { tt: TrackEnum; fbclid: string; additional: Record<string, any> }
   ) {
+    // ads measurement refused, or not accepted yet in the consent region: no
+    // cookies and no Conversions API event
+    if (!adTrackingAllowed(req)) {
+      res.status(200).json({
+        track: null,
+      });
+      return;
+    }
+
     const { uniqueId, fbc, fbp } = applyTrackCookies(req, res, body.fbclid);
     this._trackService
       .track(

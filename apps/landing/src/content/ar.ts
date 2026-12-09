@@ -1,4 +1,4 @@
-import { LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { COOKIE_SETTINGS_HREF, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
 import { compareAr } from './compare.ar';
@@ -467,10 +467,18 @@ export const ar: Dict = {
           { href: '/ar/refund', label: 'سياسة الاسترداد' },
           { href: '/ar/delete-account', label: 'حذف الحساب' },
           { href: '/ar/contact', label: 'تواصل معنا' },
+          { href: COOKIE_SETTINGS_HREF, label: 'إعدادات ملفات تعريف الارتباط', role: 'button' },
         ],
       },
     ],
     profileLabel: 'تدوين على {network}',
     copyright: '© 2026 تدوين، أحد منتجات {company}.',
+  },
+  consent: {
+    text: 'نستخدم ملفات تعريف الارتباط لقياس إعلاناتنا ومعرفة كيف يُستخدم تدوين. يمكنك قبولها أو رفضها.',
+    accept: 'قبول',
+    reject: 'رفض',
+    privacy: 'سياسة الخصوصية',
+    settings: 'إعدادات ملفات تعريف الارتباط',
   },
 };

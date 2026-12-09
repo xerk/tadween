@@ -30,6 +30,7 @@ import {
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
 import {
   AuthorizationActions,
   Sections,
@@ -58,6 +59,17 @@ export class BillingController {
   // default when it has none) handles the action.
   private provider(org: Organization) {
     return this._paymentService.getProviderForOrganization(org.id, 'web');
+  }
+
+  // The Meta cookies (fbc / fbp) go to the Stripe metadata, for the webhook's
+  // Conversions API events, only when ads measurement is allowed; otherwise
+  // the subscription is marked adsDenied, whatever the client sent
+  private withAllowedAdIds(req: Request, body: BillingSubscribeDto) {
+    if (adTrackingAllowed(req)) {
+      return body;
+    }
+    const { fbc, fbp, ...rest } = body;
+    return { ...rest, adsDenied: '1' } as BillingSubscribeDto;
   }
 
   private async assertNoOtherSubscribedAccount(user: User) {
@@ -131,7 +143,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }
@@ -154,7 +166,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }
@@ -196,7 +208,7 @@ export class BillingController {
       uniqueId,
       org.id,
       user.id,
-      body,
+      this.withAllowedAdIds(req, body),
       org.allowTrial
     );
   }
@@ -291,18 +303,22 @@ export class BillingController {
   async cancel(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
-    @Body() body: { feedback: string }
+    @Body() body: { feedback: string },
+    @Req() req: Request
   ) {
     const result = await (await this.provider(org)).setToCancel(org.id);
 
     if (result.cancel_at) {
-      // churn in the PostHog funnel: ids only, never the feedback text
-      this._trackService
-        .capture(user.id, 'subscription_cancel_requested', {
-          organization_id: org.id,
-          has_feedback: !!body?.feedback,
-        })
-        .catch((err) => {});
+      // churn in the PostHog funnel: ids only, never the feedback text, and
+      // only where analytics is allowed (tdw_consent)
+      if (adTrackingAllowed(req)) {
+        this._trackService
+          .capture(user.id, 'subscription_cancel_requested', {
+            organization_id: org.id,
+            has_feedback: !!body?.feedback,
+          })
+          .catch((err) => {});
+      }
       // Tadween: to the team's inbox (never no-reply); replies reach the customer
       await this._notificationService.sendSupportTemplate(
         'subscriptionCancelled',

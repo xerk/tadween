@@ -2,8 +2,48 @@ import { Request, Response } from 'express';
 import { randomInt } from 'crypto';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
+import {
+  CONSENT_COOKIE,
+  countryFromHeaders,
+  isConsentRegion,
+  trackingAllowed,
+} from '@gitroom/helpers/utils/tracking.consent';
 
 const DAY = 1000 * 60 * 60 * 24;
+
+// Whether this browser may get the Meta cookies and Conversions API events:
+// the visitor accepted (tdw_consent), or never chose and is outside the
+// consent region (the EEA, the UK and Switzerland). Cloudflare sends the
+// country to the origin in cf-ipcountry.
+export const adTrackingAllowed = (req: Request) =>
+  trackingAllowed(
+    req?.cookies?.[CONSENT_COOKIE],
+    isConsentRegion(countryFromHeaders((name) => req?.headers?.[name]))
+  );
+
+export type AdTrackingIds = Partial<
+  Pick<BillingSubscribeDto, 'fbc' | 'fbp' | 'adsDenied'>
+>;
+
+// What a sign-up's trial saves on the Stripe subscription for the webhook's
+// Meta events: this browser's _fbc / _fbp when ads measurement is allowed,
+// else the opt-out marker (adsDenied), so the webhook sends nothing
+export const adTrackingIds = (req: Request): AdTrackingIds => {
+  if (!adTrackingAllowed(req)) {
+    return { adsDenied: '1' };
+  }
+  // the same limit as a checkout's: longer doesn't fit Stripe metadata
+  const cookie = (name: string) => {
+    const value = req?.cookies?.[name];
+    return typeof value === 'string' && value && value.length <= 500
+      ? value
+      : undefined;
+  };
+  const fbc = cookie('_fbc');
+  const fbp = cookie('_fbp');
+  return { ...(fbc ? { fbc } : {}), ...(fbp ? { fbp } : {}) };
+};
 
 const cookieOptions = (expiresInDays: number, httpOnly: boolean) => ({
   domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),

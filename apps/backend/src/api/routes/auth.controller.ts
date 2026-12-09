@@ -28,6 +28,7 @@ import { Provider } from '@prisma/client';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import * as Sentry from '@sentry/nestjs';
 import { FarcasterProvider } from '@gitroom/nestjs-libraries/integrations/social/farcaster.provider';
+import { adTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 
 @ApiTags('Auth')
 @Controller('/auth')
@@ -67,7 +68,9 @@ export class AuthController {
         // Tadween: the app language (i18next cookie, or the browser's) for emails
         req?.cookies?.i18next ||
           req?.headers?.['accept-language']?.split(',')[0] ||
-          undefined
+          undefined,
+        // the Meta ids for the sign-up's trial, or the opt-out (tdw_consent)
+        adTrackingIds(req)
       );
 
       const activationRequired =
@@ -136,12 +139,15 @@ export class AuthController {
         req?.cookies?.org
       );
 
+      // a sign-in with a provider can create the account (and its trial)
       const { jwt, addedOrg } = await this._authService.routeAuth(
         body.provider,
         body,
         ip,
         userAgent,
-        getOrgFromCookie
+        getOrgFromCookie,
+        undefined,
+        adTrackingIds(req)
       );
 
       response.cookie('auth', jwt, {

@@ -17,7 +17,10 @@ import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
 import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import { Request, Response } from 'express';
-import { applyTrackCookies } from '@gitroom/nestjs-libraries/track/track.cookies';
+import {
+  adTrackingAllowed,
+  applyTrackCookies,
+} from '@gitroom/nestjs-libraries/track/track.cookies';
 import { AgentGraphInsertService } from '@gitroom/nestjs-libraries/agent/agent.graph.insert.service';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
@@ -116,6 +119,15 @@ export class PublicController {
     @Body()
     body: { fbclid?: string; tt: TrackEnum; additional: Record<string, any> }
   ) {
+    // ads measurement refused, or not accepted yet in the consent region: no
+    // cookies and no Conversions API event
+    if (!adTrackingAllowed(req)) {
+      res.status(200).json({
+        track: null,
+      });
+      return;
+    }
+
     const { uniqueId, fbc, fbp } = applyTrackCookies(req, res, body.fbclid);
     this._trackService
       .track(

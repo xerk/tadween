@@ -27,6 +27,14 @@ import {
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import Script from 'next/script';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
+import { ConsentBanner } from '@gitroom/frontend/components/layout/consent.banner';
+import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  CONSENT_COOKIE,
+  countryFromHeaders,
+  isConsentRegion,
+  trackingAllowed,
+} from '@gitroom/helpers/utils/tracking.consent';
 
 
 // DataFast site: DATAFAST_DOMAIN, else this instance's host (was postiz.com)
@@ -42,11 +50,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // Tadween: Stripe keys and the payments switch in /admin
   const billingEnabled = await paymentsEnabledServerSide();
   const cookieStore = await cookies();
+  const headerList = await headers();
   // no cookie yet (first visit): proxy.ts detected the language from the country / browser
   const language =
     cookieStore.get(cookieName)?.value ||
-    (await headers()).get(headerName) ||
+    headerList.get(headerName) ||
     fallbackLng;
+  // Tadween: in the EEA, the UK and Switzerland, ads measurement and
+  // analytics wait for the cookie banner's answer (tdw_consent)
+  const consentRegion = isConsentRegion(
+    countryFromHeaders((name) => headerList.get(name))
+  );
   // Tadween: analytics only report to accounts configured here, never to
   // Postiz's (it used to send to the postiz.com Plausible site whenever Stripe
   // was on).
@@ -114,6 +128,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           recaptchaSiteKey={process.env.RECAPTCHA_SITE_KEY || ''}
           termsUrl={process.env.NEXT_PUBLIC_TERMS_URL || ''}
           privacyUrl={process.env.NEXT_PUBLIC_PRIVACY_URL || ''}
+          consentRegion={consentRegion}
+          trackingAllowed={trackingAllowed(
+            cookieStore.get(CONSENT_COOKIE)?.value,
+            consentRegion
+          )}
+          cookieDomain={getCookieUrlFromDomain(process.env.FRONTEND_URL!)}
           mediaProcessing={
             process.env.STORAGE_PROVIDER === 'cloudflare' &&
             !!process.env.RUNPOD_API_KEY &&
@@ -134,6 +154,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <DubAnalytics />
             <FacebookComponent />
             <GoogleTagManagerComponent gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
+            <ConsentBanner />
             <Plausible domain={plausibleDomain}>
               <PHProvider
                 phkey={process.env.NEXT_PUBLIC_POSTHOG_KEY}

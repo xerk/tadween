@@ -27,4 +27,10 @@ export class BillingSubscribeDto {
     typeof value === 'string' && value.length <= 500 ? value : undefined
   )
   fbp: string;
+
+  // '1' when ads measurement isn't allowed for this browser (tdw_consent):
+  // the server sets it (BillingController), a client can only ask for it.
+  // Saved on the subscription, so the webhook sends Meta and PostHog nothing.
+  @Transform(({ value }) => (value === '1' || value === true ? '1' : undefined))
+  adsDenied?: '1';
 }

@@ -1,8 +1,24 @@
 'use client';
 
 import Script from 'next/script';
+import { getCookie } from 'react-use-cookie';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
+
+// The Meta cookies (_fbc / _fbp) for a checkout, saved on the subscription so
+// the Stripe webhook's Conversions API events match this browser. None unless
+// ads measurement is allowed (the cookie banner).
+export const useMetaCookies = () => {
+  const { trackingAllowed } = useVariables();
+  if (!trackingAllowed) {
+    return { fbc: '', fbp: '' };
+  }
+  return { fbc: getCookie('_fbc'), fbp: getCookie('_fbp') };
+};
+
 export const FacebookComponent = () => {
-  if (!process.env.NEXT_PUBLIC_FACEBOOK_PIXEL) {
+  const { trackingAllowed } = useVariables();
+  // ads measurement refused, or not accepted yet in the consent region
+  if (!process.env.NEXT_PUBLIC_FACEBOOK_PIXEL || !trackingAllowed) {
     return null;
   }
   return (

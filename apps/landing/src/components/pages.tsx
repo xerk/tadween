@@ -488,7 +488,7 @@ function channelFaq(t: Dict, facts: ChannelFacts, copy: ChannelCopy) {
   const p = t.channels.page;
   const fill = fillChannel(t, facts);
   return [
-    { title: fill(p.limitQ), content: [fill(p.limitA), copy.limitNote].filter(Boolean).join(' ') },
+    { title: fill(copy.limitQ ?? p.limitQ), content: [fill(p.limitA), copy.limitNote].filter(Boolean).join(' ') },
     { title: fill(p.scheduleQ), content: fill(p.scheduleA) },
     ...copy.faq,
   ];
@@ -506,6 +506,12 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
   // several list it).
   const guide = GUIDES.find((g) => g.channels?.includes(slug) && g.lang === t.lang);
   const fill = fillChannel(t, facts);
+  // "{agent}", "{claude}" and "{chatgpt}" in the shared reasons link to those pages.
+  const agentLinks = {
+    agent: <a href={localePath(t.lang, PATHS.agent)}>{p.agentName}</a>,
+    claude: <a href={localePath(t.lang, clientPath('claude'))} lang="en" dir="ltr">Claude</a>,
+    chatgpt: <a href={localePath(t.lang, clientPath('chatgpt'))} lang="en" dir="ltr">ChatGPT</a>,
+  };
   return (
     <Shell t={t} path={channelPath(slug)} jsonLd={[faqPage(faq), trailLd(crumbs)]}>
       <PageHead
@@ -524,11 +530,13 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
       {CHANNEL_SHOT_SLUGS.has(slug) ? (
         <section className="pz-sec is-tight" aria-labelledby="preview-title">
           <div className="pz-container is-wide">
-            <div className="pz-stage pz-zoomable" data-reveal data-parallax>
+            {/* The first screen's largest picture (Largest Contentful Paint): loaded first and
+                painted at once, so it doesn't fade in on scroll like the sections below it. */}
+            <div className="pz-stage pz-zoomable" data-parallax>
               <figure className="pz-shot is-bare">
                 <div className="pz-shot-zoom">
                   {(['light', 'dark'] as const).map((theme) => (
-                    <img key={theme} className={`is-${theme}`} src={channelShotSrc(slug, t.lang, theme)} width={CHANNEL_SHOT.w} height={CHANNEL_SHOT.h} alt={fill(p.previewTitle)} loading="lazy" decoding="async" />
+                    <img key={theme} className={`is-${theme}`} src={channelShotSrc(slug, t.lang, theme)} width={CHANNEL_SHOT.w} height={CHANNEL_SHOT.h} alt={fill(p.previewTitle)} loading="eager" fetchPriority="high" decoding="async" />
                   ))}
                 </div>
               </figure>
@@ -599,7 +607,7 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
                   <Icon name={f.icon} size={18} />
                   {f.title}
                 </strong>
-                <p>{f.body}</p>
+                <p>{fillAll(f.body, agentLinks)}</p>
               </li>
             ))}
           </ul>
@@ -626,7 +634,7 @@ export function ChannelPage({ t, slug }: { t: Dict; slug: string }) {
           </p>
         </div>
       </section>
-      <CTA t={t} title={fill(p.ctaTitle)} body={fill(p.ctaBody)} />
+      <CTA t={t} title={fill(copy.ctaTitle ?? p.ctaTitle)} body={fill(p.ctaBody)} />
     </Shell>
   );
 }

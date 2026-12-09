@@ -10,7 +10,7 @@ export const channelsEn: ChannelsDict = {
       'Schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube, with the real limits for each, plus 25+ more networks from the same calendar.',
   },
   index: {
-    title: 'One calendar for the networks that matter',
+    title: 'Schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube',
     sub: 'Tadween is built around five networks. Each has a page with what you can schedule there and the limits Tadween checks before it publishes.',
     focus: {
       title: 'Focus networks',
@@ -36,8 +36,9 @@ export const channelsEn: ChannelsDict = {
       { icon: 'calendar-days', title: 'One calendar', body: 'Day, week and month views and a board, with every channel side by side. Drag a post to move it.' },
       { icon: 'circle-check', title: 'Checked before it goes', body: 'Tadween counts characters for each channel and lists anything the network would refuse before the post is due.' },
       { icon: 'users', title: 'Your team and clients', body: 'Invite teammates, keep each client under their own customer and share a preview link for feedback.' },
-      { icon: 'sparkles', title: 'An agent that can post', body: 'Ask the Tadween agent, Claude or ChatGPT to draft and schedule it for you.' },
+      { icon: 'sparkles', title: 'An agent that can post', body: 'Ask the {agent}, {claude} or {chatgpt} to draft and schedule it for you.' },
     ],
+    agentName: 'Tadween agent',
     previewTitle: 'Your {name} post, in the composer',
     previewSub: 'Write once for every channel, then open {name} to give it its own text and media and see the preview.',
     faqTitle: 'Questions',
@@ -51,7 +52,7 @@ export const channelsEn: ChannelsDict = {
   },
   items: {
     linkedin: {
-      title: 'LinkedIn post scheduler for your profile | Tadween',
+      title: 'Schedule LinkedIn posts for your profile | Tadween',
       description:
         'Schedule LinkedIn posts for your personal profile: 3,000 characters, images, video and document carousels, a first comment and an exact preview.',
       h1: 'Schedule LinkedIn posts for your profile',
@@ -70,10 +71,12 @@ export const channelsEn: ChannelsDict = {
       sample: 'We hired our first 10 engineers in Cairo in 90 days.\n\nThree things made it work, and none of them was a recruiter.',
     },
     'linkedin-page': {
-      title: 'LinkedIn company page scheduler | Tadween',
+      title: 'Schedule LinkedIn company page posts | Tadween',
       description:
         'Schedule posts to every LinkedIn company page you admin: 3,000 characters, images, video and carousels, first comments, and auto-repost when a post takes off.',
       h1: 'Schedule posts to your LinkedIn company pages',
+      limitQ: 'What is the character limit for a LinkedIn company page post?',
+      ctaTitle: 'Schedule your next company page post today.',
       intro: 'Connect every page you admin, then post to one or many at once. Your profile and your pages share one calendar, so the brand and the founder never post over each other.',
       formats: ['Text posts', 'Images or one video', 'Document carousels from two or more images', 'A first comment, posted right after', 'Auto-repost or auto-comment once a post passes a number of likes'],
       media: 'A video must be the only attachment. A carousel needs two or more pictures and no video.',
@@ -89,7 +92,7 @@ export const channelsEn: ChannelsDict = {
       sample: 'Studio Nile is hiring two product designers in Cairo.\n\nRemote-friendly, Arabic and English. Details in the first comment.',
     },
     instagram: {
-      title: 'Instagram post, reel and story scheduler | Tadween',
+      title: 'Schedule Instagram posts, reels and stories | Tadween',
       description:
         'Schedule Instagram posts, carousels, reels and stories for business and creator accounts: 2,200-character captions, collaborators and a first comment.',
       h1: 'Schedule Instagram posts, reels and stories',
@@ -108,10 +111,10 @@ export const channelsEn: ChannelsDict = {
       sample: 'Behind the scenes at Studio Nile: hiring week.',
     },
     facebook: {
-      title: 'Facebook page post and reel scheduler | Tadween',
+      title: 'Schedule Facebook posts and reels to your pages | Tadween',
       description:
-        'Schedule posts, reels and stories to the Facebook pages you manage: long text, photos or a video with a title, and follow-up comments, from one calendar.',
-      h1: 'Schedule posts and reels to your Facebook pages',
+        'Schedule Facebook posts, reels and stories to the pages you manage: long text, photos or a video with a title, and follow-up comments, from one calendar.',
+      h1: 'Schedule Facebook posts and reels to your pages',
       intro: 'Connect the pages you manage and post text, photos, video and stories on the same calendar as your other networks.',
       formats: ['Text posts', 'Photos', 'Video, with an optional title', 'Stories (each picture or video becomes its own story)', 'Follow-up comments'],
       media: 'Posts can be text only, or carry photos or a video. A story needs at least one picture or video.',
@@ -128,7 +131,7 @@ export const channelsEn: ChannelsDict = {
       sample: 'We’re hiring in Cairo. Two product designers, Arabic and English. Apply by the end of the month.',
     },
     threads: {
-      title: 'Threads post scheduler | Tadween',
+      title: 'Threads scheduler: schedule posts and threads | Tadween',
       description:
         'Schedule Threads posts and multi-post threads: 500 characters per post, text, pictures, video or carousels, with each reply published under the part before it.',
       h1: 'Schedule posts and threads on Threads',
@@ -146,14 +149,16 @@ export const channelsEn: ChannelsDict = {
       ],
     },
     youtube: {
-      title: 'YouTube video and Shorts scheduler | Tadween',
+      title: 'Schedule YouTube videos and Shorts | Tadween',
       description:
-        'Schedule YouTube videos and Shorts with a title, a description up to 5,000 characters, tags, a custom thumbnail and public, private or unlisted visibility.',
+        'Schedule YouTube videos and Shorts with a title, a 5,000-character description, tags, a custom thumbnail and public, private or unlisted visibility.',
       h1: 'Schedule YouTube videos and Shorts',
       intro: 'Upload the video once, give it a title, tags and a thumbnail, choose who can see it, and Tadween publishes it at the hour you pick, on the same calendar as your other posts.',
       formats: ['One video per post', 'A title, up to 100 characters', 'Public, private or unlisted', 'Tags, up to 500 characters in total', 'A custom thumbnail (JPEG or PNG)', 'Made for kids: yes or no'],
       media: 'Every YouTube post is exactly one MP4 video. Text-only posts and pictures can’t be posted to YouTube.',
       limitNote: 'The 5,000 characters are the video description. The title is set separately and can be up to 100 characters.',
+      limitQ: 'How long can a YouTube video description be?',
+      ctaTitle: 'Schedule your next YouTube video today.',
       features: [
         { title: 'Everything YouTube asks for', body: 'Title, visibility, tags, thumbnail and the made-for-kids choice are part of the post, so the upload doesn’t stop halfway.' },
         { title: 'Uploads that don’t double', body: 'If an upload is interrupted, Tadween asks YouTube how far it got before trying again, so the same video isn’t uploaded twice.' },

@@ -1,14 +1,17 @@
 import type { Dict } from '@/content/types';
 import { SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
-import { PATHS, clientPath, localePath } from '@/lib/routes';
+import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import { AI_CLIENTS } from '@/lib/aiClients';
+import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS } from '@/lib/channels';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { NavController } from './NavController';
+import { networkName } from './sections';
 import { ThemeToggle } from './ThemeToggle';
 
-/** The site bar: logo, the four main pages (AI agent opens a small menu of the AI tool
-    pages, with their marks), the language switch, theme, sign in and trial.
+/** The site bar: logo, the four main pages (Channels opens a menu of every network, in
+    three columns; AI agent a small menu of the AI tool pages, with their marks), the
+    language switch, theme, sign in and trial.
     Below 960px the links move into a sheet that the menu button opens (NavController).
     `altHref` is the same page in the other language (its home page when this page has no
     twin); `current` is this page's path. */
@@ -22,6 +25,14 @@ export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; 
     { href: lp(PATHS.pricing), label: t.nav.pricing },
   ];
   const clients = AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), name: c.name, logo: c.logo }));
+  // Every network the Channels page lists, in its order: those with a page link to it, the
+  // others to their tile on the overview (the ones listed by name only, to their group).
+  const pageNets = CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), name: networkName(t, c.slug), icon: c.icon, brand: false }));
+  const nets = [
+    ...pageNets,
+    ...OTHER_CHANNELS.map((c) => ({ href: `${lp(PATHS.channels)}#${c.slug}`, name: networkName(t, c.slug), icon: c.icon, brand: false })),
+    ...MORE_CHANNELS.map((c) => ({ href: `${lp(PATHS.channels)}#g-more`, name: c.name, icon: c.icon, brand: true })),
+  ];
 
   return (
     <header className="pz-nav" data-nav>
@@ -30,7 +41,36 @@ export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; 
         <nav aria-label={t.nav.label}>
           <ul className="pz-nav-links">
             {links.map((l) =>
-              l.href === lp(PATHS.agent) ? (
+              l.href === lp(PATHS.channels) ? (
+                <li key={l.href} className="pz-nav-dd">
+                  <a className="pz-nav-link" href={l.href} aria-current={here(l.href)} aria-haspopup="true">
+                    {l.label}
+                    <Icon name="chevron-down" size={14} />
+                  </a>
+                  <div className="pz-nav-menu is-mega">
+                    <ul>
+                      {nets.map((n) => (
+                        <li key={n.href + n.name}>
+                          <a href={n.href} aria-current={here(n.href)}>
+                            <img src={n.icon} width={24} height={24} alt="" loading="lazy" />
+                            {n.brand ? (
+                              <span lang="en" dir="ltr">
+                                {n.name}
+                              </span>
+                            ) : (
+                              n.name
+                            )}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <a className="pz-nav-mega-all" href={l.href}>
+                      {t.nav.allChannels}
+                      <Icon name="arrow-right" size={14} className="pz-flip-rtl" />
+                    </a>
+                  </div>
+                </li>
+              ) : l.href === lp(PATHS.agent) ? (
                 <li key={l.href} className="pz-nav-dd">
                   <a className="pz-nav-link" href={l.href} aria-current={here(l.href) ?? (clients.some((c) => current === c.href) ? 'true' : undefined)} aria-haspopup="true">
                     {l.label}
@@ -97,7 +137,14 @@ export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; 
                     <span lang="en" dir="ltr">{c.name}</span>
                   </a>
                 ))
-              : null}
+              : l.href === lp(PATHS.channels)
+                ? pageNets.map((n) => (
+                    <a key={n.href} className="pz-sheet-sub" href={n.href} aria-current={here(n.href)}>
+                      <img src={n.icon} width={18} height={18} alt="" />
+                      {n.name}
+                    </a>
+                  ))
+                : null}
           </div>
         ))}
         <div className="pz-sheet-cta">

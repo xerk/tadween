@@ -122,15 +122,19 @@ const Thinking: FC = () => {
   );
 };
 
+type RunStatus = 'thinking' | 'writing' | 'stopped';
+
 /* Composer: text, attachments, channels, send / stop */
 const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }) => {
   const t = useT();
   const { selected, draft } = useAgentWorkspace();
-  const { interrupt } = useCopilotChatInternal();
+  const { interrupt, messages } = useCopilotChatInternal();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const [text, setText] = useState('');
   const [media, setMedia] = useState<{ path: string; id: string }[]>([]);
   const [composing, setComposing] = useState(false);
+  const [stopped, setStopped] = useState(false);
 
   // a suggested prompt fills the composer; the user edits and sends it
   useEffect(() => {
@@ -140,6 +144,46 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
     }
   }, [draft.at]);
 
+  // The textarea sizes itself (upstream AutoResizingTextarea); the box around
+  // it follows on a spring (agent.scss, .tdw-ag-field), so new lines and
+  // cleared ones don't jump the composer
+  useEffect(() => {
+    const field = fieldRef.current;
+    const area = textareaRef.current;
+    if (!field || !area) return;
+    const observer = new ResizeObserver(() => {
+      field.style.height = `${area.offsetHeight}px`;
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+
+  // "Stopped" stays a moment after the user stops a reply
+  useEffect(() => {
+    if (!stopped) return;
+    const timer = setTimeout(() => setStopped(false), 1600);
+    return () => clearTimeout(timer);
+  }, [stopped]);
+
+  const last = messages?.[messages.length - 1];
+  const status: RunStatus | null = inProgress
+    ? last?.role === 'assistant' && last.content
+      ? 'writing'
+      : 'thinking'
+    : stopped
+    ? 'stopped'
+    : null;
+  // the last status stays rendered while the line fades out
+  const [shownStatus, setShownStatus] = useState<RunStatus | null>(status);
+  if (status && status !== shownStatus) {
+    setShownStatus(status);
+  }
+  const statusLabel: Record<RunStatus, string> = {
+    thinking: t('tdw_ag_thinking', 'Thinking…'),
+    writing: t('tdw_ag_writing', 'Writing…'),
+    stopped: t('tdw_ag_stopped', 'Stopped'),
+  };
+
   const canSend = !inProgress && !interrupt && text.trim().length > 0;
   const canStop = inProgress && !hideStopButton;
 
@@ -148,6 +192,14 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
     onSend(composeMessage(text, media, selected));
     setText('');
     setMedia([]);
+    setStopped(false);
+    textareaRef.current?.focus();
+  };
+
+  // the button turns back into a (disabled) Send, so focus goes back to the field
+  const stop = () => {
+    onStop?.();
+    setStopped(true);
     textareaRef.current?.focus();
   };
 
@@ -162,21 +214,23 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
           }
         }}
       >
-        <AutoResizingTextarea
-          ref={textareaRef}
-          placeholder={t('tdw_ag_placeholder', 'Ask the agent to draft, schedule or review posts…')}
-          maxRows={8}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onCompositionStart={() => setComposing(true)}
-          onCompositionEnd={() => setComposing(false)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !composing) {
-              e.preventDefault();
-              send();
-            }
-          }}
-        />
+        <div ref={fieldRef} className="tdw-ag-field">
+          <AutoResizingTextarea
+            ref={textareaRef}
+            placeholder={t('tdw_ag_placeholder', 'Ask the agent to draft, schedule or review posts…')}
+            maxRows={8}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={() => setComposing(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !composing) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+        </div>
         <div className="tdw-ag-composer-bar">
           <div className="tdw-ag-composer-media editor rm-bg">
             <MultiMediaComponent
@@ -192,17 +246,40 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
               onClose={() => {}}
             />
           </div>
-          <span className="flex-1" />
+          {/* what the reply is doing, beside the stop button; the live region for a run */}
+          <span
+            className={cx(
+              'tdw-ag-status',
+              status && 'is-on',
+              shownStatus && `is-${shownStatus}`
+            )}
+            aria-live="polite"
+          >
+            {shownStatus ? (
+              <>
+                <span className="tdw-ag-status-mark" aria-hidden="true" />
+                <span key={shownStatus} className="tdw-ag-status-label">
+                  {statusLabel[shownStatus]}
+                </span>
+              </>
+            ) : null}
+          </span>
+          {/* one button that morphs between send and stop, so focus stays on it */}
           <button
             type="button"
             className={cx('tdw-ag-send', canStop && 'is-stop')}
             disabled={!canSend && !canStop}
-            onClick={canStop ? onStop : send}
+            onClick={canStop ? stop : send}
             aria-label={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
             title={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
             data-copilotkit-in-progress={inProgress}
           >
-            {canStop ? <span className="tdw-ag-stop" /> : <Icon name="arrow-up" size={18} />}
+            <span className="tdw-ag-send-icon is-arrow" aria-hidden="true">
+              <Icon name="arrow-up" size={18} />
+            </span>
+            <span className="tdw-ag-send-icon is-square" aria-hidden="true">
+              <span className="tdw-ag-stop" />
+            </span>
           </button>
         </div>
       </div>

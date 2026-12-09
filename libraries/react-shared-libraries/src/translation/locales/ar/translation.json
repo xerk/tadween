@@ -1804,6 +1804,8 @@
   "tdw_ag_placeholder": "اطلب من الوكيل كتابة منشور أو جدولته أو مراجعته…",
   "tdw_ag_stop": "إيقاف",
   "tdw_ag_send": "إرسال",
+  "tdw_ag_writing": "يكتب…",
+  "tdw_ag_stopped": "تم الإيقاف",
   "tdw_ag_composer_note": "Enter للإرسال، وShift + Enter لسطر جديد. يسألك الوكيل قبل أن يجدول أي شيء.",
   "tdw_ag_chats": "المحادثات",
   "tdw_ag_new_chat": "محادثة جديدة",

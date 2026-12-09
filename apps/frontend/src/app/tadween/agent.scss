@@ -9,6 +9,17 @@
 @keyframes tdw-ag-in {
   from { opacity: 0; transform: translateY(6px); }
 }
+// the status dot's pulse and its label's shimmer
+@keyframes tdw-ag-shine {
+  to { background-position: -200% 0; }
+}
+@keyframes tdw-ag-pulse {
+  50% { opacity: 0.5; transform: scale(0.55); }
+}
+// a status label swapping in place (Animate UI's transition.swap with blur.icon)
+@keyframes tdw-ag-swap {
+  from { opacity: 0; filter: blur(2px); }
+}
 @keyframes tdw-ag-dot {
   0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-3px); }
@@ -21,6 +32,16 @@
   min-height: 0;
   background: var(--background);
   color: var(--foreground);
+  // Composer springs (stiffness/damping, mass 1), from the approved motion
+  // prototype, sampled with Animate UI's toCssTiming
+  // (.claude/skills/animate-ui/scripts/css-timing.mjs). One stray sample the
+  // sampler wrote as a bare 1 mid-curve (in morph) is smoothed to its neighbours.
+  //   morph   520/30, 500ms: the send button turning into stop and back
+  //   field   420/34, 450ms: the composer following the textarea's height
+  //   status  380/30, 500ms: the run's status line coming in
+  --tdw-ease-ag-morph: linear(0, 0.0244, 0.0877, 0.1766, 0.2803, 0.3901, 0.4993, 0.6029, 0.6976, 0.7814, 0.8533, 0.913, 0.961, 0.9981, 1.0256, 1.0446, 1.0565, 1.0627, 1.0643, 1.0625, 1.0583, 1.0525, 1.0458, 1.0387, 1.0317, 1.0251, 1.019, 1.0137, 1.0091, 1.0053, 1.0023, 1, 0.9982, 0.9971, 0.9963, 0.9959, 0.9959, 0.996, 0.9963, 0.9967, 0.9971, 0.9975, 0.998, 0.9984, 0.9988, 0.9991, 0.9994, 0.9997, 1, 1);
+  --tdw-ease-ag-field: linear(0, 0.0196, 0.0696, 0.1394, 0.2205, 0.3065, 0.393, 0.4765, 0.5548, 0.6266, 0.6911, 0.7481, 0.7976, 0.8401, 0.876, 0.906, 0.9306, 0.9506, 0.9665, 0.979, 0.9886, 0.9958, 1.001, 1.0047, 1.0071, 1.0085, 1.0092, 1.0094, 1.0092, 1.0087, 1.008, 1.0072, 1.0064, 1.0056, 1.0048, 1.0041, 1.0034, 1.0028, 1.0023, 1.0018, 1.0014, 1.0011, 1.0008, 1, 1);
+  --tdw-ease-ag-status: linear(0, 0.0179, 0.0644, 0.1304, 0.2086, 0.293, 0.3792, 0.4637, 0.5442, 0.6189, 0.6869, 0.7476, 0.8009, 0.8468, 0.8859, 0.9185, 0.9453, 0.9669, 0.9839, 0.997, 1.0067, 1.0137, 1.0183, 1.0211, 1.0224, 1.0227, 1.0221, 1.0209, 1.0193, 1.0175, 1.0155, 1.0136, 1.0117, 1.0099, 1.0082, 1.0067, 1.0054, 1.0042, 1.0032, 1.0024, 1.0017, 1.0011, 1.0006, 1.0003, 1, 1, 1, 1, 1, 1);
 }
 
 // ── Channels (panel and phone sheet) ──────────────────────────────────────────
@@ -319,17 +340,61 @@
       &:focus, &:focus-visible { outline: none !important; box-shadow: none; border: 0; }
     }
   }
+  // The textarea sizes itself (upstream); this box follows its height on a spring
+  // (Composer sets it from a ResizeObserver). The textarea sits at the bottom, so
+  // the line being typed is never the one clipped while the box catches up.
+  .tdw-ag-field {
+    display: flex; flex-direction: column; justify-content: flex-end; overflow: clip;
+    transition: height 450ms var(--tdw-ease-ag-field);
+    > textarea { flex: none; }
+  }
   .tdw-ag-composer-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: default; }
   .tdw-ag-composer-media { min-width: 0; max-width: 100%; }
+  // what the reply is doing, beside the stop button; rises in, and the label swaps in place
+  .tdw-ag-status {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted-foreground);
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity 200ms ease, transform 500ms var(--tdw-ease-ag-status), visibility 0s linear 200ms;
+    &.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms ease, transform 500ms var(--tdw-ease-ag-status), visibility 0s; }
+  }
+  .tdw-ag-status-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); transition: background-color 250ms ease; }
+  .tdw-ag-status-label {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    animation: tdw-ag-swap 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .tdw-ag-status.is-on:is(.is-thinking, .is-writing) {
+    .tdw-ag-status-mark { animation: tdw-ag-pulse 1s ease-in-out infinite; }
+    .tdw-ag-status-label {
+      background: linear-gradient(90deg, var(--muted-foreground) 20%, var(--foreground) 50%, var(--muted-foreground) 80%) 0 0 / 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: tdw-ag-swap 150ms cubic-bezier(0.23, 1, 0.32, 1) both, tdw-ag-shine 1.4s linear infinite;
+    }
+  }
+  html[dir='rtl'] & .tdw-ag-status.is-on:is(.is-thinking, .is-writing) .tdw-ag-status-label { animation-direction: normal, reverse; }
+  .tdw-ag-status.is-stopped {
+    .tdw-ag-status-mark { background: var(--muted-foreground); }
+    .tdw-ag-status-label { color: var(--foreground); }
+  }
+  // one button for send and stop: the arrow turns away as the square pops in, and back
   .tdw-ag-send {
-    display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%;
     background: var(--tdw-primary-strong); color: #fff; cursor: pointer;
     transition: transform 160ms var(--ease-spring), background-color 160ms ease, opacity 160ms ease;
     &:hover:not(:disabled) { filter: brightness(1.08); }
     &:active:not(:disabled) { transform: scale(0.94); }
     &:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
     &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-    &.is-stop { background: var(--foreground); color: var(--background); }
+  }
+  // the leaving glyph fades well before the spring's overshoot would turn its scale negative
+  .tdw-ag-send-icon {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    transition: transform 500ms var(--tdw-ease-ag-morph), opacity 150ms ease;
+    &.is-square { opacity: 0; transform: scale(0); }
+  }
+  .tdw-ag-send.is-stop .tdw-ag-send-icon {
+    &.is-arrow { opacity: 0; transform: scale(0) rotate(90deg); }
+    &.is-square { opacity: 1; transform: none; }
   }
   .tdw-ag-stop { width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
   .tdw-ag-composer-note { margin: 8px 0 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }

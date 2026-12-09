@@ -1801,6 +1801,8 @@
   "tdw_ag_placeholder": "Ask the agent to draft, schedule or review posts…",
   "tdw_ag_stop": "Stop",
   "tdw_ag_send": "Send",
+  "tdw_ag_writing": "Writing…",
+  "tdw_ag_stopped": "Stopped",
   "tdw_ag_composer_note": "Enter to send, Shift + Enter for a new line. The agent asks before it schedules anything.",
   "tdw_ag_chats": "Chats",
   "tdw_ag_new_chat": "New chat",

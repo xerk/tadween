@@ -159,7 +159,7 @@ export const en: Dict = {
       { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews, with punctuation and numbers where readers expect them. The app itself is in English and Arabic.' },
       { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list posts and add media. It can’t delete posts.' },
       { title: 'Can my team and clients work in it?', content: 'Invite teammates, keep each client’s channels under their own customer, and send preview links so people can comment before a post goes out.' },
-      { title: 'Is there a free trial?', content: 'Every plan starts with seven days free, and prices are in US dollars.' },
+      { title: 'Is there a free trial?', content: 'Yes. Every paid plan starts with seven days free, and prices are in US dollars.' },
     ],
   },
   featuresIndex: {

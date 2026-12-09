@@ -341,7 +341,6 @@ export const en: Dict = {
       team: 'Team members',
       ai_writing: 'AI auto-complete and copilots',
       ai_images: 'AI credits per month',
-      picture_editor: 'Advanced picture editor',
       autopost: 'RSS auto-post',
       public_api: 'Public API · MCP · AI agent',
       webhooks: 'Webhooks',

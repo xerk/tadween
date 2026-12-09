@@ -128,8 +128,6 @@ const featureText = (item: PlanFeatureItem) => {
       return 'AI auto-complete and copilots';
     case 'ai_images':
       return `${count('AI image', 'AI images')} per month`;
-    case 'picture_editor':
-      return 'Advanced picture editor';
     case 'autopost':
       return 'RSS auto-post';
     case 'public_api':
@@ -160,9 +158,6 @@ const featureItemsFor = (
     if (values.image_generator) {
       items.push({ key: 'ai_images', value: plan.aiCredits });
     }
-  }
-  if (on.media) {
-    items.push({ key: 'picture_editor' });
   }
   if (values.autoPost && on.autopost) {
     items.push({ key: 'autopost' });

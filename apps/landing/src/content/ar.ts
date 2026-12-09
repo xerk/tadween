@@ -342,7 +342,6 @@ export const ar: Dict = {
       team: 'أعضاء الفريق',
       ai_writing: 'إكمال تلقائي ومساعدون بالذكاء الاصطناعي',
       ai_images: 'أرصدة الذكاء الاصطناعي شهريًا',
-      picture_editor: 'محرر صور متقدم',
       autopost: 'نشر تلقائي من RSS',
       public_api: 'واجهة API عامة · MCP · وكيل ذكي',
       webhooks: 'Webhooks',

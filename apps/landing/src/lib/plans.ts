@@ -9,7 +9,7 @@ export interface FeatureItem {
 }
 
 /** The order the app lists them in, so the plans compare line by line. */
-export const FEATURE_KEYS = ['channels', 'posts', 'team', 'ai_writing', 'ai_images', 'picture_editor', 'autopost', 'public_api', 'webhooks'] as const;
+export const FEATURE_KEYS = ['channels', 'posts', 'team', 'ai_writing', 'ai_images', 'autopost', 'public_api', 'webhooks'] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 /** The lines every card shows, in this order, so the plans compare row by row; the other
     lines every plan has move to the "Every plan includes" strip. */
@@ -91,7 +91,6 @@ const defaultPlan = (
     { key: 'team', value: limits.team },
     { key: 'ai_writing' },
     { key: 'ai_images', value: limits.aiCredits },
-    { key: 'picture_editor' },
     { key: 'autopost' },
     { key: 'public_api' },
     ...(limits.webhooks ? [{ key: 'webhooks' as const, value: limits.webhooks }] : []),
@@ -108,7 +107,6 @@ function freePlanView(limits: { channels: number; members: number; aiCredits: nu
     { key: 'team', value: Math.max(0, limits.members - 1) },
   ];
   if (limits.aiCredits !== 0 && on('ai')) items.push({ key: 'ai_writing' }, { key: 'ai_images', value: limits.aiCredits });
-  if (on('media')) items.push({ key: 'picture_editor' });
   if (on('autopost')) items.push({ key: 'autopost' });
   if (on('publicApi')) items.push({ key: 'public_api' });
   return {
@@ -199,7 +197,6 @@ function itemsFromLimits(p: ApiPlan, s: Settings): FeatureItem[] {
     items.push({ key: 'ai_writing' });
     if (v.image_generator) items.push({ key: 'ai_images', value: p.aiCredits ?? 0 });
   }
-  if (on('media')) items.push({ key: 'picture_editor' });
   if (v.autoPost && on('autopost')) items.push({ key: 'autopost' });
   if (v.public_api && on('publicApi')) items.push({ key: 'public_api' });
   if (v.webhooks && on('webhooks')) items.push({ key: 'webhooks', value: v.webhooks >= 10000 ? -1 : v.webhooks });

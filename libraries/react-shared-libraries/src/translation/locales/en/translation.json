@@ -569,7 +569,6 @@
   "tdw_plan_feature_ai_writing": "AI auto-complete and copilots",
   "tdw_plan_feature_ai_images_unlimited": "Unlimited AI images per month",
   "tdw_plan_feature_ai_images": "{{n}} AI images per month",
-  "tdw_plan_feature_picture_editor": "Advanced picture editor",
   "tdw_plan_feature_autopost": "RSS auto-post",
   "tdw_plan_feature_public_api": "Public API, MCP and AI agents",
   "tdw_plan_feature_webhooks_unlimited": "Unlimited webhooks",

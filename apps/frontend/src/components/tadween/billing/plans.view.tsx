@@ -54,8 +54,6 @@ export const usePlanFeatureText = () => {
           : t('tdw_plan_feature_ai_credits', '{{n}} AI credits per month', {
               n,
             });
-      case 'picture_editor':
-        return t('tdw_plan_feature_picture_editor', 'Advanced picture editor');
       case 'autopost':
         return t('tdw_plan_feature_autopost', 'RSS auto-post');
       case 'public_api':

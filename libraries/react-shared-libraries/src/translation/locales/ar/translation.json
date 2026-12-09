@@ -564,7 +564,6 @@
   "tdw_plan_feature_ai_writing": "إكمال تلقائي ومساعدون بالذكاء الاصطناعي",
   "tdw_plan_feature_ai_images_unlimited": "صور بالذكاء الاصطناعي بلا حدود شهريًا",
   "tdw_plan_feature_ai_images": "{{n}} صورة بالذكاء الاصطناعي شهريًا",
-  "tdw_plan_feature_picture_editor": "محرر صور متقدم",
   "tdw_plan_feature_autopost": "نشر تلقائي من RSS",
   "tdw_plan_feature_public_api": "واجهة API عامة وMCP ووكلاء الذكاء الاصطناعي",
   "tdw_plan_feature_webhooks_unlimited": "Webhooks بلا حدود",

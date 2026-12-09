@@ -66,7 +66,9 @@ $phone: '(max-width: 1025px)';
   .tdw-tier-name { font-size: 16px; line-height: 22px; font-weight: 600; }
   .tdw-tier-flag { padding: 2px 8px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
   .tdw-tier-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
-  .tdw-tier-amount { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-tier-amount { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  // a tile's price (PriceAmount) keeps its cents full size
+  .tdw-tier-amount .tdw-price-cents { font-size: inherit; line-height: inherit; vertical-align: baseline; letter-spacing: inherit; }
   .tdw-tier-per { font-size: 13px; color: var(--muted-foreground); }
   .tdw-tier .tdw-founder { margin: 0; }
   // the tile keeps the tag; the regular price is under Features
@@ -110,7 +112,7 @@ $phone: '(max-width: 1025px)';
     .pz-ob-logo-word { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tdw-tier, .tdw-tier-amount, .tdw-fb-bar { animation: none !important; transition: none; transform: none !important; }
+    .tdw-tier, .tdw-fb-bar { animation: none !important; transition: none; transform: none !important; }
   }
   @media (prefers-contrast: more) {
     .tdw-tier { box-shadow: 0 0 0 1px var(--input); }

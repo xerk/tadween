@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Dict } from '@/content/types';
 import { LEGAL, SIGN_UP_URL } from '@/lib/config';
 import { CARD_ROWS, CREDIT_PACK_FROM_USD, FEATURE_KEYS, FOUNDER_COUNT_AFTER, type FeatureKey, type Pricing, type PlanView } from '@/lib/plans';
@@ -40,6 +40,101 @@ function splitRows(plans: PlanView[]) {
     cardRows: [...CARD_ROWS.flatMap((key) => rows.filter((r) => r.key === key)), ...rows.filter((r) => !CARD_ROWS.includes(r.key) && !everyPlan(r))],
     shared: rows.filter((r) => !CARD_ROWS.includes(r.key) && everyPlan(r)).map((r) => r.key),
   };
+}
+
+/** The integer columns a price keeps ready ($999), so a longer price unfolds into them. */
+const PRICE_COLUMNS = 3;
+
+/** One column of the odometer: a strip of 0 to 9, drawn by CSS, rolled to `digit`. `c` counts
+    the columns from the last cent, for the ripple to the left (landing.css, "odometer"). */
+function RollColumn({ digit, c, off }: { digit: number; c: number; off?: boolean }) {
+  return (
+    <span className="pz-roll-col" data-off={off ? '' : undefined} aria-hidden="true" style={{ ['--roll-d' as string]: digit, ['--roll-c' as string]: c }}>
+      <span className="pz-roll-strip" />
+    </span>
+  );
+}
+
+/** A plan's price a month, its digits rolling column by column when Monthly and Yearly swap,
+    the cents included: the cents of a whole price and its unused leading columns fold away. The
+    columns are kept by place, so the same ones roll. The price as text is for screen readers and
+    copying; the separators follow the page's number format. */
+function TierAmount({ value, fmt, fmtCents }: { value: number; fmt: Intl.NumberFormat; fmtCents: Intl.NumberFormat }) {
+  const cents = Math.round(value * 100);
+  const whole = Math.floor(cents / 100);
+  const hasCents = cents % 100 !== 0;
+  const parts = fmtCents.formatToParts(1000.5);
+  const group = parts.find((part) => part.type === 'group')?.value ?? ',';
+  const point = parts.find((part) => part.type === 'decimal')?.value ?? '.';
+  const used = String(whole).length;
+  const columns = Math.max(PRICE_COLUMNS, used);
+  return (
+    <span className="pz-tier-amount" dir="ltr">
+      <span className="pz-roll-sr">${hasCents ? fmtCents.format(value) : fmt.format(value)}</span>
+      <span className="pz-tier-cur" aria-hidden="true">
+        $
+      </span>
+      {Array.from({ length: columns }, (_, k) => {
+        const place = columns - 1 - k;
+        const shown = place < used;
+        return (
+          <Fragment key={place}>
+            <RollColumn digit={Math.floor(whole / 10 ** place) % 10} c={place + 2} off={!shown} />
+            {place > 0 && place % 3 === 0 ? (
+              <span className="pz-roll-fold" data-off={shown ? undefined : ''} aria-hidden="true" style={{ ['--roll-c' as string]: place + 2 }}>
+                <span>{group}</span>
+              </span>
+            ) : null}
+          </Fragment>
+        );
+      })}
+      <span className="pz-tier-cents pz-roll-fold" data-off={hasCents ? undefined : ''} aria-hidden="true">
+        <span>
+          {point}
+          <RollColumn digit={Math.floor(cents / 10) % 10} c={1} />
+          <RollColumn digit={cents % 10} c={0} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** The founder spots left, its digits rolling up from 0 the first time the chip scrolls into
+    view. A chip already on screen when the page opens keeps its number still, so the first paint
+    is always the real count; a count past 999 stays still too. */
+function SpotsCount({ n, fmt }: { n: number; fmt: Intl.NumberFormat }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [roll, setRoll] = useState<'armed' | 'running' | null>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || n > 999 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let first = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (first) {
+          first = false;
+          // off screen: the digits wait at 0, out of sight
+          if (!entry.isIntersecting) return setRoll('armed');
+        } else if (entry.isIntersecting) {
+          // its first pixel in view: roll, so the zeros are never seen standing
+          setRoll('running');
+        }
+        if (entry.isIntersecting) observer.disconnect();
+      }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [n]);
+  if (n > 999) return <>{fmt.format(n)}</>;
+  const digits = String(n);
+  return (
+    <span ref={ref} className={cx('pz-roll-count', roll && 'is-armed', roll === 'running' && 'is-running')}>
+      <span className="pz-roll-sr">{fmt.format(n)}</span>
+      {Array.from(digits, (d, k) => (
+        <RollColumn key={k} digit={Number(d)} c={digits.length - 1 - k} />
+      ))}
+    </span>
+  );
 }
 
 /** The pricing cards: the plans side by side (the most popular one highlighted), monthly or
@@ -140,7 +235,7 @@ export function PricingTable({
         {founderOpen ? (
           <p className="pz-founder-chip">
             <span className="pz-founder-dot" aria-hidden="true" />
-            {spots !== null ? (p.spotsLeft[plural.select(spots)] ?? p.spotsLeft.other).replace('{n}', fmt.format(spots)) : p.founderOffer.replace('{cap}', fmt.format(founder.cap))}
+            <span>{spots !== null ? fill(p.spotsLeft[plural.select(spots)] ?? p.spotsLeft.other, 'n', <SpotsCount n={spots} fmt={fmt} />) : p.founderOffer.replace('{cap}', fmt.format(founder.cap))}</span>
           </p>
         ) : null}
       </div>
@@ -201,20 +296,7 @@ export function PricingTable({
                   </span>
                 ) : null}
                 <div className="pz-tier-price">
-                  <span key={period} className="pz-tier-amount" dir="ltr">
-                    <span className="pz-tier-cur">$</span>
-                    {Number.isInteger(perMonth)
-                      ? fmt.format(perMonth)
-                      : fmtCents.formatToParts(perMonth).map((part, i) =>
-                          part.type === 'decimal' || part.type === 'fraction' ? (
-                            <span key={i} className="pz-tier-cents">
-                              {part.value}
-                            </span>
-                          ) : (
-                            part.value
-                          )
-                        )}
-                  </span>
+                  <TierAmount value={perMonth} fmt={fmt} fmtCents={fmtCents} />
                   <span className="pz-tier-per">{p.perMonth}</span>
                 </div>
                 <p className="pz-tier-bill">{planYearly ? fill(p.billedYearly, 'amount', usd(plan.usd.yearly)) : p.billedMonthly}</p>

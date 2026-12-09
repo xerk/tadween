@@ -1,7 +1,9 @@
 'use client';
 
-// The current plan's usage against its limits (channels, team members). AI
-// credits have their own card (ai.credits.tsx).
+// The current plan's usage against its limits (channels, team members), as
+// UsageMeter's rolling count and bar. AI credits have their own card
+// (ai.credits.tsx). Posts this month have no meter: the app has no read of the
+// month's count (only the server's check before a post is saved).
 import React, { FC, ReactNode, useCallback } from 'react';
 import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
@@ -53,8 +55,9 @@ const Meter: FC<{ label: ReactNode; used?: number; limit: number }> = ({
 }) =>
   used === undefined ? (
     <div className="grid gap-[8px]">
-      <Skeleton width="60%" />
-      <Skeleton height={4} />
+      <Skeleton width="40%" />
+      <Skeleton width={72} height={28} />
+      <Skeleton height={10} radius={999} />
     </div>
   ) : (
     <UsageMeter label={label} used={used} limit={limit} />

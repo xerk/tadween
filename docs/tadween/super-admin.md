@@ -109,7 +109,7 @@ The console has its own full-screen layout, the Subscribers page, provider keys 
 - **Users**: search, pagination, and a user dialog with activate/deactivate, change plan per workspace, and impersonate (reusing `POST /user/impersonate`).
 - **Branding**: instance name and support email (used as the email sender name and reply-to once saved), default language and time zone.
 
-The UI comes from the Tadween design system, ported to `components/tadween/ui` with styles in `tadween-ui.scss`, scoped to `.tdw-ui` and mapped onto the `--tdw-*` tokens. It includes Button, IconButton, LinkButton, Pill, Avatar, Spinner, Skeleton, Tooltip, Input, Textarea, Checkbox, Switch, SegmentedControl, Popover, Select, Dialog, ConfirmDialog, Table, Pagination, Banner, RadioGroup, UsageMeter, Section, Row, Tabs, EmptyState and StatTile. Icons are the design system's inline Lucide set. Toasts reuse Postiz's toaster.
+The UI comes from the Tadween design system, ported to `components/tadween/ui` with styles in `tadween-ui.scss`, scoped to `.tdw-ui` and mapped onto the `--tdw-*` tokens. It includes Button, IconButton, LinkButton, Pill, Avatar, Spinner, Skeleton, Tooltip, Input, Textarea, Checkbox, Switch, SegmentedControl, Popover, Select, Dialog, ConfirmDialog, Table, Pagination, Banner, RadioGroup, RollingNumber, UsageMeter, Section, Row, Tabs, EmptyState and StatTile. Icons are the design system's inline Lucide set. Toasts reuse Postiz's toaster.
 
 ## What the switches actually do in Phase A
 

@@ -480,5 +480,6 @@ export const ar: Dict = {
     reject: 'رفض',
     privacy: 'سياسة الخصوصية',
     settings: 'إعدادات ملفات تعريف الارتباط',
+    accepted: 'تم قبول ملفات تعريف الارتباط',
   },
 };

@@ -56,6 +56,7 @@ import {
   BillingPeriod,
   formatUsd,
   PeriodToggle,
+  PriceAmount,
 } from '@gitroom/frontend/components/tadween/billing/pricing';
 import {
   FounderNote,
@@ -241,9 +242,10 @@ const TierPicker: FC<{
             ) : null}
           </span>
           <span className="tdw-tier-price">
-            <span key={period} className="tdw-tier-amount">
-              {formatUsd(planPrice(plan, period))}
-            </span>
+            <PriceAmount
+              className="tdw-tier-amount"
+              value={planPrice(plan, period)}
+            />
             <span className="tdw-tier-per">
               {t('tdw_per_month', '/ month')}
             </span>

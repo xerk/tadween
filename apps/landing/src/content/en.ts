@@ -30,9 +30,9 @@ export const en: Dict = {
         'Every tool in Tadween: calendar and board, a composer with network previews and right-to-left writing, media library, analytics, team tools and an AI agent.',
     },
     agent: {
-      title: 'AI agent and MCP server for social scheduling | Tadween',
+      title: 'AI agent for social media, with an MCP server | Tadween',
       description:
-        'Ask Tadween’s agent to write and schedule posts in your language, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
+        'An AI agent for social media: ask Tadween’s agent to write and schedule posts in your language, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
     },
   },
   skip: 'Skip to content',
@@ -177,7 +177,7 @@ export const en: Dict = {
   features: featuresEn,
   agentPage: {
     eyebrow: 'AI agent',
-    title: 'Run your social media from a chat',
+    title: 'Run your social media from a chat with an AI agent',
     sub: 'Ask Tadween’s agent to write, plan and schedule your posts in your language. Or connect the AI tools you already use, like Claude, ChatGPT and Cursor, to your calendar.',
     chat: { title: 'Tadween agent', online: 'Your channels and calendar', input: 'Ask the agent…' },
     hero: {

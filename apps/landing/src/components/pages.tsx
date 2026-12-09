@@ -825,7 +825,8 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
               <h1 id="client-title" className="display" data-hero-in="rise">
                 {copy.h1}
               </h1>
-              <ul className="pz-aibullets" data-hero-in>
+              {/* The largest text in the first screen: painted at once and only rises, like the H1 */}
+              <ul className="pz-aibullets" data-hero-in="rise">
                 {copy.bullets.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
@@ -833,7 +834,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
               <div data-hero-in>
                 <TrialButtons t={t} primary={p.start} secondaryHref="#connect" secondary={fill(p.stepsLink)} />
               </div>
-              <p className="pz-aismall" data-hero-in>
+              <p className="pz-aismall" data-hero-in="rise">
                 {fill(p.smallPrint).replace('{updated}', p.updated)} <a href={agentHref}>{p.smallPrintLink}</a>.
               </p>
             </div>

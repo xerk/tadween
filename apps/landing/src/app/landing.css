@@ -1145,6 +1145,12 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 }
 .pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
 .pz-nav-menu-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--primary); flex: none; }
+/* Channels: the same menu as a three-column grid of every network, with a link to the overview */
+.pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
+.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pz-nav-menu.is-mega img { flex: none; border-radius: 6px; }
+.pz-nav-menu.is-mega ul a { padding: 7px 10px; line-height: 18px; }
+.pz-nav-menu .pz-nav-mega-all { justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--primary); }
 .pz-nav-dd .pz-nav-link svg { transition: transform var(--duration-fast) ease; }
 .pz-nav-dd:hover .pz-nav-link svg, .pz-nav-dd:focus-within .pz-nav-link svg { transform: rotate(180deg); }
 .pz-sheet-sub { display: flex !important; align-items: center; gap: 10px; padding-inline-start: 28px !important; font-size: 15px !important; color: var(--muted-foreground) !important; }

@@ -7,10 +7,32 @@ gsap.registerPlugin(ScrollTrigger);
    a gentle parallax on product screenshots, the live mocks and agent chats that play once
    they're on screen (.is-in), and the CTA band growing out of the page.
    prefers-reduced-motion gets the finished states with no scroll effects. Only transform,
-   opacity and clip-path animate. Returns a cleanup function. */
+   opacity and clip-path animate. Under the home intro it waits for the intro's cue.
+   Returns a cleanup function. */
 export function initLanding(root: HTMLElement): () => void {
   const html = document.documentElement;
   const mm = gsap.matchMedia(root);
+
+  // While the home intro (lib/motion/intro.ts) covers the page, everything waits for its cue:
+  // GSAP's clock is paused (tweens still set their start values, so nothing flashes) and the
+  // mocks hold their sequence. Whatever happens to the intro, the wait ends when landing.css
+  // lifts it by itself, at 6s.
+  let held = html.classList.contains('intro-on') && !html.classList.contains('intro-cued');
+  let lapse: number | undefined;
+  const waiting: (() => void)[] = [];
+  const whenCued = (fn: () => void) => (held ? waiting.push(fn) : fn());
+  const cue = () => {
+    if (!held) return;
+    held = false;
+    window.clearTimeout(lapse);
+    gsap.globalTimeline.resume();
+    waiting.splice(0).forEach((fn) => fn());
+  };
+  if (held) {
+    gsap.globalTimeline.pause();
+    window.addEventListener('pz:intro-cue', cue, { once: true });
+    lapse = window.setTimeout(cue, Math.max(0, 6000 - performance.now()));
+  }
 
   mm.add(
     {
@@ -44,7 +66,7 @@ export function initLanding(root: HTMLElement): () => void {
           el.classList.add('is-in');
           return;
         }
-        ScrollTrigger.create({ trigger: el, start: 'top 80%', once: true, onEnter: () => el.classList.add('is-in') });
+        ScrollTrigger.create({ trigger: el, start: 'top 80%', once: true, onEnter: () => whenCued(() => el.classList.add('is-in')) });
       });
 
       if (!reduce) {
@@ -78,6 +100,9 @@ export function initLanding(root: HTMLElement): () => void {
 
   return () => {
     window.removeEventListener('load', refresh);
+    window.removeEventListener('pz:intro-cue', cue);
+    window.clearTimeout(lapse);
+    if (held) gsap.globalTimeline.resume();
     mm.revert();
     html.classList.remove('motion-ready');
   };

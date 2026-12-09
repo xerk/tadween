@@ -14,10 +14,12 @@ We have 3 important folders
 - apps/backend - this is where the API code is (NESTJS)
 - apps/orchestrator - this is temporal, it's for background jobs (NESTJS) it contains all the workflows and activities
 - apps/frontend - this is the code of the frontend (Vite ReactJS)
+- apps/landing - the marketing site (Next.js, English and Arabic), a separate app with its own package.json (apps/landing/README.md)
 - /libraries contains a lot of services shared between backend and orchestrator and frontend components.
 
 We are using only pnpm, don't use any other dependency manager.
 Never install frontend components from npmjs, focus on writing native components.
+The one exception is animation: use Animate UI (`@animate-ui/react`, built on Motion) and follow the `animate-ui` skill in `.claude/skills/animate-ui` (its tokens, rules and recipes). Don't add other animation libraries.
 
 The project uses tailwind 3, before writing any component look at:
 - /apps/frontend/src/app/colors.scss

@@ -3,7 +3,8 @@ import type { FeatureSlug } from '@/lib/routes';
 
 // English copy for the sections of /features, one per tool. Every claim follows the app's code
 // (see the PR description for which open PR each surface comes from): no best-time
-// recommendations, no approval workflow, and the agent can't delete posts.
+// recommendations, no approval workflow, and the agent can delete posts but can't rewrite a
+// scheduled post's text.
 export const featuresEn: Record<FeatureSlug, FeatureCopy> = {
   calendar: {
     nav: { label: 'Calendar', blurb: 'Day, week and month, every channel side by side' },

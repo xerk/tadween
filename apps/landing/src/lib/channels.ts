@@ -6,6 +6,8 @@
 //   settings → the provider's settings DTO in libraries/nestjs-libraries/src/dtos/posts/providers-settings
 // The words (titles, rules, FAQ) live in content/channels.en.ts and content/channels.ar.ts.
 
+import { API_URL } from './config';
+
 /** How the page's mini preview draws a post on this network. */
 export type PreviewKind = 'linkedin' | 'feed' | 'photo' | 'video' | 'short' | 'chat' | 'article';
 
@@ -38,11 +40,11 @@ const P = (slug: string) => `/channels/${slug}.png`;
     slug must be one of these (lib/redirects.ts checks). */
 export const CHANNELS: ChannelFacts[] = [
   { slug: 'facebook', providers: ['facebook'], name: 'Facebook', icon: P('facebook'), group: 'social', limit: 63206, editor: 'normal', comments: true, preview: 'feed', accent: '#0866ff', related: ['instagram', 'linkedin-page', 'threads'] },
-  { slug: 'instagram', providers: ['instagram', 'instagram-standalone'], name: 'Instagram', icon: P('instagram'), group: 'social', limit: 2200, editor: 'normal', comments: 'text-only', preview: 'photo', accent: '#d62976', related: ['facebook', 'threads', 'linkedin'] },
-  { slug: 'linkedin', providers: ['linkedin'], name: 'LinkedIn', icon: P('linkedin'), group: 'professional', limit: 3000, editor: 'normal', comments: true, preview: 'linkedin', accent: '#0a66c2', related: ['linkedin-page', 'instagram', 'youtube'] },
-  { slug: 'linkedin-page', providers: ['linkedin-page'], name: 'LinkedIn Page', icon: P('linkedin-page'), group: 'professional', limit: 3000, editor: 'normal', comments: true, preview: 'linkedin', accent: '#0a66c2', related: ['linkedin', 'facebook', 'youtube'] },
-  { slug: 'threads', providers: ['threads'], name: 'Threads', icon: P('threads'), group: 'social', limit: 500, editor: 'normal', comments: true, preview: 'feed', accent: '#000000', related: ['instagram', 'linkedin', 'facebook'] },
-  { slug: 'youtube', providers: ['youtube'], name: 'YouTube', icon: P('youtube'), group: 'video', limit: 5000, editor: 'normal', comments: false, preview: 'video', accent: '#ff0000', related: ['linkedin', 'instagram', 'facebook'] },
+  { slug: 'instagram', providers: ['instagram', 'instagram-standalone'], name: 'Instagram', icon: P('instagram'), group: 'social', limit: 2200, editor: 'normal', comments: 'text-only', preview: 'photo', accent: '#d62976', related: ['facebook', 'threads', 'youtube'] },
+  { slug: 'linkedin', providers: ['linkedin'], name: 'LinkedIn', icon: P('linkedin'), group: 'professional', limit: 3000, editor: 'normal', comments: true, preview: 'linkedin', accent: '#0a66c2', related: ['linkedin-page', 'facebook', 'youtube'] },
+  { slug: 'linkedin-page', providers: ['linkedin-page'], name: 'LinkedIn Page', icon: P('linkedin-page'), group: 'professional', limit: 3000, editor: 'normal', comments: true, preview: 'linkedin', accent: '#0a66c2', related: ['linkedin', 'facebook', 'instagram'] },
+  { slug: 'threads', providers: ['threads'], name: 'Threads', icon: P('threads'), group: 'social', limit: 500, editor: 'normal', comments: true, preview: 'feed', accent: '#000000', related: ['instagram', 'linkedin', 'youtube'] },
+  { slug: 'youtube', providers: ['youtube'], name: 'YouTube', icon: P('youtube'), group: 'video', limit: 5000, editor: 'normal', comments: false, preview: 'video', accent: '#ff0000', related: ['threads', 'linkedin', 'linkedin-page'] },
 ];
 
 /** Networks the overview lists under "Also supported", with no page of their own. Their old
@@ -89,3 +91,32 @@ export const channelBySlug = (slug: string) => CHANNELS.find((c) => c.slug === s
 
 /** Any network with a slug, with or without a page: for icons and names. */
 export const networkBySlug = (slug: string) => channelBySlug(slug) ?? OTHER_CHANNELS.find((c) => c.slug === slug);
+
+/** How often the site bar re-reads which networks are switched on, in seconds. */
+const ACTIVE_REVALIDATE = 300;
+
+/** The app's provider identifiers for a network in the lists above: a page's `providers`,
+    otherwise its icon's name (public/channels names each icon after the provider). */
+export const providersOf = (net: { icon: string; providers?: string[] }) => net.providers ?? [net.icon.slice(net.icon.lastIndexOf('/') + 1, -'.png'.length)];
+
+/** The networks customers can connect now (switched on in Admin → Providers, with the app's
+    keys set), as provider identifiers, from the app's public GET /integrations (the list the
+    app's own "add channel" dialog shows), re-read at most every five minutes. null when the
+    API isn't set or can't be reached, and the server logs why. */
+export async function loadActiveProviders(): Promise<Set<string> | null> {
+  if (!API_URL) return null;
+  try {
+    const res = await fetch(`${API_URL}/integrations`, {
+      next: { revalidate: ACTIVE_REVALIDATE },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error(`GET /integrations returned ${res.status}`);
+    const body = ((await res.json()) ?? {}) as { social?: { identifier?: unknown }[] };
+    const ids = (body.social ?? []).map((p) => p.identifier).filter((id): id is string => typeof id === 'string');
+    if (!ids.length) throw new Error('GET /integrations listed no networks');
+    return new Set(ids);
+  } catch (e) {
+    console.warn(`[channels] the site bar lists only the channel pages: ${(e as Error).message}`);
+    return null;
+  }
+}

@@ -326,7 +326,11 @@ export const TadweenAnalytics: FC = () => {
   }, [dates, publishedTotal, days]);
 
   const loadingPosts = published.isLoading;
+  const tileScope = selectedId || 'all';
   const loadingNetwork = networkData && analytics.isLoading;
+  // a network tile's change needs the previous period too: the tile waits for
+  // both, so its number and its change roll together
+  const loadingChange = networkData && analyticsBefore.isLoading;
   const hasExport =
     (series.length > 0 || dates.length > 0) && !loadingPosts && !loadingNetwork;
 
@@ -509,9 +513,11 @@ export const TadweenAnalytics: FC = () => {
           </Banner>
         ) : null}
 
-        {/* KPI tiles */}
+        {/* KPI tiles: keyed by the channel shown, so a new range rolls their
+            numbers while a new channel starts them afresh */}
         <div className="tdw-an-tiles">
           <KpiTile
+            key={`${tileScope}-posts`}
             label={t('tdw_an_posts_published', 'Posts published')}
             value={fmt.count(publishedTotal)}
             delta={publishedDelta}
@@ -521,19 +527,22 @@ export const TadweenAnalytics: FC = () => {
           />
           {networkData ? (
             loadingNetwork ? (
-              [0, 1, 2].map((i) => <KpiTile key={i} label="" value="" loading />)
+              [0, 1, 2].map((i) => (
+                <KpiTile key={`${tileScope}-${i}`} label="" value="" loading />
+              ))
             ) : (
               series.slice(0, 3).map((s, i) => {
                 const { value, values } = summarise(s);
                 return (
                   <KpiTile
-                    key={s.label + i}
+                    key={`${tileScope}-${i}`}
                     label={s.label}
                     value={s.average ? fmt.percent(value) : fmt.count(value)}
                     delta={seriesDelta(s)}
                     deltaLabel={deltaLabel}
                     hint={s.average ? t('tdw_an_average', 'Average for the period') : undefined}
                     trend={values}
+                    loading={loadingChange}
                   />
                 );
               })
@@ -541,6 +550,7 @@ export const TadweenAnalytics: FC = () => {
           ) : (
             <>
               <KpiTile
+                key={`${tileScope}-per-week`}
                 label={t('tdw_an_per_week', 'Posts per week')}
                 value={fmt.count(overviewTiles.perWeek)}
                 hint={t('tdw_an_per_week_hint', 'Average over {{days}} days', { days })}
@@ -548,6 +558,7 @@ export const TadweenAnalytics: FC = () => {
               />
               {!channel ? (
                 <KpiTile
+                  key={`${tileScope}-active`}
                   label={t('tdw_an_active_channels', 'Channels that posted')}
                   value={fmt.count(overviewTiles.activeChannels)}
                   hint={t('tdw_an_of_channels', 'of {{count}} connected channels', {
@@ -558,6 +569,7 @@ export const TadweenAnalytics: FC = () => {
               ) : null}
               {!channel ? (
                 <KpiTile
+                  key={`${tileScope}-top-network`}
                   label={t('tdw_an_top_network', 'Most used network')}
                   value={
                     overviewTiles.topNetwork ? (

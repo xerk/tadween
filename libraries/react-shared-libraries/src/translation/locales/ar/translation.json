@@ -1925,6 +1925,7 @@
   "tdw_an_rp_too_long": "اختر {{max}} يومًا كحد أقصى.",
   "tdw_an_rp_summary": "{{range}} · {{days}} يوم",
   "tdw_an_rp_pick_end": "اختر الآن اليوم الأخير",
+  "tdw_an_rp_picking": "{{day}} – اختر الآن اليوم الأخير",
   "tdw_an_rp_network_limit": "تشارك {{name}} تحليلات آخر {{days}} يومًا فقط.",
   "tdw_an_totals_today_only": "{{metrics}}: تعطي الشبكة إجماليًا واحدًا حتى اليوم فقط، لذا تظهر عندما تنتهي الفترة اليوم.",
   "previous_month": "الشهر السابق",

@@ -195,6 +195,7 @@ const paint = (
     let image: CanvasImageSource | null = null;
     let iw = 0;
     let ih = 0;
+    const poster = icons.get(el);
     if (el instanceof HTMLImageElement && el.complete && el.naturalWidth) {
       image = el;
       iw = el.naturalWidth;
@@ -203,6 +204,10 @@ const paint = (
       image = el;
       iw = el.videoWidth;
       ih = el.videoHeight;
+    } else if (el instanceof HTMLVideoElement && poster?.complete && poster.naturalWidth) {
+      image = poster;
+      iw = poster.naturalWidth;
+      ih = poster.naturalHeight;
     } else if (el instanceof HTMLCanvasElement && el.width) {
       image = el;
       iw = el.width;
@@ -271,11 +276,23 @@ const paint = (
   walk(root, null, 1);
 };
 
-// inline SVG icons go through an <img> so they can be drawn: start decoding
-// them right away, keyed by their node
+// inline SVG icons go through an <img> so they can be drawn, and a video with
+// no frame loaded yet shows its poster: start decoding them right away, keyed
+// by their node
 const loadIcons = (els: HTMLElement[]) => {
   const icons = new Map<Element, HTMLImageElement>();
   const loading: Promise<unknown>[] = [];
+  const load = (node: Element, src: string) => {
+    const img = new Image();
+    img.src = src;
+    icons.set(node, img);
+    loading.push(img.decode().catch(() => undefined));
+  };
+  els.forEach((el) =>
+    el.querySelectorAll('video').forEach((video) => {
+      if (video.readyState < 2 && video.poster) load(video, video.poster);
+    })
+  );
   els.forEach((el) =>
     el.querySelectorAll('svg').forEach((svg) => {
       const b = svg.getBoundingClientRect();
@@ -285,12 +302,12 @@ const loadIcons = (els: HTMLElement[]) => {
       clone.setAttribute('width', String(b.width));
       clone.setAttribute('height', String(b.height));
       clone.style.color = getComputedStyle(svg).color;
-      const img = new Image();
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-        new XMLSerializer().serializeToString(clone)
-      )}`;
-      icons.set(svg, img);
-      loading.push(img.decode().catch(() => undefined));
+      load(
+        svg,
+        `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+          new XMLSerializer().serializeToString(clone)
+        )}`
+      );
     })
   );
   // a slow icon never holds the dust up: it's just left out
@@ -424,11 +441,13 @@ const draw = (run: Run, now: number) => {
 
 const tick = (now: number) => {
   runs.forEach((run) => {
-    if ((now - run.t0) / 1000 > run.end) {
+    try {
+      if ((now - run.t0) / 1000 > run.end) throw new Error('done');
+      draw(run, now);
+    } catch {
+      // its last speck is gone (or it can't be drawn): the canvas goes
       run.canvas.remove();
       runs.delete(run);
-    } else {
-      draw(run, now);
     }
   });
   frame = runs.size ? requestAnimationFrame(tick) : 0;
@@ -608,35 +627,45 @@ const start = (els: HTMLElement[], shown: HTMLElement[], icons: Map<Element, HTM
       }, 200);
     });
   if (box && pieces.length) {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'tdw-dust';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.width = Math.ceil(box.w * dpr);
-    canvas.height = Math.ceil(box.h * dpr);
-    Object.assign(canvas.style, {
-      left: `${box.x}px`,
-      top: `${box.y}px`,
-      width: `${box.w}px`,
-      height: `${box.h}px`,
-      zIndex: String(Math.max(...shown.map(layerOf))),
-    });
-    const g = canvas.getContext('2d');
-    if (g) {
-      document.body.appendChild(canvas);
-      const run: Run = {
-        canvas,
-        g,
-        dpr,
-        w: box.w,
-        h: box.h,
-        pieces,
-        t0: performance.now(),
-        end: Math.max(...pieces.flatMap((p) => p.specks.map((s) => s.wait + s.life))),
-      };
-      runs.add(run);
-      draw(run, run.t0);
-      if (!frame) frame = requestAnimationFrame(tick);
+    // if the canvas can't be drawn, the elements just go without dust
+    try {
+      play(box, pieces, dpr, Math.max(...shown.map(layerOf)));
+    } catch {
+      // the gap still closes below
     }
   }
   return settle(hidden, true);
+};
+
+const play = (box: Box, pieces: Piece[], dpr: number, z: number) => {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'tdw-dust';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.width = Math.ceil(box.w * dpr);
+  canvas.height = Math.ceil(box.h * dpr);
+  Object.assign(canvas.style, {
+    left: `${box.x}px`,
+    top: `${box.y}px`,
+    width: `${box.w}px`,
+    height: `${box.h}px`,
+    zIndex: String(z),
+  });
+  const g = canvas.getContext('2d');
+  if (!g) return;
+  document.body.appendChild(canvas);
+  const run: Run = {
+    canvas,
+    g,
+    dpr,
+    w: box.w,
+    h: box.h,
+    pieces,
+    t0: performance.now(),
+    end: Math.max(...pieces.flatMap((p) => p.specks.map((s) => s.wait + s.life))),
+  };
+  runs.add(run);
+  if (!frame) frame = requestAnimationFrame(tick);
+  // the picture takes the element's place in this same frame (a run that
+  // can't be drawn is dropped by the next tick)
+  draw(run, run.t0);
 };

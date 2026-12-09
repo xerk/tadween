@@ -71,8 +71,6 @@ interface ZipJob {
   id: number;
   abort: AbortController;
   blob?: Blob;
-  // files that didn't make it into the zip: they download on their own
-  rest: LibraryMedia[];
 }
 
 let runs = 0;
@@ -162,7 +160,7 @@ export const useMediaZip = () => {
       }
 
       clearTimeout(dismissTimer.current);
-      const current: ZipJob = { id: ++runs, abort: new AbortController(), rest: [] };
+      const current: ZipJob = { id: ++runs, abort: new AbortController() };
       job.current = current;
       const live = () => job.current === current && !current.abort.signal.aborted;
       setRun({
@@ -181,6 +179,8 @@ export const useMediaZip = () => {
         if (!err) parts.push(chunk);
       });
       const taken = new Set<string>();
+      // files that didn't make it into the zip: they download on their own
+      const rest: LibraryMedia[] = [];
       let bytes = 0;
       let zipped = 0;
       for (const item of items) {
@@ -219,7 +219,7 @@ export const useMediaZip = () => {
           zipped++;
           update(current.id, { zipped });
         } else {
-          current.rest.push(item);
+          rest.push(item);
         }
       }
       zip.end();
@@ -239,6 +239,18 @@ export const useMediaZip = () => {
       }
       current.blob = new Blob(parts as BlobPart[], { type: 'application/zip' });
       update(current.id, { status: 'built', size: current.blob.size });
+      // the ones left out start now, while the zipper closes
+      if (rest.length) {
+        toaster.show(
+          t(
+            'tdw_media_zip_partial',
+            '{{count}} files couldn’t go in the zip, so they download on their own',
+            { count: rest.length }
+          ),
+          'warning'
+        );
+        await downloadEach(rest);
+      }
     },
     [t, toaster, update]
   );
@@ -254,18 +266,7 @@ export const useMediaZip = () => {
       () => setRun((prev) => (prev && prev.id === current.id ? null : prev)),
       DISMISS
     );
-    if (current.rest.length) {
-      toaster.show(
-        t(
-          'tdw_media_zip_partial',
-          '{{count}} files couldn’t go in the zip, so they download on their own',
-          { count: current.rest.length }
-        ),
-        'warning'
-      );
-      downloadEach(current.rest);
-    }
-  }, [t, toaster, update]);
+  }, [update]);
 
   return { run, start, deliver, close };
 };

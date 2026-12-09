@@ -609,7 +609,9 @@ export interface Dict {
     billedMonthly: string;
     /** "{amount}" is the yearly total ("$470"). */
     billedYearly: string;
-    /** Under a founder price: the price stays while the workspace stays subscribed. */
+    /** The badge beside a founder price. */
+    founderBadge: string;
+    /** The badge's tooltip: the price stays while the workspace stays subscribed. */
     founderLocked: string;
     /** Under a founder price, the regular price that follows the offer: "{price}" is the
         regular monthly (or yearly) price, "{cap}" the number of founder spots. */
@@ -628,8 +630,8 @@ export interface Dict {
     /** The plan CTA when a plan has no trial. */
     subscribe: string;
     /** The Free card before the paid plans (Admin → Access → free plan). `price` stands
-        under its $0, `noCard` and `upgrade` where a paid card has its founder lines. */
-    free: { name: string; for: string; price: string; noCard: string; upgrade: string; cta: string };
+        under its $0, `noCard` is the badge where a paid card has its founder badge. */
+    free: { name: string; for: string; price: string; noCard: string; cta: string };
     /** The home page's link to the pricing page. */
     seeAll: string;
     /** The strip under the cards with what every plan has. */

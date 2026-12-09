@@ -154,6 +154,11 @@ export function PricingTable({
             </div>
             <p className="pz-tier-for">{p.free.for}</p>
             <div className="pz-tier-pricing">
+              {/* Where a paid card has its founder badge */}
+              <span className="pz-tier-flag pz-tier-badge">
+                <Icon name="circle-check" size={12} />
+                {p.free.noCard}
+              </span>
               <div className="pz-tier-price">
                 <span className="pz-tier-amount" dir="ltr">
                   <span className="pz-tier-cur">$</span>
@@ -162,14 +167,6 @@ export function PricingTable({
                 <span className="pz-tier-per">{p.perMonth}</span>
               </div>
               <p className="pz-tier-bill">{p.free.price}</p>
-              {/* Where a paid card has its founder lines */}
-              <div className="pz-tier-founder">
-                <p className="pz-tier-locked">
-                  <Icon name="circle-check" size={14} />
-                  <span>{p.free.noCard}</span>
-                </p>
-                <p className="pz-tier-regular">{p.free.upgrade}</p>
-              </div>
             </div>
             <a className="pz-btn pz-tier-cta pz-btn-secondary" href={SIGN_UP_URL}>
               {p.free.cta}
@@ -193,6 +190,16 @@ export function PricingTable({
               </div>
               <p className="pz-tier-for">{describe(plan)}</p>
               <div className="pz-tier-pricing">
+                {plan.founderPrice && founderOpen ? (
+                  // focusable so the note also shows from the keyboard
+                  <span className="pz-tier-flag pz-tier-badge pz-tip-wrap" tabIndex={0}>
+                    <Icon name="lock" size={12} />
+                    {p.founderBadge}
+                    <span className="pz-tip" role="tooltip">
+                      {p.founderLocked}
+                    </span>
+                  </span>
+                ) : null}
                 <div className="pz-tier-price">
                   <span key={period} className="pz-tier-amount" dir="ltr">
                     <span className="pz-tier-cur">$</span>
@@ -211,14 +218,6 @@ export function PricingTable({
                   <span className="pz-tier-per">{p.perMonth}</span>
                 </div>
                 <p className="pz-tier-bill">{planYearly ? fill(p.billedYearly, 'amount', usd(plan.usd.yearly)) : p.billedMonthly}</p>
-                {plan.founderPrice && founderOpen ? (
-                  <div className="pz-tier-founder">
-                    <p className="pz-tier-locked">
-                      <Icon name="lock" size={14} />
-                      <span>{p.founderLocked}</span>
-                    </p>
-                  </div>
-                ) : null}
               </div>
               <a className={cx('pz-btn pz-tier-cta', plan.popular ? 'pz-btn-primary' : 'pz-btn-secondary')} href={`${SIGN_UP_URL}?plan=${encodeURIComponent(plan.key)}`}>
                 {plan.trialDays > 0 ? p.trial.replace('{days}', days(plan.trialDays)) : p.subscribe}

@@ -2,20 +2,20 @@ import type { Dict } from '@/content/types';
 import { SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import { AI_CLIENTS } from '@/lib/aiClients';
-import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS } from '@/lib/channels';
+import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, loadActiveProviders, providersOf } from '@/lib/channels';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { NavController } from './NavController';
 import { networkName } from './sections';
 import { ThemeToggle } from './ThemeToggle';
 
-/** The site bar: logo, the four main pages (Channels opens a menu of every network, in
-    three columns; AI agent a small menu of the AI tool pages, with their marks), the
-    language switch, theme, sign in and trial.
+/** The site bar: logo, the four main pages (Channels opens a menu of the networks customers
+    can connect now, in three columns; AI agent a small menu of the AI tool pages, with their
+    marks), the language switch, theme, sign in and trial.
     Below 960px the links move into a sheet that the menu button opens (NavController).
     `altHref` is the same page in the other language (its home page when this page has no
     twin); `current` is this page's path. */
-export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; current: string }) {
+export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; current: string }) {
   const lp = (path: string) => localePath(t.lang, path);
   const here = (href: string) => (current === href ? 'page' : current.startsWith(`${href}/`) ? 'true' : undefined);
   const links = [
@@ -25,13 +25,17 @@ export function LandingNav({ t, altHref, current }: { t: Dict; altHref: string; 
     { href: lp(PATHS.pricing), label: t.nav.pricing },
   ];
   const clients = AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), name: c.name, logo: c.logo }));
-  // Every network the Channels page lists, in its order: those with a page link to it, the
-  // others to their tile on the overview (the ones listed by name only, to their group).
-  const pageNets = CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), name: networkName(t, c.slug), icon: c.icon, brand: false }));
+  // The networks the Channels page lists, in its order, that customers can connect now
+  // (Admin → Providers): those with a page link to it, the others to their tile on the
+  // overview (the ones listed by name only, to their group). Without the app's list, only
+  // the channel pages.
+  const active = await loadActiveProviders();
+  const on = (net: { icon: string; providers?: string[] }) => !!active && providersOf(net).some((id) => active.has(id));
+  const pageNets = CHANNELS.filter((c) => !active || on(c)).map((c) => ({ href: lp(channelPath(c.slug)), name: networkName(t, c.slug), icon: c.icon, brand: false }));
   const nets = [
     ...pageNets,
-    ...OTHER_CHANNELS.map((c) => ({ href: `${lp(PATHS.channels)}#${c.slug}`, name: networkName(t, c.slug), icon: c.icon, brand: false })),
-    ...MORE_CHANNELS.map((c) => ({ href: `${lp(PATHS.channels)}#g-more`, name: c.name, icon: c.icon, brand: true })),
+    ...OTHER_CHANNELS.filter(on).map((c) => ({ href: `${lp(PATHS.channels)}#${c.slug}`, name: networkName(t, c.slug), icon: c.icon, brand: false })),
+    ...MORE_CHANNELS.filter(on).map((c) => ({ href: `${lp(PATHS.channels)}#g-more`, name: c.name, icon: c.icon, brand: true })),
   ];
 
   return (

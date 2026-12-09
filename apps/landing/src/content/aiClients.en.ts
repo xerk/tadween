@@ -63,7 +63,7 @@ export const aiClientsEn: AiClientsDict = {
     thisPage: 'This page',
     helpTitle: 'Cost, safety and fixes',
     costTitle: 'What it costs',
-    costBody: 'Connecting {name} costs nothing extra. The MCP connection comes with every paid Tadween plan, and every plan starts with seven days free. Images and videos the agent makes use your plan’s AI credits.',
+    costBody: 'Connecting {name} costs nothing extra. The MCP connection comes with every paid Tadween plan, and each one starts with seven days free. Images and videos the agent makes use your plan’s AI credits.',
     costLink: 'Compare plans',
     securityTitle: 'Keeping your workspace safe',
     securityBody: 'With sign-in, {name} opens a Tadween window and nothing connects until you approve it; no password is shared. A key, where a client takes one, goes in a header or an environment variable, never in a URL. Revoke an app under Settings, Approved apps, or rotate your key under Settings, API & MCP.',
@@ -98,7 +98,7 @@ export const aiClientsEn: AiClientsDict = {
       },
       {
         title: 'Which Tadween plan do I need?',
-        content: 'The MCP connection comes with every paid plan, and every plan starts with seven days free. Images and videos the agent generates use your plan’s AI credits.',
+        content: 'The MCP connection comes with every paid plan, and each one starts with seven days free. Images and videos the agent generates use your plan’s AI credits.',
       },
     ],
   },

@@ -50,6 +50,6 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
     { title: 'Can I use the app in Arabic?', content: 'Yes. The whole interface is in Arabic, in Tajawal, and you can switch to English at any time.' },
     { title: 'Can I post in Arabic and English for the same moment?', content: 'Yes. Write an English post and an Arabic post for the same time, or one post with a version for each network, and schedule them on the same calendar.' },
     { title: 'Can the AI agent write in Arabic?', content: 'Yes. Ask it in Arabic or English and say which language the post should be in.' },
-    { title: 'Is Arabic on every plan?', content: 'Yes. Right-to-left writing, the previews and the Arabic interface are part of every plan, and every plan starts with seven days free.' },
+    { title: 'Is Arabic on every plan?', content: 'Yes. Right-to-left writing, the previews and the Arabic interface are part of every plan, and every paid plan starts with seven days free.' },
   ],
 };

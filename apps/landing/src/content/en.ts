@@ -8,7 +8,8 @@ import type { Dict } from './types';
 
 // English copy. Sentence case, no emoji, no invented stats or customers. Claims about the
 // product follow the app's code: calendar views are day, week, month and the board; there
-// are no best-time recommendations and no approval step; the agent can't delete posts.
+// are no best-time recommendations and no approval step; the agent can delete posts but can't
+// rewrite a scheduled post's text.
 export const en: Dict = {
   lang: 'en',
   dir: 'ltr',
@@ -29,9 +30,9 @@ export const en: Dict = {
         'Every tool in Tadween: calendar and board, a composer with network previews and right-to-left writing, media library, analytics, team tools and an AI agent.',
     },
     agent: {
-      title: 'AI agent and MCP server for social scheduling | Tadween',
+      title: 'AI agent for social media, with an MCP server | Tadween',
       description:
-        'Ask Tadween’s agent to write and schedule posts in your language, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
+        'An AI agent for social media: ask Tadween’s agent to write and schedule posts in your language, or connect Claude, ChatGPT and Cursor to your calendar through MCP.',
     },
   },
   skip: 'Skip to content',
@@ -158,7 +159,7 @@ export const en: Dict = {
       { title: 'What is Tadween?', content: 'A social media scheduler with an AI agent. You write, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, for profiles and pages alike, from one calendar and in any language.' },
       { title: 'Which networks can I post to?', content: 'Tadween is built around five networks: Facebook, Instagram, LinkedIn (profiles and pages), Threads and YouTube. It also publishes to X, TikTok, Pinterest, Bluesky, Mastodon, Reddit, Telegram, Discord, Slack, Google Business Profile, Medium, WordPress and more.' },
       { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews, with punctuation and numbers where readers expect them. The app itself is in English and Arabic.' },
-      { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list posts and add media. It can’t delete posts.' },
+      { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list and delete posts, and add media. It can’t rewrite the text of a post that is already scheduled.' },
       { title: 'Can my team and clients work in it?', content: 'Invite teammates, keep each client’s channels under their own customer, and send preview links so people can comment before a post goes out.' },
       { title: 'Is there a free trial?', content: 'Yes. Every paid plan starts with seven days free, and prices are in US dollars.' },
     ],
@@ -176,7 +177,7 @@ export const en: Dict = {
   features: featuresEn,
   agentPage: {
     eyebrow: 'AI agent',
-    title: 'Run your social media from a chat',
+    title: 'Run your social media from a chat with an AI agent',
     sub: 'Ask Tadween’s agent to write, plan and schedule your posts in your language. Or connect the AI tools you already use, like Claude, ChatGPT and Cursor, to your calendar.',
     chat: { title: 'Tadween agent', online: 'Your channels and calendar', input: 'Ask the agent…' },
     hero: {
@@ -270,7 +271,7 @@ export const en: Dict = {
         { icon: 'users', title: 'Work per client', body: 'Lists your customers and their channels, so agencies keep clients apart.' },
       ],
     },
-    cannot: 'The agent can’t delete posts or rewrite one that is already scheduled. You do those yourself, in the calendar.',
+    cannot: 'The agent can’t rewrite the text of a post that is already scheduled. You do that yourself, in the calendar.',
     inApp: {
       title: 'Use it inside Tadween without any setup',
       sub: 'Open the agent from the sidebar. It knows your channels, your customers and your calendar, and keeps your past chats.',
@@ -295,7 +296,7 @@ export const en: Dict = {
       { title: 'Which AI tools can I connect?', content: 'Any client that can add a remote MCP server over HTTP. ChatGPT, Claude and Cursor have a step-by-step page each, and Claude Cowork, Perplexity, Claude Code, Codex, VS Code and Grok Build work too. Chat assistants sign in with OAuth; the coding tools can sign in or use an API key.' },
       { title: 'Where do I find my API key?', content: 'In Tadween, open Settings, then API & MCP. You can copy the key and see the settings for each client there.' },
       { title: 'Will the agent post without asking me?', content: 'It does what you ask, and it asks before it schedules anything. You can always open the post on the calendar, edit it or delete it.' },
-      { title: 'Can it delete posts?', content: 'No. The agent has no delete tool, and it can’t rewrite a post that is already scheduled. Those stay in the calendar.' },
+      { title: 'Can it delete posts?', content: 'Yes, when you ask it to: it finds the post and deletes it from your calendar. If it’s already published, it stays live on the network. It can’t rewrite the text of a post that is already scheduled; you do that in the calendar.' },
       { title: 'Which languages does it write in?', content: 'Most languages. Ask in your own language and say which language the post should be in.' },
       { title: 'Is the agent on every plan?', content: 'The agent and the MCP connection come with every paid plan. Generated images and videos use your plan’s AI credits.' },
     ],

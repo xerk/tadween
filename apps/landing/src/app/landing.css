@@ -326,7 +326,11 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .is-ar .pz-logotile { vertical-align: -0.02em; }
 /* The home hero's backdrop: a dot grid that fades out from the middle, and two slow glows in the
    brand's mint and the logo's gold. Transform only; still under reduced motion. */
-.pz-hero.is-home { isolation: isolate; overflow: clip; }
+.pz-hero.is-home { isolation: isolate; overflow: clip; padding-block-start: clamp(24px, 3vw, 56px); }
+/* Home hero: tighter than the other heroes so the title with its logo tiles, the buttons and
+   the networks row all fit in the first screen of a laptop (1280×720 and up) */
+.pz-hero.is-home .pz-hero-copy { gap: 20px; }
+.pz-hero.is-home .t-hero { font-size: clamp(40px, 4.5vw, 64px); }
 .pz-hero.is-home::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 65% at 50% 40%, #000 20%, transparent 75%); pointer-events: none; }
 .pz-hero-glow { position: absolute; z-index: -1; width: 46vw; max-width: 720px; aspect-ratio: 1 / 1; border-radius: 50%; filter: blur(80px); opacity: 0.22; pointer-events: none; animation: pz-glow 18s ease-in-out infinite alternate; }
 .pz-hero-glow.is-a { top: -18%; inset-inline-start: -10%; background: var(--primary); }
@@ -1141,6 +1145,12 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 }
 .pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
 .pz-nav-menu-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--primary); flex: none; }
+/* Channels: the same menu as a three-column grid of every network, with a link to the overview */
+.pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
+.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pz-nav-menu.is-mega img { flex: none; border-radius: 6px; }
+.pz-nav-menu.is-mega ul a { padding: 7px 10px; line-height: 18px; }
+.pz-nav-menu .pz-nav-mega-all { justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--primary); }
 .pz-nav-dd .pz-nav-link svg { transition: transform var(--duration-fast) ease; }
 .pz-nav-dd:hover .pz-nav-link svg, .pz-nav-dd:focus-within .pz-nav-link svg { transform: rotate(180deg); }
 .pz-sheet-sub { display: flex !important; align-items: center; gap: 10px; padding-inline-start: 28px !important; font-size: 15px !important; color: var(--muted-foreground) !important; }

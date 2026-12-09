@@ -77,6 +77,7 @@ import {
 } from '@gitroom/frontend/components/tadween/editor/scope';
 import { EditorChecks } from '@gitroom/frontend/components/tadween/editor/checks';
 import { ComposerCounter } from '@gitroom/frontend/components/tadween/composer-mobile/counter.sheet';
+import { EditorDropHint } from '@gitroom/frontend/components/tadween/editor/drop.hint';
 
 const MAX_UPLOAD_SIZE = 1024 * 1024 * 1024; // 1 GB
 
@@ -940,14 +941,7 @@ export const Editor: FC<{
       >
         <div className="relative cursor-text flex flex-1 flex-col">
           <div {...getRootProps()} className="flex flex-1 flex-col">
-            <div
-              className={clsx(
-                'absolute left-0 top-0 w-full h-full bg-black/70 z-[300] transition-all items-center justify-center flex text-white text-sm',
-                !isDragActive ? 'pointer-events-none opacity-0' : 'opacity-100'
-              )}
-            >
-              {t('drop_files_here_to_upload', 'Drop your files here to upload')}
-            </div>
+            <EditorDropHint active={isDragActive} />
             <div
               onFocus={onActive}
               className={clsx(

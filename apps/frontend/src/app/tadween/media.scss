@@ -25,6 +25,21 @@ $tdw-media-phone: '(max-width: 1025px)';
   color: var(--foreground);
   font-family: var(--font-sans);
 
+  // Springs for the drop zone and the upload dock, as CSS linear() curves
+  // sampled from the springs (stiffness/damping, mass 1) with Animate UI's
+  // toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs).
+  // settle 280/22 (500ms): the drop zone lifting in
+  --tdw-media-spring-settle: linear(0, 0.0135, 0.05, 0.1039, 0.1703, 0.245, 0.3243, 0.4053, 0.4855, 0.5629, 0.6362, 0.7042, 0.7663, 0.8219, 0.871, 0.9136, 0.9499, 0.9802, 1.0049, 1.0245, 1.0396, 1.0505, 1.058, 1.0624, 1.0644, 1.0642, 1.0624, 1.0594, 1.0554, 1.0508, 1.0458, 1.0406, 1.0353, 1.0303, 1.0254, 1.0209, 1.0167, 1.0129, 1.0096, 1.0067, 1.0042, 1.002, 1.0003, 0.9989, 0.9978, 0.997, 0.9964, 0.9961, 1, 1);
+  // soft 260/24 (550ms): an upload's row coming in, its progress bar following
+  --tdw-media-spring-soft: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+  // pop 520/16 (750ms): the check of a finished upload
+  --tdw-media-spring-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1, 1, 1);
+  // kick (730ms): the pop spring at rest, released with a velocity (260px/s,
+  // a 7.2px peak), swinging out and back: a failed upload's shake. Sampled from
+  // the spring's own formula every 10ms like toCssTiming (which only samples
+  // 0 to 1), normalised to its peak.
+  --tdw-media-spring-kick: linear(0, 0.329, 0.5936, 0.7907, 0.9208, 0.9877, 0.9974, 0.9579, 0.8784, 0.7687, 0.6384, 0.4968, 0.3524, 0.2125, 0.0831, -0.0311, -0.127, -0.2026, -0.2574, -0.2917, -0.307, -0.3053, -0.2893, -0.2618, -0.2259, -0.1844, -0.1403, -0.096, -0.0536, -0.0149, 0.0187, 0.0465, 0.068, 0.083, 0.0918, 0.095, 0.0931, 0.0871, 0.0777, 0.0661, 0.053, 0.0393, 0.0257, 0.0129, 0.0014, -0.0084, -0.0164, -0.0225, -0.0266, -0.0288, -0.0293, -0.0283, -0.0261, -0.023, -0.0192, -0.0151, -0.0109, -0.0068, -0.0029, 0.0005, 0.0034, 0.0057, 0.0074, 0.0084, 0.009, 0.009, 0.0086, 0.0078, 0.0068, 0.0056, 0.0043, 0.003, 0.0017, 0);
+
   // the page keeps its own height (the app header and frame take 105px) so
   // the tree and the details stay put while the files scroll
   &.is-page {
@@ -1338,13 +1353,32 @@ $tdw-media-phone: '(max-width: 1025px)';
   gap: 10px;
   padding: 6px 4px 6px 6px;
   border-radius: var(--radius-md);
-  animation: tdw-media-rise var(--duration-spring) var(--ease-spring) both;
+  animation:
+    tdw-media-row-in 550ms var(--tdw-media-spring-soft) both,
+    tdw-media-fade 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transition: background-color 200ms ease;
 
   &.is-canceled {
     opacity: 0.6;
   }
 
+  // a file that can't upload (too large, wrong type) or failed: the row turns
+  // destructive and shakes once, after it has come in. The shake moves
+  // `translate`, so it adds to the entrance instead of replacing it.
+  &.is-error {
+    background: color-mix(in srgb, var(--destructive) 7%, transparent);
+    animation:
+      tdw-media-row-in 550ms var(--tdw-media-spring-soft) both,
+      tdw-media-fade 200ms cubic-bezier(0.23, 1, 0.32, 1) both,
+      tdw-media-row-shake 730ms var(--tdw-media-spring-kick) 250ms;
+  }
+
   &.is-error .tdw-media-dock-meta {
+    color: var(--destructive);
+  }
+
+  &.is-error .tdw-media-dock-thumb {
+    background: color-mix(in srgb, var(--destructive) 14%, transparent);
     color: var(--destructive);
   }
 }
@@ -1376,6 +1410,19 @@ $tdw-media-phone: '(max-width: 1025px)';
   }
 }
 
+// The dock's bars (each file's and the total) slide their fill to the
+// reported progress (--p, 0 to 1) on a spring, inside their clipped track, so
+// the round end never stretches
+.tdw-ui .tdw-media-dock .pz-progress > span {
+  width: 100%;
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  transition: transform 550ms var(--tdw-media-spring-soft);
+}
+
+[dir='rtl'] .tdw-ui .tdw-media-dock .pz-progress > span {
+  transform: translateX(calc((1 - var(--p, 0)) * 100%));
+}
+
 .tdw-media-dock-name {
   overflow: hidden;
   font-size: 13px;
@@ -1401,8 +1448,13 @@ $tdw-media-phone: '(max-width: 1025px)';
   width: 28px;
   height: 28px;
 
+  // the check pops in as the file lands
   &.is-done {
     color: var(--success);
+
+    svg {
+      animation: tdw-media-check-pop 750ms var(--tdw-media-spring-pop) both;
+    }
   }
 }
 
@@ -1425,7 +1477,41 @@ $tdw-media-phone: '(max-width: 1025px)';
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--primary-soft) 88%, transparent);
   pointer-events: none;
-  animation: tdw-media-fade var(--duration-fast) ease both;
+  // Always there (media.library.tsx): while files are dragged over, the zone
+  // lifts into place on a spring and glows in primary; they leave, it fades
+  // and settles back. Transitions, so a quick re-entry picks up from where
+  // it is.
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.985);
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 500ms var(--tdw-media-spring-settle),
+    visibility 0s linear 200ms;
+
+  // the glow: a ring and a soft shadow in primary
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent),
+      0 10px 26px color-mix(in srgb, var(--primary) 14%, transparent);
+    opacity: 0;
+    transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+
+    &::after {
+      opacity: 1;
+    }
+  }
 }
 
 .tdw-media-dropzone-card {
@@ -1434,6 +1520,15 @@ $tdw-media-phone: '(max-width: 1025px)';
   gap: 6px;
   color: var(--primary);
   text-align: center;
+
+  svg {
+    transform: translateY(3px);
+    transition: transform 500ms var(--tdw-media-spring-settle);
+  }
+
+  .tdw-media-dropzone.is-active & svg {
+    transform: none;
+  }
 
   strong {
     font-size: 17px;
@@ -1598,6 +1693,28 @@ $tdw-media-phone: '(max-width: 1025px)';
 @keyframes tdw-media-fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes tdw-media-row-in {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes tdw-media-row-shake {
+  from {
+    translate: 0;
+  }
+
+  to {
+    translate: 7.2px;
+  }
+}
+
+@keyframes tdw-media-check-pop {
+  from {
+    scale: 0.3;
   }
 }
 
@@ -1769,8 +1886,20 @@ $tdw-media-phone: '(max-width: 1025px)';
   .tdw-media-bulk,
   .tdw-media-dock,
   .tdw-media-dock-row,
-  .tdw-media-dropzone {
+  .tdw-media-dock-row.is-error,
+  .tdw-media-dock-status.is-done svg {
     animation: none;
+  }
+
+  // the drop zone still shows (at once, tadween.scss shortens every
+  // transition); nothing lifts
+  .tdw-media-dropzone,
+  .tdw-media-dropzone-card svg {
+    transform: none;
+  }
+
+  .tdw-ui .tdw-media-dock .pz-progress > span {
+    transition: none;
   }
 
   .tdw-media-folder,

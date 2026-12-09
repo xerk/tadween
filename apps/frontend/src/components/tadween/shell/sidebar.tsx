@@ -1,20 +1,31 @@
 'use client';
 
-import { CSSProperties, FC, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  FC,
+  KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import clsx from 'clsx';
 import useSWR from 'swr';
 import { createPortal } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import { Tooltip } from 'react-tooltip';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
   TadweenSheetGroup,
   TadweenSheetRow,
 } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+import { useGlide } from '@gitroom/frontend/components/tadween/ui';
 
-// Tadween app shell: the left menu is a full panel (logo, workspace, labelled items)
+// Tadween app shell: the left menu is a full panel (workspace, labelled items)
 // or an icon rail with floating labels. ⌘\ / Ctrl+\ or the panel button switches.
 // The choice is kept in localStorage (`tdw-side`, as in the design system); a
 // menu collapsed before that still has it in the `tdw-side` cookie, read once.
@@ -180,18 +191,90 @@ const CheckIcon: FC = () => (
   </svg>
 );
 
-// The workspace name opens the workspace list (design system: the sidebar's
-// switcher). With a single workspace it is just the name.
-const WorkspaceSwitcher: FC = () => {
+// A workspace's tile. Workspaces have no logo or picture, so each gets one of
+// three gradients, picked from its id (the same one everywhere), with its
+// initial in white. Styles: .tdw-ws-tile in app/tadween/shell.scss.
+const WorkspaceTile: FC<{ id?: string; name: string; small?: boolean }> = ({
+  id = '',
+  name,
+  small,
+}) => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return (
+    <span
+      className={clsx('tdw-ws-tile', `is-g${(hash % 3) + 1}`, small && 'is-small')}
+      aria-hidden="true"
+    >
+      {Array.from(name.trim())[0]?.toUpperCase()}
+    </span>
+  );
+};
+
+// The workspace's tile and name open the workspace list (design system: the
+// sidebar's switcher), a spring menu like the account menu: it grows from the
+// header (from beside the tile on the rail), its rows rise in, and a highlight
+// glides under the pointer, the arrow keys and the focus. With a single
+// workspace it is just the tile and the name.
+const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
   const t = useT();
   const { list, current, orgId, roleLabel, changeOrg } = useWorkspaces();
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<CSSProperties>({});
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const {
+    span: glideSpan,
+    move: glideTo,
+    menu: glideMenu,
+  } = useGlide('[role="menuitemradio"]');
+  const name = current?.name || 'Tadween';
+
+  // expanded, the menu hangs under the header; on the rail it opens beside the tile
+  const place = useCallback(() => {
+    const r = trigger.current?.getBoundingClientRect();
+    if (!r) {
+      return;
+    }
+    const rtl = document.documentElement.dir === 'rtl';
+    setStyle(
+      collapsed
+        ? {
+            top: r.top,
+            [rtl ? 'right' : 'left']: rtl
+              ? window.innerWidth - r.left + 8
+              : r.right + 8,
+            width: 248,
+          }
+        : {
+            top: r.bottom + 6,
+            [rtl ? 'right' : 'left']: rtl ? window.innerWidth - r.right : r.left,
+            width: Math.max(r.width, 232),
+          }
+    );
+  }, [collapsed]);
+
+  const toggle = useCallback(() => {
+    if (!open) {
+      place();
+    }
+    setOpen(!open);
+  }, [open, place]);
+
+  // the header moves when the sidebar collapses or expands: the menu closes
+  const [shownFor, setShownFor] = useState(collapsed);
+  if (shownFor !== collapsed) {
+    setShownFor(collapsed);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) {
+      // the menu stays mounted: it opens again with no highlight
+      glideTo(null);
       return;
     }
     const onDown = (e: MouseEvent) => {
@@ -207,7 +290,11 @@ const WorkspaceSwitcher: FC = () => {
       }
     };
     const onResize = () => setOpen(false);
-    panel.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    // the focus starts on the current workspace
+    (
+      panel.current?.querySelector<HTMLElement>('[aria-checked="true"]') ||
+      panel.current?.querySelector<HTMLElement>('[role="menuitemradio"]')
+    )?.focus();
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
@@ -216,11 +303,34 @@ const WorkspaceSwitcher: FC = () => {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [open]);
+  }, [open, glideTo]);
 
-  const name = (
+  // the arrow keys, Home and End move the focus from row to row
+  const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const rows = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')
+    );
+    const at = rows.indexOf(document.activeElement as HTMLElement);
+    const to =
+      e.key === 'ArrowDown'
+        ? at + 1
+        : e.key === 'ArrowUp'
+        ? at - 1
+        : e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+        ? rows.length - 1
+        : null;
+    if (to === null || !rows.length) {
+      return;
+    }
+    e.preventDefault();
+    rows[(to + rows.length) % rows.length].focus();
+  };
+
+  const label = (
     <span className="tdw-side-ws tdw-side-label">
-      <span className="tdw-side-ws-name">{current?.name || 'Tadween'}</span>
+      <span className="tdw-side-ws-name">{name}</span>
       <span className="tdw-side-ws-caption">{t('workspace', 'Workspace')}</span>
     </span>
   );
@@ -228,8 +338,8 @@ const WorkspaceSwitcher: FC = () => {
   if (list.length < 2) {
     return (
       <div className="tdw-side-brand">
-        <Logo />
-        {name}
+        <WorkspaceTile id={orgId} name={name} />
+        {label}
       </div>
     );
   }
@@ -242,23 +352,15 @@ const WorkspaceSwitcher: FC = () => {
         className="tdw-side-brand tdw-side-switch"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${t('workspace', 'Workspace')}: ${current?.name || ''}`}
+        aria-controls={menuId}
+        aria-label={`${t('workspace', 'Workspace')}: ${name}`}
         data-tooltip-id="tdw-rail"
-        data-tooltip-content={current?.name || ''}
+        data-tooltip-content={name}
         data-tooltip-hidden={open}
-        onClick={(e) => {
-          const r = trigger.current!.getBoundingClientRect();
-          const rtl = document.documentElement.dir === 'rtl';
-          setStyle({
-            top: r.bottom + 6,
-            [rtl ? 'right' : 'left']: rtl ? window.innerWidth - r.right : r.left,
-            width: Math.max(r.width, 232),
-          });
-          setOpen(!open);
-        }}
+        onClick={toggle}
       >
-        <Logo />
-        {name}
+        <WorkspaceTile id={orgId} name={name} />
+        {label}
         <span className="tdw-acct-chev tdw-side-label">
           <ChevronsUpDown />
         </span>
@@ -266,32 +368,48 @@ const WorkspaceSwitcher: FC = () => {
       {createPortal(
         <div
           ref={panel}
+          id={menuId}
           role="menu"
-          aria-label={t('workspace', 'Workspace')}
-          className={clsx('tdw-acct-menu tdw-side-switch-menu', open && 'is-open')}
+          aria-label={t('tdw_side_workspaces', 'Workspaces')}
+          className={clsx(
+            'tdw-acct-menu tdw-side-switch-menu',
+            collapsed && 'is-beside',
+            open && 'is-open'
+          )}
           style={style}
+          inert={!open}
+          onKeyDown={onMenuKey}
+          {...glideMenu}
         >
-          {list.map((org) => (
-            <button
-              key={org.id}
-              type="button"
-              role="menuitem"
-              className="tdw-acct-item"
-              aria-current={org.id === orgId ? 'true' : undefined}
-              onClick={() => {
-                setOpen(false);
-                changeOrg(org.id);
-              }}
-            >
-              <span className="tdw-acct-ico">
-                {org.id === orgId && <CheckIcon />}
-              </span>
-              <span className="tdw-side-switch-name">{org.name}</span>
-              <span className="tdw-side-switch-role">
-                {roleLabel(org.users?.[0]?.role)}
-              </span>
-            </button>
-          ))}
+          <span ref={glideSpan} className="tdw-acct-glide" aria-hidden="true" />
+          <span className="tdw-side-switch-head" aria-hidden="true">
+            {t('tdw_side_workspaces', 'Workspaces')}
+          </span>
+          {list.map((org) => {
+            const role = roleLabel(org.users?.[0]?.role);
+            return (
+              <button
+                key={org.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={org.id === orgId}
+                className="tdw-acct-item tdw-side-switch-row"
+                onClick={() => {
+                  setOpen(false);
+                  changeOrg(org.id);
+                }}
+              >
+                <WorkspaceTile id={org.id} name={org.name} small={true} />
+                <span className="tdw-side-switch-text">
+                  <span className="tdw-side-switch-name">{org.name}</span>
+                  {role ? (
+                    <span className="tdw-side-switch-role">{role}</span>
+                  ) : null}
+                </span>
+                {org.id === orgId ? <CheckIcon /> : null}
+              </button>
+            );
+          })}
         </div>,
         document.body
       )}
@@ -336,7 +454,7 @@ export const SidebarHeader: FC<{
 
   return (
     <div className="tdw-side-top">
-      <WorkspaceSwitcher />
+      <WorkspaceSwitcher collapsed={collapsed} />
       <button
         type="button"
         className="tdw-side-toggle"
@@ -365,10 +483,85 @@ export const SidebarHeader: FC<{
         >
           <rect x="3" y="3" width="18" height="18" rx="3" />
           <path d="M9 3v18" />
-          <path d={collapsed ? 'm14 9 3 3-3 3' : 'm16 15-3-3 3-3'} />
+          {/* turns to point the other way on the rail (shell.scss) */}
+          <path className="tdw-side-toggle-arrow" d="m16 15-3-3 3-3" />
         </svg>
       </button>
       {collapsed && <RailTooltip />}
     </div>
   );
+};
+
+// The current page's card glides from item to item, across both menus of the
+// sidebar, as the page changes; while the sidebar collapses or expands, it
+// follows its item frame by frame. Without a current item it fades out. The
+// card sits under the items (shell.scss, .tdw-side-glide), which drop their
+// own card while it shows. Mounted once in the sidebar body
+// (new-layout/layout.component.tsx).
+export const SidebarGlide: FC<{ collapsed: boolean }> = ({ collapsed }) => {
+  const pathname = usePathname();
+  const ref = useRef<HTMLSpanElement>(null);
+
+  // `glide`: on to the current item; `follow`: in place, at once
+  const place = useCallback((how: 'glide' | 'follow') => {
+    const card = ref.current;
+    const body = card?.parentElement;
+    if (!card || !body) {
+      return;
+    }
+    const item = body.querySelector<HTMLElement>('.tdw-side-item.bg-boxFocused');
+    if (!item) {
+      delete card.dataset.on;
+      return;
+    }
+    const y =
+      item.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    const jump = how === 'follow' || card.dataset.on === undefined;
+    if (jump) {
+      card.dataset.follow = '';
+    }
+    card.style.transform = `translateY(${y.toFixed(2)}px)`;
+    if (jump) {
+      card.getBoundingClientRect();
+      delete card.dataset.follow;
+    }
+    card.dataset.on = '';
+  }, []);
+
+  useLayoutEffect(() => {
+    place('glide');
+  }, [pathname, place]);
+
+  // the items move with the sidebar's width and header for about 650ms
+  useLayoutEffect(() => {
+    let frame = 0;
+    const until = performance.now() + 700;
+    const follow = () => {
+      place('follow');
+      if (performance.now() < until) {
+        frame = requestAnimationFrame(follow);
+      }
+    };
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, [collapsed, place]);
+
+  // menus that load or change size, and the window, move the items too
+  useEffect(() => {
+    const body = ref.current?.parentElement;
+    if (!body) {
+      return;
+    }
+    const onChange = () => place('follow');
+    const sizes = new ResizeObserver(onChange);
+    body.querySelectorAll('.tdw-side-nav').forEach((nav) => sizes.observe(nav));
+    sizes.observe(body);
+    window.addEventListener('resize', onChange);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener('resize', onChange);
+    };
+  }, [place]);
+
+  return <span ref={ref} className="tdw-side-glide" aria-hidden="true" />;
 };

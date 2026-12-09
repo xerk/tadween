@@ -43,7 +43,8 @@ $adm-desktop: '(min-width: 1026px)';
   border-inline-end: 1px solid var(--tdw-border);
   overflow-x: hidden;
   overflow-y: auto;
-  transition: width 420ms var(--tdw-ease-spring);
+  // the app sidebar's width spring (shell.scss)
+  transition: width 550ms var(--tdw-ease-side);
 
   @media #{$adm-mobile} {
     position: fixed;

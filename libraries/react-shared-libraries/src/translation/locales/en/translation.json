@@ -1130,6 +1130,7 @@
   "tdw_role_can_billing": "Manage billing and the plan",
   "tdw_role_can_settings": "Change short links and the API key",
   "tdw_role_owner": "Owner",
+  "tdw_side_workspaces": "Workspaces",
   "tdw_invite_title": "Invite to your team",
   "tdw_filter_all": "All",
   "tdw_filter_admins": "Admins",

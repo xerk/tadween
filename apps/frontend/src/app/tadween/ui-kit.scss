@@ -84,9 +84,31 @@
   color: var(--tdw-foreground);
   box-shadow: var(--tdw-shadow-md);
   font-size: 14px;
-  transform-origin: top;
-  animation: tdw-pop-in 180ms var(--tdw-ease-spring);
-  &.is-up { transform-origin: bottom; --tdw-pop-from: 4px; }
+  // grows from the trigger's corner (its left edge lines up with the trigger's)
+  // on the kit's menu spring (Spring menus in tadween-ui.scss), and its options
+  // come in one after another: each fades in while its contents rise inside
+  // its padding, so the scrolling list never gains overflow as they come
+  transform-origin: left top;
+  animation: tdw-menu-grow 500ms var(--tdw-ease-grow), tdw-menu-fade 100ms linear;
+  &.is-up { transform-origin: left bottom; }
+  > * {
+    animation: tdw-menu-fade 450ms var(--tdw-ease-rise) calc(30ms + var(--tdw-i, 7) * 35ms) backwards;
+  }
+  > * > * {
+    animation: tdw-menu-rise 450ms var(--tdw-ease-rise) calc(30ms + var(--tdw-i, 7) * 35ms) backwards;
+  }
+  @for $i from 1 through 7 {
+    > :nth-child(#{$i}) { --tdw-i: #{$i - 1}; }
+  }
+}
+@keyframes tdw-menu-grow {
+  from { transform: scale(0.9); }
+}
+@keyframes tdw-menu-fade {
+  from { opacity: 0; }
+}
+@keyframes tdw-menu-rise {
+  from { transform: translateY(6px); }
 }
 .tdw-listbox-group {
   padding: 8px 10px 4px;
@@ -448,7 +470,7 @@
 .tdw-banner-meta { color: var(--tdw-muted-foreground); font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tdw-listbox, .tdw-dp, .tdw-toast, .tdw-empty-icon, .tdw-empty-icon > svg, .tdw-empty-halo, .tdw-skeleton {
+  .tdw-listbox, .tdw-listbox > *, .tdw-listbox > * > *, .tdw-dp, .tdw-toast, .tdw-empty-icon, .tdw-empty-icon > svg, .tdw-empty-halo, .tdw-skeleton {
     animation: none !important;
   }
 }

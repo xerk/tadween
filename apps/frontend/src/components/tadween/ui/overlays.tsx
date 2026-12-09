@@ -2,7 +2,14 @@
 
 // Tadween UI kit: overlays (design system overlays.tsx). Toasts reuse Postiz's
 // own toaster (`useToaster`) so the app keeps a single toast stack.
-import React, { FC, ReactNode, useEffect, useRef, useState } from 'react';
+import React, {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { create } from 'zustand';
 import { Button, cx, Icon } from './primitives';
@@ -46,6 +53,63 @@ export function usePresence(open: boolean, ms = 260) {
     return () => clearTimeout(t);
   }, [open]);
   return { mounted, state };
+}
+
+/* useGlide — the highlight that glides under a menu's rows. `move(row)` sends
+   it under a row: hidden, it appears there in place, then glides from row to
+   row; `move(null)` fades it out. The highlight is an absolutely placed span
+   (`span` is its ref) that shares the rows' offset parent. With a row
+   selector, `menu`
+   holds the handlers for the menu: the highlight follows the pointer and the
+   keyboard focus, and leaves with the pointer unless a row keeps the focus.
+   Styles: .pz-glide (tadween-ui.scss), .tdw-acct-glide (shell.scss). */
+export function useGlide(rows?: string) {
+  const el = useRef<HTMLSpanElement | null>(null);
+  const span = useCallback((node: HTMLSpanElement | null) => {
+    el.current = node;
+  }, []);
+  const move = useCallback((row?: HTMLElement | null) => {
+    const hl = el.current;
+    if (!hl) return;
+    if (!row) {
+      delete hl.dataset.on;
+      return;
+    }
+    hl.style.transform = `translate(${row.offsetLeft}px, ${row.offsetTop}px)`;
+    hl.style.width = `${row.offsetWidth}px`;
+    hl.style.height = `${row.offsetHeight}px`;
+    if (hl.dataset.on === undefined) {
+      // lands under the row before it shows, so it fades in there
+      hl.getBoundingClientRect();
+      hl.dataset.on = '';
+    }
+  }, []);
+  const rowAt = (target: EventTarget | null) =>
+    rows && target instanceof Element
+      ? target.closest<HTMLElement>(rows)
+      : null;
+  const menu = {
+    onPointerMove: (e: React.PointerEvent) => {
+      const row = rowAt(e.target);
+      if (row) move(row);
+    },
+    // the keyboard's focus only: a menu that focuses its first row as it
+    // opens under the pointer shows no highlight until the pointer moves
+    onFocus: (e: React.FocusEvent) => {
+      if (e.target.matches(':focus-visible')) move(rowAt(e.target));
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      const focused = document.activeElement;
+      move(
+        focused &&
+          e.currentTarget.contains(focused) &&
+          focused.matches(':focus-visible')
+          ? rowAt(focused)
+          : null
+      );
+    },
+  };
+  return { span, move, menu };
 }
 
 export function useEscape(open: boolean, onClose?: () => void) {

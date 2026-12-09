@@ -50,7 +50,7 @@ export const DevtoTags: FC<{
     return null;
   }
   return (
-    <div>
+    <div className="tdw-tags">
       <div className={`text-[14px] mb-[6px]`}>{label}</div>
       <ReactTags
         suggestions={tags}

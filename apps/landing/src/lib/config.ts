@@ -29,6 +29,12 @@ export const SIGN_IN_URL = `${APP_URL}/auth/login`;
     sitemap entry. Off by default; set NEXT_PUBLIC_REFERRAL_PROGRAM=1 when the app's program
     is live. The ?ref= handoff below is always on. */
 export const REFERRAL_PROGRAM = process.env.NEXT_PUBLIC_REFERRAL_PROGRAM === '1';
+/** Google Tag Manager container (NEXT_PUBLIC_GTM_ID), the same one the app loads. It carries the
+    Google Ads conversion linker, so an ad click that lands here is still credited when the visitor
+    signs up in the app. Unset: no tag is loaded. */
+export const GTM_ID = env(process.env.NEXT_PUBLIC_GTM_ID);
+// It is written into an inline script, so anything but a container id fails the build.
+if (GTM_ID && !/^GTM-[A-Z0-9]+$/.test(GTM_ID)) throw new Error(`NEXT_PUBLIC_GTM_ID must look like GTM-XXXXXXX, got "${GTM_ID}".`);
 /** Where the app shows the visitor's own link and their progress. */
 export const INVITE_URL = `${APP_URL}/invite`;
 /** The domain of the tdw_ref cookie that hands a ?ref= code to the app at sign-up, such as
@@ -83,7 +89,7 @@ export const REFUND_MODE: RefundMode = LEGAL.refundDays && Number(LEGAL.refundDa
 if (LEGAL.refundDays && !/^\d+$/.test(LEGAL.refundDays)) throw new Error(`NEXT_PUBLIC_REFUND_DAYS must be a whole number of days, got "${LEGAL.refundDays}".`);
 
 /** The "Last updated" date of the legal pages. Change it whenever their text changes. */
-export const LEGAL_UPDATED = '2026-12-08';
+export const LEGAL_UPDATED = '2026-12-09';
 
 /** Third-party policies the legal pages link to. */
 export const POLICY_URLS = {

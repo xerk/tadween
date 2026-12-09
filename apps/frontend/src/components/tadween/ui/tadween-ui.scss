@@ -174,13 +174,21 @@
 
   .pz-switch { position: relative; flex: none; width: 40px; height: 24px; padding: 0; border-radius: var(--radius-full); border: 1px solid var(--input); background: var(--muted); cursor: pointer; transition: background-color var(--duration-base) ease, border-color var(--duration-base) ease; }
   .pz-switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
-  .pz-switch-thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: var(--radius-full); background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform var(--duration-spring) var(--ease-spring), width var(--duration-fast) var(--ease-out); }
-  .pz-switch[aria-checked="true"] .pz-switch-thumb { transform: translateX(16px); }
-  .pz-switch:active .pz-switch-thumb { width: 22px; }
-  .pz-switch[aria-checked="true"]:active .pz-switch-thumb { transform: translateX(12px); }
+  // The knob is placed by its two edges, like the segmented control's thumb: the edge
+  // leading the move is quick and the trailing one lands with a small squash, so the knob
+  // stretches toward where it is going. Pressed, it widens toward the side it will go.
+  .pz-switch-thumb { position: absolute; inset-block: 2px; inset-inline: 2px 18px; border-radius: var(--radius-full); background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: inset-inline-start 600ms var(--tdw-ease-switch-lead), inset-inline-end 600ms var(--tdw-ease-switch-trail); }
+  .pz-switch[aria-checked="true"] .pz-switch-thumb { inset-inline: 18px 2px; transition: inset-inline-end 600ms var(--tdw-ease-switch-lead), inset-inline-start 600ms var(--tdw-ease-switch-trail); }
+  .pz-switch:active .pz-switch-thumb { inset-inline-end: 14px; }
+  .pz-switch[aria-checked="true"]:active .pz-switch-thumb { inset-inline-start: 14px; }
 
   .pz-seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: var(--radius-md); background: var(--muted); isolation: isolate; }
-  .pz-seg-thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; inset-inline-start: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 8px; background: var(--popover); box-shadow: var(--shadow-sm); transform: translateX(calc(100% * var(--i))); transition: transform var(--duration-spring) var(--ease-spring); }
+  // The thumb is placed by its two edges, so each can move on its own: the edge
+  // leading the move (data-dir, set by SegmentedControl) springs ahead and the other
+  // trails, stretching the thumb like rubber. Logical insets mirror it right to left.
+  .pz-seg-thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; inset-inline-start: calc(2px + (100% - 4px) / var(--n) * var(--i)); inset-inline-end: calc(2px + (100% - 4px) / var(--n) * (var(--n) - 1 - var(--i))); border-radius: 8px; background: var(--popover); box-shadow: var(--shadow-sm); transition: inset-inline-start 300ms var(--tdw-ease-settle), inset-inline-end 300ms var(--tdw-ease-settle); }
+  .pz-seg[data-dir='next'] .pz-seg-thumb { transition: inset-inline-end 400ms var(--tdw-ease-lead), inset-inline-start 700ms var(--tdw-ease-trail); }
+  .pz-seg[data-dir='prev'] .pz-seg-thumb { transition: inset-inline-start 400ms var(--tdw-ease-lead), inset-inline-end 700ms var(--tdw-ease-trail); }
   .pz-seg-item { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; padding: 6px var(--space-4); border: 0; background: transparent; color: var(--muted-foreground); border-radius: 8px; cursor: pointer; white-space: nowrap; transition: color var(--duration-fast) ease; }
   .pz-seg-item[aria-selected="true"] { color: var(--foreground); }
   .pz-seg-sm .pz-seg-item { padding: 4px var(--space-3); font-size: 12px; }
@@ -492,8 +500,6 @@
   .pz-empty-halo.is-2 { inset: -22px; border-style: dashed; animation-delay: 220ms; }
 
   // ── RTL and dark-mode variants (bundle.css uses [dir] / [data-theme]) ──
-  [dir='rtl'] & .pz-switch[aria-checked='true'] .pz-switch-thumb { transform: translateX(-16px); }
-  [dir='rtl'] & .pz-seg-thumb { transform: translateX(calc(-100% * var(--i))); }
   [dir='rtl'] & .pz-sheet[data-state='closed'] { transform: translateX(calc(-100% - 24px)); }
 
   // Admin console additions

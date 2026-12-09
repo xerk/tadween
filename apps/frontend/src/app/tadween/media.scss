@@ -1525,7 +1525,7 @@ $tdw-media-phone: '(max-width: 1025px)';
     transition: transform 500ms var(--tdw-media-spring-settle);
   }
 
-  .is-active & svg {
+  .tdw-media-dropzone.is-active & svg {
     transform: none;
   }
 
@@ -1890,7 +1890,8 @@ $tdw-media-phone: '(max-width: 1025px)';
     animation: none;
   }
 
-  // the drop zone still shows and fades; nothing lifts
+  // the drop zone still shows (at once, tadween.scss shortens every
+  // transition); nothing lifts
   .tdw-media-dropzone,
   .tdw-media-dropzone-card svg {
     transform: none;

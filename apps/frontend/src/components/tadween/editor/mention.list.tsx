@@ -42,9 +42,6 @@ interface MentionListProps {
   stop?: boolean;
 }
 
-const ROW = 44;
-const PAD = 6;
-
 // where the list grows from: the caret, on the side the list opened
 export const setMentionOrigin = (
   element: HTMLElement,
@@ -63,7 +60,9 @@ export const setMentionOrigin = (
 };
 
 // a mention just inserted before the caret pops in (a CSS animation on
-// .mention would replay whenever the editor draws it again)
+// .mention would replay whenever the editor draws it again). The chip is an
+// inline-block only while it pops, so it can scale and still flows with the
+// line the rest of the time.
 const popMention = (editor: Editor) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return;
@@ -74,13 +73,30 @@ const popMention = (editor: Editor) => {
       continue;
     }
     const dom = editor.view.nodeDOM(pos) as HTMLElement | null;
-    const easing = dom
-      ? getComputedStyle(dom).getPropertyValue('--tdw-ed-spring-pop').trim()
-      : '';
-    dom?.animate?.(
+    if (!dom?.animate) {
+      return;
+    }
+    const curve = getComputedStyle(dom)
+      .getPropertyValue('--tdw-ed-spring-pop')
+      .trim();
+    dom.style.display = 'inline-block';
+    const pop = dom.animate(
       [{ transform: 'scale(0.6)' }, { transform: 'scale(1)' }],
-      { duration: 750, easing: easing || 'ease-out' }
+      {
+        duration: 750,
+        // a browser without linear() easing would throw on it
+        easing:
+          curve && CSS.supports('animation-timing-function', curve)
+            ? curve
+            : 'ease-out',
+      }
     );
+    pop.onfinish = pop.oncancel = () => {
+      dom.style.removeProperty('display');
+      if (!dom.getAttribute('style')) {
+        dom.removeAttribute('style');
+      }
+    };
     return;
   }
 };
@@ -98,6 +114,8 @@ export const TadweenMentionList: FC<MentionListProps> = ({
 }) => {
   const t = useT();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  // the list follows the highlight when the arrow keys move it, not the pointer
+  const [fromKeys, setFromKeys] = useState(false);
   const items = Array.isArray(found) ? found : [];
 
   // new results start from the first person again
@@ -119,6 +137,7 @@ export const TadweenMentionList: FC<MentionListProps> = ({
   useImperativeHandle(ref, () => ({
     onKeyDown: ({ event }) => {
       if (event.key === 'ArrowUp') {
+        setFromKeys(true);
         setSelectedIndex(
           (selectedIndex + items.length - 1) % (items.length || 1)
         );
@@ -126,6 +145,7 @@ export const TadweenMentionList: FC<MentionListProps> = ({
       }
 
       if (event.key === 'ArrowDown') {
+        setFromKeys(true);
         setSelectedIndex((selectedIndex + 1) % (items.length || 1));
         return true;
       }
@@ -162,7 +182,11 @@ export const TadweenMentionList: FC<MentionListProps> = ({
         <MentionRows
           items={items}
           selectedIndex={selectedIndex}
-          onHover={setSelectedIndex}
+          follow={fromKeys}
+          onHover={(index) => {
+            setFromKeys(false);
+            setSelectedIndex(index);
+          }}
           onSelect={selectItem}
           label={t('tdw_mention_people', 'People to mention')}
         />
@@ -173,7 +197,8 @@ export const TadweenMentionList: FC<MentionListProps> = ({
 
 // The popup: it grows from the caret when it opens (on the frame after it
 // mounts, so the first open plays like the next ones) and its height follows
-// what it holds, on a spring.
+// what it holds, on a spring. It clips; the list scrolls inside it, so no
+// scrollbar shows while the height moves.
 const MentionPopup: FC<{ children: ReactNode }> = ({ children }) => {
   const inner = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -213,25 +238,32 @@ const MentionPopup: FC<{ children: ReactNode }> = ({ children }) => {
 const MentionRows: FC<{
   items: MentionItem[];
   selectedIndex: number;
+  follow: boolean;
   onHover: (index: number) => void;
   onSelect: (index: number) => void;
   label: string;
-}> = ({ items, selectedIndex, onHover, onSelect, label }) => {
+}> = ({ items, selectedIndex, follow, onHover, onSelect, label }) => {
   const list = useRef<HTMLDivElement>(null);
 
   // the highlighted person stays in view while the arrows move past the edge
   useEffect(() => {
-    const box = list.current?.closest<HTMLElement>('.tdw-mention');
-    if (!box) {
+    const element = list.current;
+    const box = element?.closest<HTMLElement>('.tdw-mention-in');
+    const row = element?.querySelectorAll<HTMLElement>('[role="option"]')[
+      selectedIndex
+    ];
+    if (!follow || !element || !box || !row) {
       return;
     }
-    const top = selectedIndex * ROW;
+    const pad = parseFloat(getComputedStyle(element).paddingTop) || 0;
+    const top = row.offsetTop - pad;
+    const bottom = row.offsetTop + row.offsetHeight + pad;
     if (top < box.scrollTop) {
       box.scrollTop = top;
-    } else if (top + ROW + PAD * 2 > box.scrollTop + box.clientHeight) {
-      box.scrollTop = top + ROW + PAD * 2 - box.clientHeight;
+    } else if (bottom > box.scrollTop + box.clientHeight) {
+      box.scrollTop = bottom - box.clientHeight;
     }
-  }, [selectedIndex]);
+  }, [selectedIndex, follow]);
 
   return (
     <div

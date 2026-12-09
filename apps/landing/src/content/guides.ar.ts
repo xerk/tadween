@@ -20,7 +20,7 @@ export const guidesAr: GuidesDict = {
     sources: 'المصادر',
     checked: 'راجعناها في {date}',
     faqTitle: 'أسئلة شائعة',
-    start: 'ابدأ تجربة 7 أيام',
+    start: 'ابدأ مجانًا',
     guideLink: 'دليل: {title}',
   },
   items: {

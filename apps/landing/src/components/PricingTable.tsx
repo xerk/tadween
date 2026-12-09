@@ -49,7 +49,7 @@ const PRICE_COLUMNS = 3;
     the columns from the last cent, for the ripple to the left (landing.css, "odometer"). */
 function RollColumn({ digit, c, off }: { digit: number; c: number; off?: boolean }) {
   return (
-    <span className="pz-roll-col" data-off={off ? '' : undefined} aria-hidden="true" style={{ ['--d' as string]: digit, ['--c' as string]: c }}>
+    <span className="pz-roll-col" data-off={off ? '' : undefined} aria-hidden="true" style={{ ['--roll-d' as string]: digit, ['--roll-c' as string]: c }}>
       <span className="pz-roll-strip" />
     </span>
   );
@@ -81,7 +81,7 @@ function TierAmount({ value, fmt, fmtCents }: { value: number; fmt: Intl.NumberF
           <Fragment key={place}>
             <RollColumn digit={Math.floor(whole / 10 ** place) % 10} c={place + 2} off={!shown} />
             {place > 0 && place % 3 === 0 ? (
-              <span className="pz-roll-fold" data-off={shown ? undefined : ''} aria-hidden="true" style={{ ['--c' as string]: place + 2 }}>
+              <span className="pz-roll-fold" data-off={shown ? undefined : ''} aria-hidden="true" style={{ ['--roll-c' as string]: place + 2 }}>
                 <span>{group}</span>
               </span>
             ) : null}

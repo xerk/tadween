@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
     trailing edge follows (landing.css, "Segmented control"). */
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
-  // Which way the thumb last moved, so the right edge leads
+  // Which way the thumb last moved, so the edge facing the move leads
   const [moved, setMoved] = useState<{ i: number; dir?: 'next' | 'prev' }>({ i });
   if (moved.i !== i) {
     setMoved({ i, dir: i > moved.i ? 'next' : 'prev' });

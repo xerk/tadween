@@ -187,22 +187,24 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-tier-cents { font-size: 0.5em; line-height: 1.6; letter-spacing: -0.02em; }
 /* The odometer (PricingTable's TierAmount). Each digit is a column one digit wide and one line
    tall (its ::before, hidden, sizes it) over a strip of 0 to 9 drawn by CSS, so the page's text
-   stays the price (.pz-roll-sr). The strip rolls to its digit (--d) on 280/22, and each higher
-   column waits 70ms more (--c, counted from the last cent), so a change ripples left. What the
+   stays the price (.pz-roll-sr). The strip rolls to its digit (--roll-d) on 280/22, and each higher
+   column waits 70ms more (--roll-c, counted from the last cent), so a change ripples left. What the
    value doesn't need (a leading digit, the cents of a whole price) folds away on 380/22: a grid
    track going from 1fr to 0fr, narrowing as it goes. A column reaches 0.2em above and below its
    line (its margins take that back) and its strip's lines are that much taller, so at rest only
    its digit shows, and digits fade over that band as they roll past. */
-.pz-roll-col, .pz-roll-fold { --roll-delay: calc(var(--c, 0) * 70ms); display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 600ms var(--ease-fold) var(--roll-delay), transform 600ms var(--ease-fold) var(--roll-delay), opacity 300ms ease var(--roll-delay); }
+.pz-roll-col, .pz-roll-fold { --roll-delay: calc(var(--roll-c, 0) * 70ms); display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 600ms var(--ease-fold) var(--roll-delay), transform 600ms var(--ease-fold) var(--roll-delay), opacity 300ms ease var(--roll-delay); }
 .pz-roll-col { --roll-pad: 0.2em; position: relative; overflow: hidden; padding-block: var(--roll-pad); margin-block: calc(var(--roll-pad) * -1); -webkit-mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); }
 .pz-roll-col::before { content: '0'; min-width: 0; visibility: hidden; }
-.pz-roll-fold > * { min-width: 0; overflow-x: clip; }
+.pz-roll-fold > * { min-width: 0; overflow-x: clip; white-space: nowrap; }
+/* the price copies as its text (.pz-roll-sr), not as its drawn parts */
+.pz-tier-amount > [aria-hidden], .pz-roll-count > [aria-hidden] { -webkit-user-select: none; user-select: none; }
 .pz-roll-col[data-off], .pz-roll-fold[data-off] { grid-template-columns: 0fr; opacity: 0; transform: scaleX(0.45); }
-.pz-roll-strip { position: absolute; inset: 0 0 auto; line-height: calc(1lh + 2 * var(--roll-pad)); white-space: pre; text-align: center; transform: translateY(calc(var(--d, 0) * -10%)); transition: transform 500ms var(--ease-roll) var(--roll-delay); }
+.pz-roll-strip { position: absolute; inset: 0 0 auto; line-height: calc(1lh + 2 * var(--roll-pad)); white-space: pre; text-align: center; transform: translateY(calc(var(--roll-d, 0) * -10%)); transition: transform 500ms var(--ease-roll) var(--roll-delay); }
 .pz-roll-strip::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; }
 /* The founder spots left (SpotsCount) roll up from 0 once, as the chip first scrolls into view:
    armed off screen, the strips wait on their first frame (0); then they run. */
-.pz-roll-count { display: inline-flex; direction: ltr; }
+.pz-roll-count { display: inline-flex; direction: ltr; font-variant-numeric: tabular-nums; }
 .pz-roll-count.is-armed .pz-roll-strip { animation: pz-roll-up 500ms var(--ease-roll) var(--roll-delay) both paused; }
 .pz-roll-count.is-running .pz-roll-strip { animation-play-state: running; }
 @keyframes pz-roll-up { from { transform: translateY(0); } }
@@ -1030,7 +1032,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-consent-crumb circle { opacity: 0; }
 .pz-consent-bite { transform: scale(0); transform-box: fill-box; transform-origin: center; }
 .pz-consent-toast { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 450ms var(--ease-fade); }
-.pz-consent-toast b { font-weight: 600; color: var(--success); }
+.pz-consent-toast span { display: inline-flex; align-items: center; gap: 6px; }
+.pz-consent-toast .pz-icon { color: var(--success); }
 /* The answer is saved on the click; then the banner leaves (the showcase's Cookie bite).
    Accept: a bite comes out of the cookie on pop 520/16, the cookie flinches (a kick on the same
    spring, sampled), and two crumbs fly out and fall away (280/22; their paths sampled from it).
@@ -1038,9 +1041,15 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
    fades out and the toast's fades in (420/32); at 3s the toast fades up and away. Reject: the
    card settles down and fades, nothing more. ConsentBanner's timers step it. */
 .pz-consent.is-bitten .pz-consent-bite { transform: scale(1); transition: transform 750ms var(--ease-pop); }
-.pz-consent.is-bitten .pz-consent-cookie { animation: pz-consent-nod 800ms linear(0, 0.5946, 0.9216, 0.9971, 0.877, 0.636, 0.3496, 0.0805, -0.1288, -0.258, -0.3065, -0.2879, -0.2239, -0.1382, -0.0518, 0.02, 0.0685, 0.0917, 0.0925, 0.0768, 0.0519, 0.0248, 0.0008, -0.0168, -0.0266, -0.029, -0.0257, -0.0188, -0.0105, -0.0026, 0.0036, 0.0074, 0.0089, 0.0084, 0.0066, 0.0041, 0.0016, -0.0005, -0.002, -0.0027, 0); }
+.pz-consent {
+  /* the flinch: a kick of -9 on pop 520/16, normalised to its peak (-5.5deg) */
+  --consent-nod: linear(0, 0.5946, 0.9216, 0.9971, 0.877, 0.636, 0.3496, 0.0805, -0.1288, -0.258, -0.3065, -0.2879, -0.2239, -0.1382, -0.0518, 0.02, 0.0685, 0.0917, 0.0925, 0.0768, 0.0519, 0.0248, 0.0008, -0.0168, -0.0266, -0.029, -0.0257, -0.0188, -0.0105, -0.0026, 0.0036, 0.0074, 0.0089, 0.0084, 0.0066, 0.0041, 0.0016, -0.0005, -0.002, -0.0027, 0);
+  /* a crumb fades as the square of its 280/22 flight, gone once it lands */
+  --consent-crumb-fade: linear(0, 0.0024, 0.0278, 0.1006, 0.226, 0.3898, 0.5685, 0.7386, 0.8834, 0.994, 1 33.33%, 1);
+}
+.pz-consent.is-bitten .pz-consent-cookie { animation: pz-consent-nod 800ms var(--consent-nod); }
 .pz-consent.is-bitten .pz-consent-crumb { animation: pz-consent-crumb-x 500ms var(--ease-roll) both; }
-.pz-consent.is-bitten .pz-consent-crumb circle { animation: pz-consent-crumb-y 600ms var(--crumb-fall) both, pz-consent-crumb-fade 600ms linear(0, 0.0024, 0.0278, 0.1006, 0.226, 0.3898, 0.5685, 0.7386, 0.8834, 0.994, 1 33.33%, 1) both; }
+.pz-consent.is-bitten .pz-consent-crumb circle { animation: pz-consent-crumb-y 600ms var(--crumb-fall) both, pz-consent-crumb-fade 600ms var(--consent-crumb-fade) both; }
 .pz-consent-crumb.is-1 { --crumb-x: 12px; --crumb-y: 7px; --crumb-fall: linear(0, -0.0425, -0.1231, -0.1768, -0.1628, -0.0702, 0.0883, 0.2877, 0.5002, 0.702, 0.8765, 1.0147, 1.1143, 1.1778, 1.2104, 1.219, 1.2101, 1.1898, 1.1632, 1.134, 1.1052, 1.0786, 1.0552, 1.0355, 1.0197, 1.0075, 0.9986, 0.9926, 0.9889, 0.9871, 0.9867, 0.9872, 0.9885, 0.99, 0.9918, 0.9935, 1); }
 .pz-consent-crumb.is-2 { --crumb-x: 9px; --crumb-y: 18px; --crumb-fall: linear(0, 0.005, 0.0269, 0.0776, 0.1628, 0.279, 0.4159, 0.5604, 0.6999, 0.8247, 0.9284, 1.0084, 1.0652, 1.101, 1.1194, 1.1241, 1.1192, 1.1078, 1.0928, 1.0764, 1.0601, 1.0449, 1.0316, 1.0203, 1.0113, 1.0043, 0.9992, 0.9957, 0.9936, 0.9926, 0.9923, 0.9927, 0.9934, 0.9943, 0.9953, 0.9963, 1); }
 .pz-consent.is-toast { transition: width 550ms var(--ease-soft), height 550ms var(--ease-soft); }

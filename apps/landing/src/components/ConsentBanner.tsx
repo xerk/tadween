@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Dict } from '@/content/types';
 import { CONSENT_COOKIE, CONSENT_COOKIE_DOMAIN, CONSENT_REGION, COOKIE_SETTINGS_HREF } from '@/lib/config';
-import { cx } from './Icon';
+import { Icon, cx } from './Icon';
 
 type Consent = 'granted' | 'denied';
 /** The banner on its way out (landing.css, "cookie banner"): open; bitten (Accept: a bite comes
@@ -131,11 +131,12 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
     };
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    const pending = timers.current;
     return () => {
       live = false;
       document.removeEventListener('click', onClick);
       document.removeEventListener('keydown', onKey);
-      timers.current.forEach(clearTimeout);
+      pending.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 
@@ -146,8 +147,8 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
   // Open again: no step left to run, and the card back to its own size
   useLayoutEffect(() => {
     if (phase !== 'open') return;
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current.length = 0;
     banner.current?.style.removeProperty('width');
     banner.current?.style.removeProperty('height');
     content.current?.style.removeProperty('width');
@@ -212,7 +213,7 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
     ].join('; ');
     updateGoogleConsent(value);
     // The buttons go inert; the link that opened the banner takes the focus back
-    if (opener.current && banner.current?.contains(document.activeElement)) opener.current.focus({ preventScroll: true });
+    if (opener.current?.isConnected && banner.current?.contains(document.activeElement)) opener.current.focus({ preventScroll: true });
     if (value === 'denied') {
       setPhase('declined');
       later(DECLINED_AT, close);
@@ -252,7 +253,8 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
       <p className="pz-consent-toast" role="status">
         {accepted ? (
           <span ref={toast}>
-            {copy.accepted} <b aria-hidden="true">✓</b>
+            {copy.accepted}
+            <Icon name="check" size={14} />
           </span>
         ) : null}
       </p>

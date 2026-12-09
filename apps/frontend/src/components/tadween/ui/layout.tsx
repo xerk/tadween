@@ -241,7 +241,7 @@ const RollColumn: FC<{ digit: number; c: number; off?: boolean }> = ({
     className="pz-roll-col"
     data-off={off ? '' : undefined}
     aria-hidden="true"
-    style={{ ['--d' as string]: digit, ['--c' as string]: c }}
+    style={{ ['--roll-d' as string]: digit, ['--roll-c' as string]: c }}
   >
     <span className="pz-roll-strip" />
   </span>
@@ -253,6 +253,7 @@ const RollColumn: FC<{ digit: number; c: number; off?: boolean }> = ({
    a price's cents). It reads left to right in Arabic too, its prefix included (a class, not
    dir="ltr", which global.scss turns into rtl). Screen readers get `label`, or the number. */
 export const RollingNumber: FC<{
+  // a count or an amount, 0 or more (anything else shows 0)
   value: number;
   // fraction digits kept as columns, shown only when the value has them
   decimals?: number;
@@ -279,7 +280,7 @@ export const RollingNumber: FC<{
   className,
 }) => {
   const scale = 10 ** decimals;
-  const units = Math.round(Math.abs(value) * scale);
+  const units = Number.isFinite(value) ? Math.round(Math.max(0, value) * scale) : 0;
   const whole = Math.floor(units / scale);
   const fraction = units % scale;
   const used = String(whole).length;
@@ -303,7 +304,7 @@ export const RollingNumber: FC<{
                 className="pz-roll-fold"
                 data-off={shown ? undefined : ''}
                 aria-hidden="true"
-                style={{ ['--c' as string]: place + decimals }}
+                style={{ ['--roll-c' as string]: place + decimals }}
               >
                 <span>{group}</span>
               </span>
@@ -364,18 +365,16 @@ export const UsageMeter: FC<{
       <p className="pz-usage-big">
         <RollingNumber value={used} rollIn />
         <span>
-          {unlimited
-            ? t('tdw_unlimited', 'Unlimited')
-            : t('tdw_usage_of', 'of {{n}}', { n: limit })}
+          {t('tdw_usage_of', 'of {{n}}', { n: unlimited ? '∞' : limit })}
         </span>
       </p>
       <span
         className="pz-usage-bar"
         role="progressbar"
         aria-labelledby={labelId}
-        aria-valuenow={used}
-        aria-valuemin={0}
-        aria-valuemax={unlimited ? undefined : limit}
+        {...(unlimited
+          ? { 'aria-valuetext': String(used) }
+          : { 'aria-valuenow': used, 'aria-valuemin': 0, 'aria-valuemax': limit })}
       >
         <span
           className="pz-usage-fill"

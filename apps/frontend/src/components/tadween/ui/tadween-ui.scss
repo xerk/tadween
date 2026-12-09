@@ -318,9 +318,6 @@
     .pz-btn:active:not(:disabled), .pz-iconbtn:active:not(:disabled), .pz-chip:active { transform: none; }
     .pz-spinner, .pz-spin { animation: pz-pulse 1.2s ease-in-out infinite !important; animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
     .pz-skeleton { animation: none; }
-    // numbers show their value at once; a usage bar and its chip just appear
-    .pz-roll-col, .pz-roll-fold, .pz-roll-strip { transition: none; }
-    .pz-usage-fill { transition: background-color var(--duration-base) ease; }
   }
   @media (prefers-reduced-transparency: reduce) {
     .pz-topbar, .pz-toast { background: var(--popover); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -406,19 +403,21 @@
   /* ── Usage, banner, radios, avatar group, hover card, command ── */
   // RollingNumber, an odometer. Each digit is a column one digit wide and one line tall (its
   // hidden ::before sizes it) over a 0 to 9 strip drawn by CSS, so the text stays the number
-  // (.pz-sr). The strip rolls to its digit (--d) on 280/22, each higher column 70ms later (--c,
+  // (.pz-sr). The strip rolls to its digit (--roll-d) on 280/22, each higher column 70ms later (--roll-c,
   // counted from the last fraction digit), so a change ripples left. What the value doesn't need
   // (a leading digit, the cents of a whole price) folds away on 380/22, a grid track going from
   // 1fr to 0fr while it narrows. A column reaches 0.2em past its line (its margins take that
   // back) and its strip's lines are that much taller, so at rest only its digit shows and digits
   // fade over that band as they pass. .is-rolling-in rolls up from 0 when it first shows.
-  .pz-roll { direction: ltr; unicode-bidi: isolate; }
-  .pz-roll-col, .pz-roll-fold { --roll-delay: calc(var(--c, 0) * 70ms); display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 600ms var(--tdw-ease-fold) var(--roll-delay), transform 600ms var(--tdw-ease-fold) var(--roll-delay), opacity 300ms ease var(--roll-delay); }
+  .pz-roll { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  // the number copies as its text (.pz-sr), not as its drawn parts
+  .pz-roll > [aria-hidden] { -webkit-user-select: none; user-select: none; }
+  .pz-roll-col, .pz-roll-fold { --roll-delay: calc(var(--roll-c, 0) * 70ms); display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 600ms var(--tdw-ease-fold) var(--roll-delay), transform 600ms var(--tdw-ease-fold) var(--roll-delay), opacity 300ms ease var(--roll-delay); }
   .pz-roll-col { --roll-pad: 0.2em; position: relative; overflow: hidden; padding-block: var(--roll-pad); margin-block: calc(var(--roll-pad) * -1); -webkit-mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); mask-image: linear-gradient(transparent, #000 var(--roll-pad), #000 calc(100% - var(--roll-pad)), transparent); }
   .pz-roll-col::before { content: '0'; min-width: 0; visibility: hidden; }
-  .pz-roll-fold > * { min-width: 0; overflow-x: clip; }
+  .pz-roll-fold > * { min-width: 0; overflow-x: clip; white-space: nowrap; }
   .pz-roll-col[data-off], .pz-roll-fold[data-off] { grid-template-columns: 0fr; opacity: 0; transform: scaleX(0.45); }
-  .pz-roll-strip { position: absolute; inset: 0 0 auto; line-height: calc(1lh + 2 * var(--roll-pad)); white-space: pre; text-align: center; transform: translateY(calc(var(--d, 0) * -10%)); transition: transform 500ms var(--tdw-ease-roll) var(--roll-delay); }
+  .pz-roll-strip { position: absolute; inset: 0 0 auto; line-height: calc(1lh + 2 * var(--roll-pad)); white-space: pre; text-align: center; transform: translateY(calc(var(--roll-d, 0) * -10%)); transition: transform 500ms var(--tdw-ease-roll) var(--roll-delay); }
   .pz-roll-strip::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; }
   .pz-roll.is-rolling-in .pz-roll-strip { animation: pz-roll-up 500ms var(--tdw-ease-roll) var(--roll-delay) backwards; }
 
@@ -440,7 +439,14 @@
   .pz-usage-legend li { display: inline-flex; align-items: center; gap: 6px; }
   .pz-usage-legend li::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--usage-tone); }
   .pz-usage-legend li.is-left::before { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
-  .pz-usage-legend .pz-roll { font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .pz-usage-legend .pz-roll { font-weight: 500; color: var(--foreground); }
+  // Reduced motion (after the rules it overrides): numbers show their value at once, the bar
+  // stands at its value, the chip just appears
+  @media (prefers-reduced-motion: reduce) {
+    .pz-roll-col, .pz-roll-fold, .pz-roll-strip { transition: none; }
+    .pz-roll.is-rolling-in .pz-roll-strip, .pz-usage-fill, .pz-usage-chip { animation: none; }
+    .pz-usage-fill { transition: background-color var(--duration-base) ease; }
+  }
   .pz-banner { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 12px; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; line-height: 20px; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
   .pz-banner-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 6px; box-sizing: border-box; border-radius: 8px; background: var(--muted); }
   .pz-banner-info .pz-banner-icon { color: var(--primary); } .pz-banner-warning .pz-banner-icon { color: var(--warning); } .pz-banner-error .pz-banner-icon { color: var(--destructive); }

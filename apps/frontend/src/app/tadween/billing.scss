@@ -154,9 +154,8 @@
   .tdw-section-title { margin: 0 0 var(--space-4); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; text-align: center; }
   .tdw-billing-faq { width: 100%; max-width: 720px; margin: 0 auto; }
 
-  // Current plan (subscribed workspaces): its usage meters, one under the other, the
-  // card's full width under its button
-  .tdw-current-usage { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-top: var(--space-2); }
+  // Current plan (subscribed workspaces)
+  .tdw-current-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
 
   // The chosen plan's summary beside the payment (Checkout Elements)
 
@@ -180,6 +179,7 @@
 
   @media (max-width: 1024px) {
     &.tdw-billing-page, .tdw-billing-page { gap: var(--space-8); padding: var(--space-4) 0 var(--space-12); }
+    .tdw-current-usage { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   }
   @media (max-width: 720px) {
     .tdw-plans-grid { --cols: 1 !important; }

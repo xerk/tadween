@@ -38,6 +38,7 @@ import {
 } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { RealIP } from 'nestjs-real-ip';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
 
 @ApiTags('Posts')
 @Controller('/posts')
@@ -272,8 +273,13 @@ export class PostsController {
 
     // every save that schedules or publishes, a re-save of a scheduled post
     // included (the request can't tell them apart): the funnel takes the first
-    // one, drafts and detail-only updates are not counted
-    if ((body.type === 'schedule' || body.type === 'now') && created.length) {
+    // one, drafts and detail-only updates are not counted. Only where
+    // analytics is allowed (tdw_consent).
+    if (
+      (body.type === 'schedule' || body.type === 'now') &&
+      created.length &&
+      adTrackingAllowed(req)
+    ) {
       this._trackService
         .capture(user?.id, 'post_scheduled', {
           type: body.type,
@@ -319,9 +325,12 @@ export class PostsController {
         res.write(JSON.stringify(event) + '\n');
       }
       await this._subscriptionService.chargeAiCredits(org.id, 'write');
-      this._trackService
-        .capture(user?.id, 'ai_posts_generated', { organization_id: org.id })
-        .catch((err) => {});
+      // only where analytics is allowed (tdw_consent)
+      if (adTrackingAllowed(req)) {
+        this._trackService
+          .capture(user?.id, 'ai_posts_generated', { organization_id: org.id })
+          .catch((err) => {});
+      }
     } catch (err) {
       // The stream has already started, so we cannot surface a normal HTTP
       // error here. Emit a final error event on the open stream instead, so the

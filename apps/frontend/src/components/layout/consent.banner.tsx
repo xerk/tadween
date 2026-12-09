@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { EventEmitter } from 'events';
 import { getCookie } from 'react-use-cookie';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
@@ -35,11 +35,19 @@ const updateGoogleConsent = (value: Consent) =>
 // the landing site shares it. Elsewhere it only opens from "Cookie settings".
 export const ConsentBanner: FC = () => {
   const t = useT();
-  const { consentRegion, cookieDomain, privacyUrl } = useVariables();
+  const { consentRegion, cookieDomain, privacyUrl, trackingAllowed } =
+    useVariables();
   const [open, setOpen] = useState(false);
+  // counts the openings from "Cookie settings", which move focus into it
+  const [requested, setRequested] = useState(0);
+  const banner = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const show = () => setOpen(true);
+    const request = () => {
+      show();
+      setRequested((n) => n + 1);
+    };
     // in the region, until the visitor answers
     if (
       consentRegion &&
@@ -47,11 +55,40 @@ export const ConsentBanner: FC = () => {
     ) {
       show();
     }
-    consentEmitter.on('open', show);
+    consentEmitter.on('open', request);
     return () => {
-      consentEmitter.off('open', show);
+      consentEmitter.off('open', request);
     };
   }, [consentRegion]);
+
+  useEffect(() => {
+    if (requested) {
+      banner.current?.querySelector('button')?.focus();
+    }
+  }, [requested]);
+
+  // while it shows, the page keeps a focused element clear of it (WCAG 2.4.11)
+  useEffect(() => {
+    const element = banner.current;
+    if (!open || !element) {
+      return;
+    }
+    const root = document.documentElement;
+    const pad = () => {
+      root.style.scrollPaddingBottom = `${
+        window.innerHeight - element.getBoundingClientRect().top
+      }px`;
+    };
+    pad();
+    const observer = new ResizeObserver(pad);
+    observer.observe(element);
+    window.addEventListener('resize', pad);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', pad);
+      root.style.scrollPaddingBottom = '';
+    };
+  }, [open]);
 
   const answer = useCallback(
     (value: Consent) => {
@@ -61,22 +98,32 @@ export const ConsentBanner: FC = () => {
         !!domain &&
         (location.hostname === domain ||
           location.hostname.endsWith(`.${domain}`));
-      document.cookie = [
-        `${CONSENT_COOKIE}=${value}`,
-        'Path=/',
-        `Max-Age=${180 * 24 * 60 * 60}`,
-        'SameSite=Lax',
-        ...(onDomain ? [`Domain=${cookieDomain}`] : []),
-        ...(location.protocol === 'https:' ? ['Secure'] : []),
-      ].join('; ');
+      const cookie = (name: string, content: string, maxAge: number) => {
+        document.cookie = [
+          `${name}=${content}`,
+          'Path=/',
+          `Max-Age=${maxAge}`,
+          'SameSite=Lax',
+          ...(onDomain ? [`Domain=${cookieDomain}`] : []),
+          ...(location.protocol === 'https:' ? ['Secure'] : []),
+        ].join('; ');
+      };
+      cookie(CONSENT_COOKIE, value, 180 * 24 * 60 * 60);
+      // a refusal also drops the Meta ids the server and the pixel set on the
+      // root domain (the track id is httpOnly, out of reach here)
+      if (value === 'denied') {
+        cookie('_fbc', '', 0);
+        cookie('_fbp', '', 0);
+      }
       updateGoogleConsent(value);
       setOpen(false);
-      // the Meta pixel and PostHog load with the page
-      if (value === 'granted') {
+      // the Meta pixel and PostHog start with the page, and stop with it
+      // when they were running before the refusal
+      if (value === 'granted' || trackingAllowed) {
         window.location.reload();
       }
     },
-    [cookieDomain]
+    [cookieDomain, trackingAllowed]
   );
 
   if (!open) {
@@ -86,6 +133,7 @@ export const ConsentBanner: FC = () => {
   return (
     <TadweenScope>
       <section
+        ref={banner}
         className="tdw-cookie-banner"
         aria-label={t('tdw_cookie_settings', 'Cookie settings')}
       >

@@ -17,6 +17,7 @@ import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/me
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
 import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 
@@ -62,7 +63,10 @@ export class AuthService {
     ip: string,
     userAgent: string,
     addToOrg?: boolean | { orgId: string; role: 'USER' | 'ADMIN'; id: string },
-    language?: string
+    language?: string,
+    // the browser's Meta ids, or adsDenied when ads measurement and analytics
+    // aren't allowed (adTrackingIds); a caller that can't tell opts out
+    ads: AdTrackingIds = { adsDenied: '1' }
   ) {
     if (provider === Provider.LOCAL) {
       if (process.env.DISALLOW_PLUS && body.email.includes('+')) {
@@ -102,20 +106,23 @@ export class AuthService {
           body.ref
         );
 
-        this._trackService
-          .capture(create.users[0].user.id, 'user_signed_up', {
-            provider,
-            invited: !!addToOrg && typeof addToOrg !== 'boolean',
-            organization_id: create.id,
-          })
-          .catch((err) => {});
+        if (!ads.adsDenied) {
+          this._trackService
+            .capture(create.users[0].user.id, 'user_signed_up', {
+              provider,
+              invited: !!addToOrg && typeof addToOrg !== 'boolean',
+              organization_id: create.id,
+            })
+            .catch((err) => {});
+        }
 
         // an invited teammate joins a workspace that has its own plan
         if (!addToOrg || typeof addToOrg === 'boolean') {
           await this.startSignupTrial(
             create.id,
             create.users[0].user.id,
-            body.email
+            body.email,
+            ads
           );
         }
 
@@ -174,7 +181,8 @@ export class AuthService {
       ip,
       userAgent,
       !!addToOrg && typeof addToOrg !== 'boolean',
-      language
+      language,
+      ads
     );
 
     const addedOrg =
@@ -230,7 +238,8 @@ export class AuthService {
   private async startSignupTrial(
     organizationId: string,
     userId: string,
-    email: string
+    email: string,
+    ads: AdTrackingIds
   ) {
     try {
       if (
@@ -241,7 +250,7 @@ export class AuthService {
       ) {
         return;
       }
-      await this._paymentService.startSignupTrial(organizationId, userId);
+      await this._paymentService.startSignupTrial(organizationId, userId, ads);
     } catch (err) {
       console.error('signup_trial_not_started', {
         organization_id: organizationId,
@@ -396,7 +405,8 @@ export class AuthService {
     ip: string,
     userAgent: string,
     hasInvite = false,
-    language?: string
+    language?: string,
+    ads: AdTrackingIds = { adsDenied: '1' }
   ) {
     const providerInstance = this._providerManager.getProvider(provider);
     const providerToken = await this.loadProviderToken(
@@ -452,7 +462,8 @@ export class AuthService {
       await this.startSignupTrial(
         create.id,
         create.users[0].user.id,
-        providerUser.email
+        providerUser.email,
+        ads
       );
     }
 
@@ -460,13 +471,15 @@ export class AuthService {
       (err) => {}
     );
 
-    this._trackService
-      .capture(create.users[0].user.id, 'user_signed_up', {
-        provider,
-        invited: hasInvite,
-        organization_id: create.id,
-      })
-      .catch((err) => {});
+    if (!ads.adsDenied) {
+      this._trackService
+        .capture(create.users[0].user.id, 'user_signed_up', {
+          provider,
+          invited: hasInvite,
+          organization_id: create.id,
+        })
+        .catch((err) => {});
+    }
 
     await NewsletterService.register(providerUser.email);
 

@@ -675,7 +675,9 @@ export interface Dict {
   footer: {
     tagline: string;
     channelsTitle: string;
-    columns: { title: string; links: { href: string; label: string; external?: boolean }[] }[];
+    /** `role: 'button'` for a link that acts in the page instead of going somewhere ("Cookie
+        settings", which ConsentBanner opens). */
+    columns: { title: string; links: { href: string; label: string; external?: boolean; role?: 'button' }[] }[];
     /** The accessible name of a link to one of the brand's own profiles ("{network}" is the
         network), so it isn't confused with the channel page of the same name. */
     profileLabel: string;

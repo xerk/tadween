@@ -461,7 +461,7 @@ export const en: Dict = {
           { href: '/refund', label: 'Refund Policy' },
           { href: '/delete-account', label: 'Delete account' },
           { href: '/contact', label: 'Contact' },
-          { href: COOKIE_SETTINGS_HREF, label: 'Cookie settings' },
+          { href: COOKIE_SETTINGS_HREF, label: 'Cookie settings', role: 'button' },
         ],
       },
     ],

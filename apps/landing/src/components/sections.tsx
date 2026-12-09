@@ -549,7 +549,7 @@ export function Footer({ t }: { t: Dict }) {
   const lp = (path: string) => localePath(t.lang, path);
   const channels = { title: t.footer.channelsTitle, links: CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), label: networkName(t, c.slug) })) };
   const aiTools = { title: t.nav.aiClients, links: AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), label: c.name })) };
-  const columns = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
+  const columns: Dict['footer']['columns'] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
   return (
     <footer className="pz-foot">
       <div className="pz-container is-wide">
@@ -588,7 +588,7 @@ export function Footer({ t }: { t: Dict }) {
             <nav key={c.title} className="pz-foot-col" aria-label={c.title}>
               <span>{c.title}</span>
               {c.links.map((l) => (
-                <a key={l.href} href={l.href} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})}>
+                <a key={l.href} href={l.href} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
                   {l.label}
                 </a>
               ))}

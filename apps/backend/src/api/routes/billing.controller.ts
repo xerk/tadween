@@ -62,13 +62,14 @@ export class BillingController {
   }
 
   // The Meta cookies (fbc / fbp) go to the Stripe metadata, for the webhook's
-  // Conversions API events, only when ads measurement is allowed
+  // Conversions API events, only when ads measurement is allowed; otherwise
+  // the subscription is marked adsDenied, whatever the client sent
   private withAllowedAdIds(req: Request, body: BillingSubscribeDto) {
     if (adTrackingAllowed(req)) {
       return body;
     }
     const { fbc, fbp, ...rest } = body;
-    return rest as BillingSubscribeDto;
+    return { ...rest, adsDenied: '1' } as BillingSubscribeDto;
   }
 
   private async assertNoOtherSubscribedAccount(user: User) {
@@ -302,18 +303,22 @@ export class BillingController {
   async cancel(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
-    @Body() body: { feedback: string }
+    @Body() body: { feedback: string },
+    @Req() req: Request
   ) {
     const result = await (await this.provider(org)).setToCancel(org.id);
 
     if (result.cancel_at) {
-      // churn in the PostHog funnel: ids only, never the feedback text
-      this._trackService
-        .capture(user.id, 'subscription_cancel_requested', {
-          organization_id: org.id,
-          has_feedback: !!body?.feedback,
-        })
-        .catch((err) => {});
+      // churn in the PostHog funnel: ids only, never the feedback text, and
+      // only where analytics is allowed (tdw_consent)
+      if (adTrackingAllowed(req)) {
+        this._trackService
+          .capture(user.id, 'subscription_cancel_requested', {
+            organization_id: org.id,
+            has_feedback: !!body?.feedback,
+          })
+          .catch((err) => {});
+      }
       // Tadween: to the team's inbox (never no-reply); replies reach the customer
       await this._notificationService.sendSupportTemplate(
         'subscriptionCancelled',

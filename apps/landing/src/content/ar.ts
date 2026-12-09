@@ -467,7 +467,7 @@ export const ar: Dict = {
           { href: '/ar/refund', label: 'سياسة الاسترداد' },
           { href: '/ar/delete-account', label: 'حذف الحساب' },
           { href: '/ar/contact', label: 'تواصل معنا' },
-          { href: COOKIE_SETTINGS_HREF, label: 'إعدادات ملفات تعريف الارتباط' },
+          { href: COOKIE_SETTINGS_HREF, label: 'إعدادات ملفات تعريف الارتباط', role: 'button' },
         ],
       },
     ],

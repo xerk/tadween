@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/content/types';
 import { CONSENT_COOKIE, CONSENT_COOKIE_DOMAIN, CONSENT_REGION, COOKIE_SETTINGS_HREF } from '@/lib/config';
 
@@ -39,9 +39,14 @@ const updateGoogleConsent = (value: Consent) =>
 /** The cookie banner. In the EEA, the UK and Switzerland, Google tags run without cookies until
     the visitor accepts; the answer is kept 180 days in the tdw_consent cookie, on
     NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN when this host is on it, so the app reads the same answer.
-    The footer's "Cookie settings" link (COOKIE_SETTINGS_HREF) opens it again, anywhere. */
+    The footer's "Cookie settings" link (COOKIE_SETTINGS_HREF, role="button") opens it again,
+    anywhere, and moves focus to its first button. While it shows, the page keeps a focused
+    element clear of it (scroll-padding-bottom, WCAG 2.4.11). */
 export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; privacyHref: string }) {
   const [open, setOpen] = useState(false);
+  // counts the openings from "Cookie settings", which move focus into it
+  const [requested, setRequested] = useState(0);
+  const banner = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -50,18 +55,49 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
         if (live && CONSENT_REGION.includes(country) && !savedConsent()) setOpen(true);
       });
     }
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.(`a[href="${COOKIE_SETTINGS_HREF}"]`);
-      if (!a) return;
+    const isSettingsLink = (e: Event) => !!(e.target as Element | null)?.closest?.(`a[href="${COOKIE_SETTINGS_HREF}"]`);
+    const request = (e: Event) => {
       e.preventDefault();
       setOpen(true);
+      setRequested((n) => n + 1);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (isSettingsLink(e)) request(e);
+    };
+    // a link with role="button" also answers Space, as a button does
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' && isSettingsLink(e)) request(e);
     };
     document.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
     return () => {
       live = false;
       document.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKey);
     };
   }, []);
+
+  useEffect(() => {
+    if (requested) banner.current?.querySelector('button')?.focus();
+  }, [requested]);
+
+  useEffect(() => {
+    const element = banner.current;
+    if (!open || !element) return;
+    const root = document.documentElement;
+    const pad = () => {
+      root.style.scrollPaddingBottom = `${window.innerHeight - element.getBoundingClientRect().top}px`;
+    };
+    pad();
+    const observer = new ResizeObserver(pad);
+    observer.observe(element);
+    window.addEventListener('resize', pad);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', pad);
+      root.style.scrollPaddingBottom = '';
+    };
+  }, [open]);
 
   const answer = (value: Consent) => {
     const domain = CONSENT_COOKIE_DOMAIN.replace(/^\./, '');
@@ -80,7 +116,7 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
 
   if (!open) return null;
   return (
-    <section className="pz-consent" aria-label={copy.settings}>
+    <section ref={banner} className="pz-consent" aria-label={copy.settings}>
       <p>
         {copy.text} <a href={privacyHref}>{copy.privacy}</a>
       </p>

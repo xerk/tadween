@@ -1246,21 +1246,23 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
 }
 
 // ── Cookie banner (components/layout/consent.banner.tsx) ────────────────────
-// Floats at the foot of every page (above the phone dock) until the visitor
-// accepts or rejects. Narrow enough on desktop to stay clear of the support
-// chat launcher in the corner; on phones the two buttons share a row below
-// the text. Both buttons look the same.
+// Floats at the foot of every page until the visitor accepts or rejects:
+// centred, narrow enough on wide screens to stay clear of the support chat
+// launcher in the corner. Beside the sidebar it centres on the page card, so
+// the account menu at the sidebar's foot stays in sight; on phones it sits
+// above the dock and the two buttons share a row below the text. Both buttons
+// look the same.
 .tdw-ui .tdw-cookie-banner {
   position: fixed;
   z-index: var(--tdw-z-sheet);
-  bottom: calc(var(--tdw-dock-space) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 16px;
+  bottom: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
-  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+  margin-inline: auto;
   padding: 14px 16px;
   padding-inline-start: 20px;
   border-radius: 20px;
@@ -1269,6 +1271,18 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
   color: var(--foreground);
   font-size: 14px;
   line-height: 20px;
+}
+
+// the shell's 12px gutter, the sidebar (its widths in .tdw-side above), the
+// 8px gap, then 16px inside the page card
+@media #{$tdw-desktop} {
+  body:has(.tdw-side) .tdw-ui .tdw-cookie-banner {
+    inset-inline: calc(12px + 256px + 8px + 16px) calc(12px + 16px);
+  }
+
+  body:has(.tdw-side.is-collapsed) .tdw-ui .tdw-cookie-banner {
+    inset-inline-start: calc(12px + 72px + 8px + 16px);
+  }
 }
 
 .tdw-ui .tdw-cookie-banner-text {
@@ -1293,6 +1307,10 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
 }
 
 @media #{$tdw-mobile} {
+  body:has(.tdw-dock:not(.is-off)) .tdw-ui .tdw-cookie-banner {
+    bottom: calc(var(--tdw-dock-space) + 8px);
+  }
+
   .tdw-ui .tdw-cookie-banner-actions {
     flex: 1 1 100%;
 

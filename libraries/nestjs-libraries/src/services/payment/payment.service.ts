@@ -5,6 +5,7 @@ import { PaymentPlatform } from '@gitroom/nestjs-libraries/services/payment/paym
 import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
 import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 
 @Injectable()
 export class PaymentService {
@@ -42,8 +43,13 @@ export class PaymentService {
   // Sign-up: the new workspace's free trial without a card starts at once
   // (the same trial as "Maybe later", one per workspace), so onboarding can
   // connect channels before the plan is chosen. Nothing to do with billing
-  // off or without a plan that has a trial. Never fails the sign-up.
-  async startSignupTrial(organizationId: string, userId: string) {
+  // off or without a plan that has a trial. Never fails the sign-up. `ads`
+  // (adTrackingIds) is saved on the trial for the webhook's Meta events.
+  async startSignupTrial(
+    organizationId: string,
+    userId: string,
+    ads: AdTrackingIds
+  ) {
     if (!process.env.IS_GENERAL) {
       return;
     }
@@ -61,7 +67,7 @@ export class PaymentService {
           '',
           organizationId,
           userId,
-          { billing, period: 'MONTHLY' } as BillingSubscribeDto,
+          { billing, period: 'MONTHLY', ...ads } as BillingSubscribeDto,
           true
         );
     } catch (err) {

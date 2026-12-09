@@ -1,6 +1,7 @@
 'use client';
 
-import { FC, ReactNode, useMemo } from 'react';
+import { FC, ReactNode, useEffect, useId, useState } from 'react';
+import { motion, motionValue, useTransform } from 'motion/react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
 import {
@@ -15,40 +16,125 @@ import {
   lastDays,
   rangeLength,
   todayYmd,
+  useFormatters,
 } from './analytics.hooks';
 import { DateRangePicker } from './analytics.range';
+import {
+  RollingValue,
+  SPRING,
+  springTo,
+  useReduceMotion,
+} from './analytics.motion';
 
 // Building blocks of the analytics page, kept generic so other screens can use
 // them (docs/tadween/analytics-agent.md). Styles: app/tadween/analytics.scss.
 
-/* Sparkline: native SVG, the tile's trend at a glance */
-const Sparkline: FC<{ values: number[] }> = ({ values }) => {
-  const path = useMemo(() => {
-    if (values.length < 2) {
-      return '';
-    }
-    const max = Math.max(...values);
-    const min = Math.min(...values);
-    const span = max - min || 1;
-    return values
-      .map((v, i) => {
-        const x = (i / (values.length - 1)) * 100;
-        const y = 30 - ((v - min) / span) * 28 - 1;
-        return `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
-      })
-      .join(' ');
-  }, [values]);
-  if (!path) {
-    return null;
+/* Sparkline: the tile's trend at a glance. Its points retarget left to right
+   on their own springs when the range changes, and rise from the baseline the
+   first time. The trend is resampled to a fixed number of points so a 7-day
+   and a 90-day range can morph into each other. */
+const SPARK_POINTS = 48;
+const SPARK_HEIGHT = 48;
+const SPARK_PAD = 4;
+// how long the retarget takes to cross from the first point to the last, ms
+const SPARK_SWEEP = 360;
+
+// the trend at SPARK_POINTS evenly spaced points, 0 (its lowest) to 1 (its highest)
+const resample = (values: number[]) => {
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  return Array.from({ length: SPARK_POINTS }, (_, i) => {
+    const at = (i / (SPARK_POINTS - 1)) * (values.length - 1);
+    const k = Math.floor(at);
+    const next = values[Math.min(k + 1, values.length - 1)];
+    const v = values[k] + (next - values[k]) * (at - k);
+    return max > min ? (v - min) / (max - min) : 0.5;
+  });
+};
+
+const sparkY = (v: number) =>
+  SPARK_PAD + (1 - v) * (SPARK_HEIGHT - SPARK_PAD * 2);
+
+// a smooth line through the points (Catmull-Rom as cubic Béziers)
+const sparkPath = (values: number[]) => {
+  const xy = values.map((v, i) => [(i / (values.length - 1)) * 100, sparkY(v)]);
+  let d = `M${xy[0][0].toFixed(2)} ${xy[0][1].toFixed(2)}`;
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[i - 1] || xy[i];
+    const [p1, p2] = [xy[i], xy[i + 1]];
+    const p3 = xy[i + 2] || p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(2)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(2)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(2)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
   }
+  return d;
+};
+
+const Sparkline: FC<{ values: number[] }> = ({ values }) => {
+  const reduce = useReduceMotion();
+  const gradient = `tdw-an-spark-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const [points] = useState(() =>
+    Array.from({ length: SPARK_POINTS }, () => motionValue(0))
+  );
+  // the effect follows the shape, not the array (the page builds a new one each render)
+  const shape = resample(values)
+    .map((v) => v.toFixed(4))
+    .join(' ');
+  useEffect(() => {
+    const target = shape.split(' ').map(Number);
+    if (reduce) {
+      points.forEach((p, k) => p.jump(target[k]));
+      return;
+    }
+    const waits = points.map((p, k) =>
+      springTo(p, target[k], SPRING.point, (k * SPARK_SWEEP) / (SPARK_POINTS - 1))
+    );
+    return () => waits.forEach((cancel) => cancel());
+  }, [shape, reduce, points]);
+  useEffect(() => () => points.forEach((p) => p.stop()), [points]);
+
+  const line = useTransform(() => sparkPath(points.map((p) => p.get())));
+  const area = useTransform(
+    line,
+    (d) => `${d} L100 ${SPARK_HEIGHT} L0 ${SPARK_HEIGHT} Z`
+  );
+  const dot = useTransform(
+    points[SPARK_POINTS - 1],
+    (v) => `translateY(${(sparkY(v) - 4.5).toFixed(2)}px)`
+  );
   return (
-    <svg className="pz-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-      <path d={path} />
-    </svg>
+    <div className="tdw-an-spark" dir="ltr" aria-hidden="true">
+      <svg viewBox={`0 0 100 ${SPARK_HEIGHT}`} preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.24" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <motion.path className="tdw-an-spark-area" d={area} fill={`url(#${gradient})`} />
+        <motion.path className="tdw-an-spark-line" d={line} />
+      </svg>
+      <motion.span className="tdw-an-spark-dot" style={{ transform: dot }} />
+    </div>
   );
 };
 
-/* KpiTile: one number, its change against the previous period, its trend */
+interface TileData {
+  label: ReactNode;
+  value: ReactNode;
+  delta?: number | null;
+  deltaLabel?: string;
+  hint?: ReactNode;
+  trend?: number[];
+}
+
+const sameTrend = (a?: number[], b?: number[]) =>
+  a === b ||
+  (!!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]));
+
+/* KpiTile: one number, its change against the previous period, its trend.
+   When the range changes, the number and the change roll digit by digit, the
+   sign and colour turn for a fall, and the sparkline morphs. While the next
+   range loads, the tile keeps its last numbers, dimmed, so they roll from
+   there; the skeleton only shows before the first numbers. */
 export const KpiTile: FC<{
   label: ReactNode;
   value: ReactNode;
@@ -60,7 +146,24 @@ export const KpiTile: FC<{
   loading?: boolean;
 }> = ({ label, value, delta, deltaLabel, hint, trend, loading }) => {
   const t = useT();
-  if (loading) {
+  const fmt = useFormatters();
+  const [shown, setShown] = useState<TileData | null>(null);
+  if (
+    !loading &&
+    (!shown ||
+      shown.label !== label ||
+      shown.value !== value ||
+      shown.delta !== delta ||
+      shown.deltaLabel !== deltaLabel ||
+      shown.hint !== hint ||
+      !sameTrend(shown.trend, trend))
+  ) {
+    setShown({ label, value, delta, deltaLabel, hint, trend });
+  }
+  const tile = loading
+    ? shown
+    : { label, value, delta, deltaLabel, hint, trend };
+  if (!tile) {
     return (
       <div className="pz-tile tdw-an-tile" aria-busy="true">
         <Skeleton width={96} height={12} />
@@ -69,35 +172,39 @@ export const KpiTile: FC<{
       </div>
     );
   }
-  const hasDelta = typeof delta === 'number' && isFinite(delta);
+  const change =
+    typeof tile.delta === 'number' && isFinite(tile.delta) ? tile.delta : null;
+  const size = Math.abs(change || 0);
   return (
-    <div className="pz-tile tdw-an-tile">
-      <div className="pz-tile-label">{label}</div>
-      <div className="pz-tile-row">
-        <span className="metric tdw-an-metric">{value}</span>
-        {hasDelta ? (
-          <span
-            className={cx(
-              'pz-tile-delta',
-              delta! > 0 && 'is-up',
-              delta! < 0 && 'is-down'
-            )}
-            title={deltaLabel}
-          >
-            {delta! > 0 ? '+' : delta! < 0 ? '−' : ''}
-            {Math.abs(delta!).toFixed(Math.abs(delta!) < 10 ? 1 : 0)}%
-            <span className="sr-only"> {deltaLabel}</span>
+    <div
+      className={cx(
+        'pz-tile tdw-an-tile',
+        change !== null && (change > 0 ? 'is-up' : change < 0 ? 'is-down' : 'is-flat')
+      )}
+      aria-busy={loading || undefined}
+    >
+      <div className="tdw-an-tile-top">
+        <div className="pz-tile-label tdw-an-tile-label">{tile.label}</div>
+        {change !== null ? (
+          <span className="tdw-an-chip" title={tile.deltaLabel}>
+            <RollingValue
+              value={`${change > 0 ? '+' : change < 0 ? '−' : ''}${size.toFixed(size < 10 ? 1 : 0)}%`}
+            />
+            <span className="sr-only"> {tile.deltaLabel}</span>
           </span>
         ) : null}
       </div>
-      {hint ? (
-        <div className="tdw-an-hint">{hint}</div>
-      ) : hasDelta ? (
+      <div className="metric tdw-an-metric">
+        <RollingValue value={tile.value} decimal={fmt.decimal} />
+      </div>
+      {tile.hint ? (
+        <div className="tdw-an-hint">{tile.hint}</div>
+      ) : change !== null ? (
         <div className="tdw-an-hint">
-          {deltaLabel || t('tdw_an_vs_previous', 'vs previous period')}
+          {tile.deltaLabel || t('tdw_an_vs_previous', 'vs previous period')}
         </div>
       ) : null}
-      {trend && trend.length > 1 ? <Sparkline values={trend} /> : null}
+      {tile.trend && tile.trend.length > 1 ? <Sparkline values={tile.trend} /> : null}
     </div>
   );
 };

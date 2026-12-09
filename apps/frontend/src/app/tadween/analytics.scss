@@ -92,7 +92,32 @@
   // ── Tiles ─────────────────────────────────────────────────────────────────
   .tdw-an-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .tdw-an-tile { align-content: start; border-radius: 18px; box-shadow: var(--an-lift); }
-  .tdw-an-metric { font-size: 28px; line-height: 34px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tdw-an-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+  .tdw-an-tile-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tdw-an-metric { margin-top: 4px; font-size: 28px; line-height: 34px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: opacity 200ms ease; }
+  // the change against the previous period: green up, red down, grey flat
+  .tdw-an-chip {
+    flex: none; display: inline-flex; align-items: center; height: 22px; margin-block: -2px; padding: 0 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--success); background: color-mix(in srgb, var(--success) 14%, transparent);
+    transition: color 300ms ease, background-color 300ms ease, opacity 200ms ease;
+  }
+  .tdw-an-tile.is-down .tdw-an-chip { color: var(--destructive); background: color-mix(in srgb, var(--destructive) 14%, transparent); }
+  .tdw-an-tile.is-flat .tdw-an-chip { color: var(--muted-foreground); background: var(--muted); }
+  // the trend: left to right in every language, like the charts
+  .tdw-an-spark {
+    position: relative; height: 48px; margin-top: 12px; color: var(--primary);
+    transition: color 300ms ease, opacity 200ms ease;
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  }
+  .tdw-an-tile.is-down .tdw-an-spark { color: var(--destructive); }
+  .tdw-an-spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .tdw-an-spark-dot {
+    position: absolute; top: 0; right: -4.5px; width: 9px; height: 9px; border-radius: 50%;
+    background: currentColor; box-shadow: 0 0 0 2px var(--card);
+  }
+  // a new range loading: the last numbers stay, dimmed, until they roll to the new ones
+  .tdw-an-tile[aria-busy='true'] :is(.tdw-an-metric, .tdw-an-chip, .tdw-an-spark) { opacity: 0.45; transition-delay: 150ms; }
   .tdw-an-hint { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tdw-an-net { display: inline-flex; align-items: center; gap: 8px; img { border-radius: 6px; } }
 
@@ -187,6 +212,25 @@
 
 @keyframes tdw-an-grow {
   from { transform: scaleX(0); }
+}
+
+// ── Rolling numbers and swapping text (analytics.motion.tsx) ───────────────
+.tdw-ui {
+  // digits stay left to right inside an Arabic line, and the track clips the
+  // drum to about one line (its edges fade)
+  .tdw-an-roll { position: relative; display: inline-flex; direction: ltr; unicode-bidi: isolate; }
+  .tdw-an-roll-track {
+    position: relative; display: inline-flex; align-items: center; height: 1.32em; margin-block: -0.16em;
+    line-height: 1; overflow: clip;
+    -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  }
+  .tdw-an-roll-glyph { position: relative; display: inline-block; white-space: pre; }
+  .tdw-an-roll-col { position: relative; display: inline-block; }
+  .tdw-an-roll-size { visibility: hidden; }
+  .tdw-an-roll-digit { position: absolute; inset: 0; text-align: center; will-change: transform, opacity; }
+  .tdw-an-swap { position: relative; display: inline-block; max-width: 100%; }
+  .tdw-an-swap-item { display: inline-block; max-width: 100%; }
 }
 
 // ── Date range picker (analytics.range.tsx) ─────────────────────────────────

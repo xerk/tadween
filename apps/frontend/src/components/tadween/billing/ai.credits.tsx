@@ -137,8 +137,9 @@ export const AiCreditsCard: FC<{ onBuy: () => void }> = ({ onBuy }) => {
       </div>
       {!data ? (
         <div className="grid gap-[8px]">
-          <Skeleton width="60%" />
-          <Skeleton height={4} />
+          <Skeleton width="40%" />
+          <Skeleton width={72} height={28} />
+          <Skeleton height={10} radius={999} />
         </div>
       ) : (
         <div className="tdw-credits-body">

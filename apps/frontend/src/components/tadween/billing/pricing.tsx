@@ -4,7 +4,11 @@
 // with the yearly saving, the USD formatter and the check list.
 import React, { FC } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Icon, SegmentedControl } from '@gitroom/frontend/components/tadween/ui';
+import {
+  Icon,
+  RollingNumber,
+  SegmentedControl,
+} from '@gitroom/frontend/components/tadween/ui';
 
 export type BillingPeriod = 'MONTHLY' | 'YEARLY';
 
@@ -18,19 +22,24 @@ export const formatUsd = (n: number) => {
 };
 
 // A price with its cents set smaller ($7.99 → $7 and .99), kept left to right
-// on Arabic pages
+// on Arabic pages (RollingNumber). A new value (Monthly ↔ Yearly) rolls its
+// digits column by column, cents included; the cents fold away on a whole price.
 export const PriceAmount: FC<{ value: number; className?: string }> = ({
   value,
   className,
-}) => {
-  const [whole, cents] = formatUsd(value).split('.');
-  return (
-    <span className={className} dir="ltr">
-      {whole}
-      {cents ? <span className="tdw-price-cents">.{cents}</span> : null}
-    </span>
-  );
-};
+}) => (
+  <span className={className}>
+    <RollingNumber
+      value={value}
+      decimals={2}
+      digits={3}
+      group=","
+      prefix="$"
+      label={formatUsd(value)}
+      fractionClassName="tdw-price-cents"
+    />
+  </span>
+);
 
 export const PeriodToggle: FC<{
   value: BillingPeriod;

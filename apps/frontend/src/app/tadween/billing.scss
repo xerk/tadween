@@ -129,10 +129,11 @@
   .tdw-plan-flag.is-current { background: var(--muted); color: var(--foreground); }
   .tdw-plan-for { margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .tdw-plan-price { display: flex; align-items: baseline; gap: 6px; margin-top: var(--space-4); }
-  .tdw-plan-amount { font-family: var(--font-mono); font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-plan-amount { font-family: var(--font-mono); font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .tdw-plan-per { font-size: 15px; color: var(--muted-foreground); }
-  // The cents of a price (PriceAmount): half size and raised, so $7.99 shows a large 7 and a small .99
-  .tdw-price-cents { font-size: 0.5em; line-height: 0; vertical-align: 0.8em; letter-spacing: -0.02em; }
+  // The cents of a price (PriceAmount): half size and raised, so $7.99 shows a large 7 and a small .99.
+  // A line of their own size, which their rolling digits need.
+  .tdw-price-cents { font-size: 0.5em; line-height: 1; vertical-align: 0.8em; letter-spacing: -0.02em; }
   // Founder offer (FounderNote): the founder price, locked while subscribed
   .tdw-founder { display: grid; gap: 2px; margin-top: var(--space-2); font-size: 13px; line-height: 18px; }
   .tdw-founder-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 600; }
@@ -153,8 +154,9 @@
   .tdw-section-title { margin: 0 0 var(--space-4); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; text-align: center; }
   .tdw-billing-faq { width: 100%; max-width: 720px; margin: 0 auto; }
 
-  // Current plan (subscribed workspaces)
-  .tdw-current-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  // Current plan (subscribed workspaces): its usage meters, one under the other, the
+  // card's full width under its button
+  .tdw-current-usage { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-top: var(--space-2); }
 
   // The chosen plan's summary beside the payment (Checkout Elements)
 
@@ -178,7 +180,6 @@
 
   @media (max-width: 1024px) {
     &.tdw-billing-page, .tdw-billing-page { gap: var(--space-8); padding: var(--space-4) 0 var(--space-12); }
-    .tdw-current-usage { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   }
   @media (max-width: 720px) {
     .tdw-plans-grid { --cols: 1 !important; }
@@ -187,7 +188,7 @@
     .tdw-plan-amount { font-size: 40px; line-height: 44px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tdw-plan, .tdw-plan-amount, .tdw-checkout-state { animation: pz-fade 150ms ease both !important; }
+    .tdw-plan, .tdw-checkout-state { animation: pz-fade 150ms ease both !important; }
     .tdw-plan { transition: none; }
   }
   @media (prefers-contrast: more) {

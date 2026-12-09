@@ -22,7 +22,7 @@ export const channelsAr: ChannelsDict = {
     },
   },
   page: {
-    start: 'ابدأ تجربة 7 أيام',
+    start: 'ابدأ مجانًا',
     factsTitle: 'نظرة سريعة',
     limit: 'عدد الأحرف في المنشور',
     editor: 'المحرر',
@@ -43,7 +43,7 @@ export const channelsAr: ChannelsDict = {
     faqTitle: 'أسئلة شائعة',
     relatedTitle: 'قنوات ذات صلة',
     ctaTitle: 'جدوِل منشورك القادم على {name} اليوم.',
-    ctaBody: 'سبعة أيام مجانًا. اربط {name} بنقرتين وخطّط لأسبوعك.',
+    ctaBody: 'ابدأ مجانًا دون بطاقة. اربط {name} بنقرتين وخطّط لأسبوعك.',
     limitQ: 'ما أقصى طول لمنشور على {name}؟',
     limitA: 'حتى {limit} حرف. يعدّ تدوين الأحرف أثناء الكتابة، ولا يسمح بجدولة منشور سترفضه {name}.',
     scheduleQ: 'هل يمكنني جدولة منشورات {name} مع قنوات أخرى؟',

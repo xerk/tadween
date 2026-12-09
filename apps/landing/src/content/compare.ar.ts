@@ -15,7 +15,7 @@ export const compareAr: CompareDict = {
   },
   page: {
     crumb: 'مقارنات',
-    start: 'ابدأ تجربة 7 أيام',
+    start: 'ابدأ مجانًا',
     faqTitle: 'أسئلة شائعة',
     about: 'عن هذه المقارنة',
     pricingHead: ['القنوات والأشخاص', 'تدوين', '{name}'],

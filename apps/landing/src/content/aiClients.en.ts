@@ -8,7 +8,7 @@ import type { AiClientsDict } from './types';
 export const aiClientsEn: AiClientsDict = {
   page: {
     eyebrow: '{name} + Tadween',
-    start: 'Start free trial',
+    start: 'Start for free',
     stepsLink: 'See the {n} steps',
     smallPrint:
       'Tadween is a social media scheduler for Facebook, Instagram, LinkedIn, Threads and YouTube. {name} works with it through Tadween’s MCP server, using the same tools as the agent inside the app. Read what it schedules before it goes out. {updated}',
@@ -63,7 +63,7 @@ export const aiClientsEn: AiClientsDict = {
     thisPage: 'This page',
     helpTitle: 'Cost, safety and fixes',
     costTitle: 'What it costs',
-    costBody: 'Connecting {name} costs nothing extra. The MCP connection comes with every paid Tadween plan, and each one starts with seven days free. Images and videos the agent makes use your plan’s AI credits.',
+    costBody: 'Connecting {name} costs nothing extra. The MCP connection comes with every Tadween plan, Free included, and paid plans start with seven days free. Images and videos the agent makes use your plan’s AI credits.',
     costLink: 'Compare plans',
     securityTitle: 'Keeping your workspace safe',
     securityBody: 'With sign-in, {name} opens a Tadween window and nothing connects until you approve it; no password is shared. A key, where a client takes one, goes in a header or an environment variable, never in a URL. Revoke an app under Settings, Approved apps, or rotate your key under Settings, API & MCP.',
@@ -74,7 +74,7 @@ export const aiClientsEn: AiClientsDict = {
     relatedLabel: 'Related:',
     updated: 'Steps last checked against the vendor’s documentation on 10 October 2026.',
     ctaTitle: 'Let {name} plan your social week',
-    ctaBody: 'Start a seven-day trial, connect your accounts, then connect {name} and ask.',
+    ctaBody: 'Start for free, connect your accounts, then connect {name} and ask.',
     sharedFaq: [
       {
         title: 'Is there an official Tadween app for {name}?',
@@ -98,7 +98,7 @@ export const aiClientsEn: AiClientsDict = {
       },
       {
         title: 'Which Tadween plan do I need?',
-        content: 'The MCP connection comes with every paid plan, and each one starts with seven days free. Images and videos the agent generates use your plan’s AI credits.',
+        content: 'The MCP connection comes with every plan, Free included, and paid plans start with seven days free. Images and videos the agent generates use your plan’s AI credits.',
       },
     ],
   },

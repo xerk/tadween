@@ -16,7 +16,7 @@ export const compareEn: CompareDict = {
   },
   page: {
     crumb: 'Compare',
-    start: 'Start 7-day trial',
+    start: 'Start for free',
     faqTitle: 'Questions',
     about: 'About this comparison',
     pricingHead: ['Channels and people', 'Tadween', '{name}'],

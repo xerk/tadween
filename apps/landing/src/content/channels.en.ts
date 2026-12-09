@@ -22,7 +22,7 @@ export const channelsEn: ChannelsDict = {
     },
   },
   page: {
-    start: 'Start 7-day trial',
+    start: 'Start for free',
     factsTitle: 'At a glance',
     limit: 'Characters per post',
     editor: 'Editor',
@@ -43,7 +43,7 @@ export const channelsEn: ChannelsDict = {
     faqTitle: 'Questions',
     relatedTitle: 'Related channels',
     ctaTitle: 'Schedule your next {name} post today.',
-    ctaBody: 'Seven days free. Connect {name} in a couple of clicks and plan your week.',
+    ctaBody: 'Start free, no card needed. Connect {name} in a couple of clicks and plan your week.',
     limitQ: 'What is the character limit for a post on {name}?',
     limitA: 'Up to {limit} characters. Tadween counts as you type and stops you scheduling a post that {name} would reject.',
     scheduleQ: 'Can I schedule {name} posts with other channels?',

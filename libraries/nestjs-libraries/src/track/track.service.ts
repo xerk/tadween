@@ -1,5 +1,5 @@
 import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
-import { User } from '@prisma/client';
+import { Provider, User } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { META_GRAPH_API_VERSION } from '@gitroom/nestjs-libraries/integrations/social/facebook.provider';
@@ -71,7 +71,12 @@ export class TrackService {
                 user_data: {
                   client_user_agent: userAgent,
                   ...(clientIp ? { client_ip_address: clientIp } : {}),
-                  ...(user?.email?.includes('@')
+                  // Only for accounts made with an email and password: an
+                  // email that came from a sign-in provider (Google, Apple,
+                  // GitHub...) is that provider's user data, which the
+                  // privacy policy says is never used for advertising.
+                  ...(user?.providerName === Provider.LOCAL &&
+                  user.email?.includes('@')
                     ? { em: [this.hashValue(user.email)] }
                     : {}),
                   ...(fbc ? { fbc: this.toFbc(fbc) } : {}),

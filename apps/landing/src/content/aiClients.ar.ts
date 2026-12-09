@@ -103,7 +103,7 @@ export const aiClientsAr: AiClientsDict = {
   kinds: { assistant: 'مساعدات المحادثة', coding: 'وكلاء البرمجة والمحررات' },
   items: {
     chatgpt: {
-      title: 'ChatGPT MCP: جدولة منشورات التواصل الاجتماعي من ChatGPT | تدوين',
+      title: 'ChatGPT MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
       description: 'أضف تدوين إلى ChatGPT كتطبيق MCP مخصّص، وسجّل الدخول، واطلب من ChatGPT كتابة منشوراتك وجدولتها. الخطوات والخطط وأمثلة الطلبات.',
       h1: 'جدولة منشورات التواصل الاجتماعي مع ChatGPT',
       bullets: ['تطبيق MCP مخصّص في ChatGPT على الويب', 'اكتب منشوراتك وراجعها وجدولها بطلب بسيط', 'الجدولة تحتاج ChatGPT Business أو Enterprise أو Edu'],
@@ -293,7 +293,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     cursor: {
-      title: 'Cursor MCP: جدولة منشورات التواصل الاجتماعي من Cursor | تدوين',
+      title: 'Cursor MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
       description: 'أضف تدوين إلى ملف mcp.json في Cursor، بتسجيل الدخول أو بمفتاح برمجي يُقرأ من بيئتك، واطلب من وكيل Cursor جدولة منشورات عمّا تبنيه.',
       h1: 'جدولة منشورات التواصل الاجتماعي من Cursor',
       bullets: ['كتلة واحدة في ملف mcp.json في Cursor', 'تسجيل دخول بتدوين، أو مفتاح برمجي يُقرأ من بيئتك', 'انشر عمّا بنيته دون أن تغادر المحرر'],

@@ -964,6 +964,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-col a:hover { color: var(--primary); }
 .pz-foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
 .pz-foot-legal a { color: inherit; }
+.pz-foot-legal:has(.pz-foot-badge) { align-items: center; }
 .pz-foot-badge { display: inline-flex; line-height: 0; }
 
 /* Before the motion engine starts, hero copy that is about to animate stays hidden so it

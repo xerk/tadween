@@ -69,7 +69,7 @@ export const InstagramCollaboratorsTags: FC<{
     ].filter((f) => f.label);
   }, [suggestions, tagValue]);
   return (
-    <div>
+    <div className="tdw-tags">
       <div>
         <div className={clsx(`text-[14px] mb-[6px]`)}>{label}</div>
         <ReactTags

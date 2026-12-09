@@ -8,9 +8,12 @@ import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
 import { Accordion } from './Accordion';
 import { CalendarDemo } from './CalendarDemo';
+import { fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import type { IconName } from './icons';
 import { Logo } from './Logo';
+import { LogoCycle, type LogoMark } from './LogoCycle';
+import { Mascot } from './Mascot';
 import { PostShowcase } from './PostShowcase';
 import { Shot } from './Shot';
 
@@ -18,19 +21,23 @@ import { Shot } from './Shot';
    (lib/motion) finds them through the data-* hooks after hydration. */
 
 /** English headlines rise word by word out of a mask, so each word gets its own span.
-    Arabic is not split: the mask would clip its tall glyphs, so it fades up whole. */
-function SplitWords({ text }: { text: string }) {
+    Arabic is not split: the mask would clip its tall glyphs, so it fades up whole. A
+    "{name}" word is replaced with `marks[name]` (a logo tile), which rises in its turn. */
+function SplitWords({ text, marks = {} }: { text: string; marks?: Record<string, ReactNode> }) {
   const words = text.split(/\s+/);
   return (
     <>
-      {words.map((w, i) => (
-        <span key={i}>
-          <span className="lw">
-            <span className="lw-i">{w}</span>
+      {words.map((w, i) => {
+        const mark = /^\{\w+\}$/.test(w) ? marks[w.slice(1, -1)] : undefined;
+        return (
+          <span key={i}>
+            <span className={cx('lw', mark !== undefined && 'is-mark')}>
+              <span className="lw-i">{mark ?? w}</span>
+            </span>
+            {i < words.length - 1 ? ' ' : null}
           </span>
-          {i < words.length - 1 ? ' ' : null}
-        </span>
-      ))}
+        );
+      })}
     </>
   );
 }
@@ -77,31 +84,54 @@ export function TrialButtons({ t, primary, secondaryHref, secondary }: { t: Dict
 /** Tadween's focus networks, for the hero's row of marks and the calendar demo's filters. */
 const HERO_NETS = FOCUS_NETS;
 
+/** The logo tiles in the hero title ("{ai}" and "{net}" in t.hero.titleMarks): AI tools that
+    connect to Tadween, and the networks it posts to, each as its app icon looks. */
+const AI_MARKS: LogoMark[] = [
+  { name: 'ChatGPT', logo: '/logos/chatgpt.svg', bg: '#ffffff', fg: '#0d0d0d' },
+  { name: 'Claude', logo: '/logos/claude.svg', bg: '#f5f2ea', fg: '#d97757' },
+  { name: 'Gemini', logo: '/logos/gemini.svg', bg: '#ffffff', fg: 'linear-gradient(135deg, #4285f4, #9b72cb 55%, #d96570)' },
+  { name: 'Cursor', logo: '/logos/cursor.svg', bg: '#14120b', fg: '#ffffff' },
+];
+const NET_MARKS: LogoMark[] = [
+  { name: 'Instagram', logo: '/logos/instagram.svg', bg: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%)', fg: '#ffffff' },
+  { name: 'Facebook', logo: '/logos/facebook.svg', bg: '#ffffff', fg: '#0866ff' },
+  { name: 'LinkedIn', logo: '/logos/linkedin.svg', bg: '#ffffff', fg: '#0a66c2' },
+  { name: 'YouTube', logo: '/logos/youtube.svg', bg: '#ffffff', fg: '#ff0000' },
+  { name: 'Threads', logo: '/logos/threads.svg', bg: '#000000', fg: '#ffffff' },
+  { name: 'TikTok', logo: '/logos/tiktok.svg', bg: '#000000', fg: '#ffffff' },
+  { name: 'X', logo: '/logos/x.svg', bg: '#000000', fg: '#ffffff' },
+];
+const TITLE_MARKS = { ai: <LogoCycle marks={AI_MARKS} />, net: <LogoCycle marks={NET_MARKS} delay={1300} /> };
+
 export function Hero({ t }: { t: Dict }) {
   const rtl = t.dir === 'rtl';
   return (
-    <section className="pz-hero" aria-labelledby="hero-title">
+    <section className="pz-hero is-home" aria-labelledby="hero-title">
+      <span className="pz-hero-glow is-a" aria-hidden="true" />
+      <span className="pz-hero-glow is-b" aria-hidden="true" />
       <div className="pz-container pz-hero-grid">
         <div className="pz-hero-copy">
           <span data-hero-in>
             <Eyebrow icon="sparkles">{t.hero.eyebrow}</Eyebrow>
           </span>
           {rtl ? (
-            <h1 id="hero-title" className="t-hero" data-hero-in="rise">
-              {t.hero.title}
+            <h1 id="hero-title" className="t-hero" data-hero-in="rise" aria-label={t.hero.title}>
+              {fillAll(t.hero.titleMarks, TITLE_MARKS)}
             </h1>
           ) : (
             <h1 id="hero-title" className="t-hero" data-split aria-label={t.hero.title}>
               <span aria-hidden="true">
-                <SplitWords text={t.hero.title} />
+                <SplitWords text={t.hero.titleMarks} marks={TITLE_MARKS} />
               </span>
             </h1>
           )}
           <p className="t-lead" data-hero-in="rise">
             {t.hero.sub}
           </p>
-          <div data-hero-in>
+          <div className="pz-hero-cta" data-hero-in>
             <TrialButtons t={t} secondaryHref="#product" secondary={t.hero.secondary} />
+            {/* Twinkle stands in the room the buttons leave at the end of their row */}
+            <Mascot />
           </div>
           <p className="pz-fine" data-hero-in>
             {t.hero.fine}

@@ -1466,6 +1466,11 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
     transition-delay: 0ms !important;
   }
 
+  .tdw-acct-menu,
+  .tdw-acct-menu > :not(.tdw-acct-glide) {
+    transform: none !important;
+  }
+
   // the dock fades in place, the lens jumps
   .tdw-dock,
   .tdw-dock.is-away,

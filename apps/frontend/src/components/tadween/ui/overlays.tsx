@@ -101,7 +101,11 @@ export function useGlide(rows?: string) {
     onPointerLeave: (e: React.PointerEvent) => {
       const focused = document.activeElement;
       move(
-        focused && e.currentTarget.contains(focused) ? rowAt(focused) : null
+        focused &&
+          e.currentTarget.contains(focused) &&
+          focused.matches(':focus-visible')
+          ? rowAt(focused)
+          : null
       );
     },
   };

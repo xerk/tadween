@@ -233,6 +233,37 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
   } = useGlide('[role="menuitemradio"]');
   const name = current?.name || 'Tadween';
 
+  // expanded, the menu hangs under the header; on the rail it opens beside the tile
+  const place = useCallback(() => {
+    const r = trigger.current?.getBoundingClientRect();
+    if (!r) {
+      return;
+    }
+    const rtl = document.documentElement.dir === 'rtl';
+    setStyle(
+      collapsed
+        ? {
+            top: r.top,
+            [rtl ? 'right' : 'left']: rtl
+              ? window.innerWidth - r.left + 8
+              : r.right + 8,
+            width: 248,
+          }
+        : {
+            top: r.bottom + 6,
+            [rtl ? 'right' : 'left']: rtl ? window.innerWidth - r.right : r.left,
+            width: Math.max(r.width, 232),
+          }
+    );
+  }, [collapsed]);
+
+  const toggle = useCallback(() => {
+    if (!open) {
+      place();
+    }
+    setOpen(!open);
+  }, [open, place]);
+
   // the header moves when the sidebar collapses or expands: the menu closes
   const [shownFor, setShownFor] = useState(collapsed);
   if (shownFor !== collapsed) {
@@ -326,30 +357,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
         data-tooltip-id="tdw-rail"
         data-tooltip-content={name}
         data-tooltip-hidden={open}
-        onClick={() => {
-          const r = trigger.current!.getBoundingClientRect();
-          const rtl = document.documentElement.dir === 'rtl';
-          // expanded, the menu hangs under the header; on the rail it opens
-          // beside the tile
-          setStyle(
-            collapsed
-              ? {
-                  top: r.top,
-                  [rtl ? 'right' : 'left']: rtl
-                    ? window.innerWidth - r.left + 8
-                    : r.right + 8,
-                  width: 248,
-                }
-              : {
-                  top: r.bottom + 6,
-                  [rtl ? 'right' : 'left']: rtl
-                    ? window.innerWidth - r.right
-                    : r.left,
-                  width: Math.max(r.width, 232),
-                }
-          );
-          setOpen(!open);
-        }}
+        onClick={toggle}
       >
         <WorkspaceTile id={orgId} name={name} />
         {label}
@@ -362,7 +370,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
           ref={panel}
           id={menuId}
           role="menu"
-          aria-label={t('tdw_workspaces', 'Workspaces')}
+          aria-label={t('tdw_side_workspaces', 'Workspaces')}
           className={clsx(
             'tdw-acct-menu tdw-side-switch-menu',
             collapsed && 'is-beside',
@@ -375,7 +383,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
         >
           <span ref={glideSpan} className="tdw-acct-glide" aria-hidden="true" />
           <span className="tdw-side-switch-head" aria-hidden="true">
-            {t('tdw_workspaces', 'Workspaces')}
+            {t('tdw_side_workspaces', 'Workspaces')}
           </span>
           {list.map((org) => {
             const role = roleLabel(org.users?.[0]?.role);

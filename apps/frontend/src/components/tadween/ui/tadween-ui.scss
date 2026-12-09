@@ -333,7 +333,8 @@
     *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
     .pz-btn, .pz-iconbtn, .pz-chip, .pz-switch-thumb, .pz-seg-thumb, .pz-sheet, .pz-dialog, .pz-menu, .pz-li-doc-track, .pz-ob-bar span, .pz-collapse, .pz-cp-device { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; }
     // menus fade in place: no growing, rising, gliding or turning, and the rows come together
-    .pz-menu, .pz-pop, .pz-pop :is(.pz-option, .pz-menu-item), .pz-glide, .pz-trigger-chev { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; transition-delay: 0ms !important; }
+    .pz-menu, .pz-pop, .pz-pop :is(.pz-option, .pz-menu-item), .pz-pop .pz-option > *, .pz-glide, .pz-trigger-chev { transition-property: opacity, background-color, color, border-color !important; transition-duration: 150ms !important; transition-delay: 0ms !important; }
+    .pz-menu, .pz-pop, .pz-pop :is(.pz-option, .pz-menu-item), .pz-pop .pz-option > * { transform: none !important; }
     .pz-btn:active:not(:disabled), .pz-iconbtn:active:not(:disabled), .pz-chip:active { transform: none; }
     .pz-spinner, .pz-spin { animation: pz-pulse 1.2s ease-in-out infinite !important; animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
     .pz-skeleton { animation: none; }
@@ -357,12 +358,17 @@
   .pz-pop.is-up { top: auto; bottom: calc(100% + 6px); --pz-pop-y: bottom; }
   .pz-pop[data-state="closed"] { opacity: 0; transform: scale(0.9); pointer-events: none; transition: opacity 100ms linear 40ms, transform 400ms var(--tdw-ease-lead); }
   // Its menu rows and options rise in one after another (the first eight; the
-  // rest come with the eighth) and drop back together as it leaves
-  .pz-pop :is(.pz-option, .pz-menu-item) { position: relative; transition: opacity 450ms var(--tdw-ease-rise), transform 450ms var(--tdw-ease-rise); transition-delay: calc(30ms + var(--pz-i, 7) * 35ms); }
+  // rest come with the eighth) and drop back together as it leaves. A listbox
+  // scrolls, so its options rise by their contents, inside their padding: the
+  // list never gains overflow to scroll while they come in.
+  .pz-pop :is(.pz-option, .pz-menu-item), .pz-pop .pz-option > * { transition: opacity 450ms var(--tdw-ease-rise), transform 450ms var(--tdw-ease-rise); transition-delay: calc(30ms + var(--pz-i, 7) * 35ms); }
+  .pz-pop :is(.pz-option, .pz-menu-item) { position: relative; }
   @for $i from 1 through 7 {
     .pz-pop :is(.pz-option, .pz-menu-item):nth-of-type(#{$i}) { --pz-i: #{$i - 1}; }
   }
-  .pz-pop[data-state="closed"] :is(.pz-option, .pz-menu-item) { opacity: 0; transform: translateY(6px); transition-duration: 400ms; transition-timing-function: var(--tdw-ease-lead); transition-delay: 0ms; }
+  .pz-pop[data-state="closed"] :is(.pz-option, .pz-menu-item), .pz-pop[data-state="closed"] .pz-option > * { transition-duration: 400ms; transition-timing-function: var(--tdw-ease-lead); transition-delay: 0ms; }
+  .pz-pop[data-state="closed"] :is(.pz-option, .pz-menu-item) { opacity: 0; }
+  .pz-pop[data-state="closed"] :is(.pz-menu-item, .pz-option > *) { transform: translateY(6px); }
   // The highlight under the row the pointer, the arrows or the focus is on (useGlide)
   .pz-glide { position: absolute; top: 0; left: 0; border-radius: 8px; background: var(--accent); pointer-events: none; opacity: 0;
     transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide), width 450ms var(--tdw-ease-glide), height 450ms var(--tdw-ease-glide); }

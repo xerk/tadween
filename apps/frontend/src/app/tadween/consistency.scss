@@ -125,22 +125,24 @@ body {
     transition: background-color 260ms ease, box-shadow 260ms ease;
   }
   .tdw-switch[aria-checked='true'] { background: var(--tdw-primary-strong); box-shadow: none; }
+  // The knob moves by its two edges, like the kit's switch (tadween-ui.scss, .pz-switch-thumb):
+  // it stretches toward where it is going and lands with a small squash. Logical insets
+  // mirror it right to left.
   .tdw-switch-thumb {
     position: absolute;
-    top: 3px;
-    inset-inline-start: 3px;
-    width: 18px;
-    height: 18px;
+    inset-block: 3px;
+    inset-inline: 3px 19px;
     border-radius: 9999px;
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    transition: transform 420ms var(--tdw-ease-spring), width 180ms ease;
+    transition: inset-inline-start 600ms var(--tdw-ease-switch-lead), inset-inline-end 600ms var(--tdw-ease-switch-trail);
   }
-  .tdw-switch[aria-checked='true'] .tdw-switch-thumb { transform: translateX(16px); }
-  .tdw-switch:active .tdw-switch-thumb { width: 22px; }
-  .tdw-switch[aria-checked='true']:active .tdw-switch-thumb { transform: translateX(12px); }
-  [dir='rtl'] & .tdw-switch[aria-checked='true'] .tdw-switch-thumb { transform: translateX(-16px); }
-  [dir='rtl'] & .tdw-switch[aria-checked='true']:active .tdw-switch-thumb { transform: translateX(-12px); }
+  .tdw-switch[aria-checked='true'] .tdw-switch-thumb {
+    inset-inline: 19px 3px;
+    transition: inset-inline-end 600ms var(--tdw-ease-switch-lead), inset-inline-start 600ms var(--tdw-ease-switch-trail);
+  }
+  .tdw-switch:active .tdw-switch-thumb { inset-inline-end: 15px; }
+  .tdw-switch[aria-checked='true']:active .tdw-switch-thumb { inset-inline-start: 15px; }
 }
 
 // ── Modal shell + confirm (new-modal.tsx) ───────────────────────────────────

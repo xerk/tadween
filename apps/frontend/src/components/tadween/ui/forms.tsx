@@ -210,11 +210,18 @@ export function SegmentedControl<T extends string>({
   );
   // a value that isn't one of the options selects nothing (no thumb)
   const i = options.findIndex((o) => o.value === v);
+  // Which way the thumb last moved: its leading edge springs ahead and its
+  // trailing edge follows (tadween-ui.scss, .pz-seg-thumb).
+  const [moved, setMoved] = useState<{ i: number; dir?: 'next' | 'prev' }>({ i });
+  if (moved.i !== i) {
+    setMoved({ i, dir: i > moved.i ? 'next' : 'prev' });
+  }
   return (
     <div
       className={cx('pz-seg', `pz-seg-${size}`)}
       role="tablist"
       aria-label={label}
+      data-dir={moved.dir}
       style={{ ['--n' as string]: options.length, ['--i' as string]: Math.max(0, i) }}
     >
       {i >= 0 ? <span className="pz-seg-thumb" aria-hidden="true" /> : null}

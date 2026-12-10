@@ -864,6 +864,421 @@ export const aiClientsAr: AiClientsDict = {
         },
       ],
     },
+    gemini: {
+      title: 'Gemini MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
+      description: 'أضف تدوين إلى تطبيق Gemini كتطبيق مخصّص، وسجّل الدخول، واطلب من Gemini كتابة منشوراتك وجدولتها. متاح حاليًا لحسابات Google الشخصية داخل الولايات المتحدة وبالإنجليزية.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Gemini',
+      bullets: ['تطبيق مخصّص تضيفه من Connected Apps في Gemini على الويب', 'اكتب منشوراتك وراجعها وجدولها بطلب بسيط', 'داخل الولايات المتحدة فقط، لمن بلغ 18 عامًا، بحساب Google شخصي، وبالإنجليزية، مع تفعيل History'],
+      blurb: 'تطبيق مخصّص في Gemini على الويب، داخل الولايات المتحدة فقط',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'تطبيق مخصّص في Gemini على الويب',
+          steps: [
+            'من حاسوبك افتح gemini.google.com.',
+            'في الأسفل اضغط Settings ثم Connected Apps. وإن لم تجد Connected Apps فاضغط Personal Intelligence أولًا ثم Connected Apps.',
+            'تحت Custom apps استخدم خانة Add a custom app link to get started، أو اضغط Add a custom app إن كنت قد ربطت تطبيقًا من قبل.',
+            'أدخل عنوان خادم MCP الظاهر أعلاه. يدعم تدوين التسجيل الديناميكي للعملاء (Dynamic Client Registration)، فلا تحتاج إلى فتح Advanced features ولا إلى إدخال بيانات اعتماد.',
+            'اضغط Next واتبع التعليمات الظاهرة على الشاشة لتسجّل الدخول إلى تدوين وتوافق على الوصول.',
+            'في المحادثة اكتب @ واختر تطبيق Tadween لتتأكد أن Gemini يستخدمه.',
+          ],
+        },
+      },
+      connect: {
+        title: 'الصق عنوانًا واحدًا في Gemini',
+        body: 'في Gemini على الويب افتح Settings ثم Connected Apps، وأضف تطبيقًا مخصّصًا بهذا العنوان. اضغط Next ثم سجّل الدخول إلى تدوين.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write an Instagram post for Sahel Bakery about our weekend brunch menu and schedule it for Friday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Sahel Bakery على إنستغرام' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'Scheduled, once you confirmed it. It goes out on Sahel Bakery on Friday at 10:00.',
+        posts: [{ net: 'instagram', name: 'Sahel Bakery', text: 'Weekend brunch is back: shakshuka, fresh simit…', when: 'Fri 10:00' }],
+      },
+      ask: {
+        prompt: 'What is going out on our Facebook page this week?',
+        reply: 'Two posts: Tuesday at 09:00 and Thursday at 18:30. Want me to draft one for Saturday?',
+        nets: ['facebook'],
+      },
+      alsoTry: ['List my Tadween channels', 'Save a draft for Thursday', 'Turn this note into a post'],
+      compare: {
+        title: 'من يستطيع إضافة تدوين إلى Gemini اليوم؟',
+        sub: 'تذكر صفحة مساعدة Google شروط التطبيقات المخصّصة في Gemini. وتدوين تطبيق مخصّص، فتنطبق عليه كلها.',
+        head: ['الشرط', 'ما تذكره صفحة مساعدة Google', 'ما يعنيه ذلك'],
+        rows: [
+          ['البلد والعمر', 'أن تكون قد بلغت 18 عامًا وأن تكون داخل الولايات المتحدة', 'خارج الولايات المتحدة لا يتيح Gemini التطبيقات المخصّصة'],
+          ['حساب Google', 'حساب شخصي، لا حساب عمل ولا حساب مدرسة حاليًا', 'أضف تدوين من حساب شخصي'],
+          ['اللغة وHistory', 'بالإنجليزية فقط حاليًا، مع تفعيل History', 'لا تتاح التطبيقات المخصّصة ما دام History معطّلًا'],
+          ['أين تضيفه', 'في Gemini على الويب فقط', 'بعد الربط يعمل تدوين في تطبيق Gemini على الجوال أيضًا'],
+          ['تسجيل الدخول', 'التسجيل الديناميكي للعملاء، أو بيانات اعتماد OAuth تدخلها بنفسك', 'يسجّل Gemini نفسه لدى تدوين، ولا خيار لمفتاح برمجي'],
+        ],
+        note: 'من صفحة مساعدة Google المرتبطة أعلاه. تصف الصفحة قيدَي نوع الحساب واللغة بأنهما حاليّان، فراجعها للقائمة الحالية.',
+      },
+      prompts: [
+        { tag: 'خطّط أسبوعًا', nets: ['facebook', 'instagram'], title: 'خطّط أسبوعك على الشبكات', text: 'Plan three posts for next week from these notes, on Facebook and Instagram, and schedule them Monday, Wednesday and Friday at 9:00.', lang: 'en' },
+        { tag: 'راجع الأسبوع', nets: ['instagram', 'youtube'], title: 'اعرف ما هو مجدول', text: 'What is scheduled on Instagram and YouTube this week?', lang: 'en' },
+        { tag: 'مسودة أولًا', nets: ['linkedin-page'], title: 'احفظ مسودة للمراجعة', text: 'Save a draft for our LinkedIn page about the new branch for Thursday. Don’t schedule it yet.', lang: 'en' },
+        { tag: 'منشور بالعربية', nets: ['facebook'], title: 'اطلب منشورًا بالعربية', text: 'Write a Facebook post in Egyptian Arabic about our Ramadan opening hours and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Gemini أم ChatGPT أم Claude؟',
+        sub: 'ثلاثة مساعدي محادثة يستطيعون إضافة تدوين كخادم MCP بعيد. هذه الصفحة عن Gemini، مساعد Google.',
+        items: [
+          { name: 'Gemini', body: 'مساعد المحادثة من Google على gemini.google.com وفي تطبيق Gemini على الجوال. أضف تدوين كتطبيق مخصّص على الويب ثم اكتب @ لاستخدامه. داخل الولايات المتحدة فقط.', href: 'self' },
+          { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI. أضف تدوين كخادم MCP مخصّص من Plugins، وتوثّقه OpenAI لخطط Business وEnterprise وEdu.', href: 'chatgpt' },
+          { name: 'Claude', body: 'مساعد المحادثة من Anthropic. أضف تدوين كموصِّل مخصّص على الويب أو سطح المكتب، بتسجيل الدخول أو بمفتاح برمجي.', href: 'claude' },
+        ],
+      },
+      notes: [
+        'تتيح Google التطبيقات المخصّصة في Gemini لمن بلغ 18 عامًا وكان داخل الولايات المتحدة فقط، بحساب Google شخصي وبالإنجليزية. حسابات العمل والمدارس لا تستطيع استخدامها حاليًا.',
+        'يجب أن يكون History مفعّلًا. لا تتاح التطبيقات المخصّصة وهو معطّل.',
+        'لا تربط تطبيقًا مخصّصًا إلا من Gemini على الويب. وبعد الربط يعمل في تطبيق Gemini على الجوال أيضًا.',
+        'يطلب Gemini تأكيدك قبل أي إجراء كتابة، مثل جدولة منشور.',
+        'الأمثلة في هذه الصفحة بالإنجليزية، لأن Google تتيح التطبيقات المخصّصة بالإنجليزية فقط حاليًا.',
+      ],
+      trouble: [
+        'لا تظهر Connected Apps: اضغط Personal Intelligence أولًا. وتحتاج التطبيقات المخصّصة إلى حساب Google شخصي، داخل الولايات المتحدة، بالإنجليزية، مع تفعيل History.',
+        'لا يستخدم Gemini تدوين: اكتب @ في المحادثة واختر تطبيق Tadween.',
+        'لا يبدأ تسجيل الدخول: تأكد أن العنوان ينتهي بـ‎/mcp-oauth-dynamic واترك Advanced features مغلقة. لا يستطيع Gemini إرسال مفتاح برمجي.',
+        'لا يرى Gemini أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـGemini؟',
+          content: 'من حاسوبك افتح gemini.google.com واضغط Settings ثم Connected Apps. وتحت Custom apps أضف تطبيقًا مخصّصًا بالعنوان ‎{api}/mcp-oauth-dynamic، واضغط Next، ثم سجّل الدخول إلى تدوين ووافق على الوصول. وفي المحادثة اكتب @ واختر تطبيق Tadween.',
+        },
+        {
+          title: 'من يستطيع استخدام التطبيقات المخصّصة في Gemini؟',
+          content: 'تذكر صفحة مساعدة Google أنك يجب أن تكون قد بلغت 18 عامًا وأن تكون داخل الولايات المتحدة، بحساب Google شخصي، وأن التطبيقات المخصّصة بالإنجليزية فقط حاليًا. حسابات العمل والمدارس لا تستطيع استخدامها بعد، ويجب أن يكون History مفعّلًا.',
+        },
+        {
+          title: 'هل أحتاج مفتاحًا برمجيًا مع Gemini؟',
+          content: 'لا. تعرض صفحة مساعدة Google طريقتين لتسجيل الدخول: التسجيل الديناميكي للعملاء، أو بيانات اعتماد OAuth تدخلها بنفسك، ولا تعرض ترويسة مخصّصة، فلا يستطيع Gemini إرسال مفتاح تدوين البرمجي. ويدعم تدوين التسجيل الديناميكي، فيكفي أن تسجّل الدخول وتوافق.',
+        },
+        {
+          title: 'هل يعمل في تطبيق Gemini على الجوال؟',
+          content: 'تضيف تدوين من Gemini على الويب. وبعد ربطه يعمل في تطبيق Gemini على الجوال أيضًا.',
+        },
+        {
+          title: 'هل هذه الصفحة عن Gemini CLI؟',
+          content: 'لا، بل عن تطبيق Gemini. يذكر إشعار Google الخاص بـGemini Code Assist للأفراد أن تلك الحسابات لم تعد تستطيع استخدام خيار Login with Google للوصول إلى Gemini CLI، ولذلك لا تعرض هذه الصفحة خطوات له.',
+        },
+      ],
+    },
+    'grok-bot': {
+      title: 'Grok Bot MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
+      description: 'أضف تدوين إلى Grok Bot كموصِّل مخصّص من تطبيق سطح المكتب، بتسجيل الدخول أو بمفتاح برمجي في ترويسة، واطلب من الـBot كتابة منشوراتك وجدولتها.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Grok Bot',
+      bullets: ['موصِّل مخصّص تضيفه من Connect apps في تطبيق Grok Bot لسطح المكتب', 'تسجيل دخول بتدوين، أو مفتاح برمجي في ترويسة', 'يأتي Grok Bot مع خطط Premium وSuper وUltra في The X Subscription، لا مع Plus'],
+      blurb: 'موصِّل مخصّص في تطبيق سطح المكتب',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'موصِّل مخصّص في تطبيق سطح المكتب',
+          steps: [
+            'في تطبيق Grok Bot لسطح المكتب افتح Connect apps من الشريط الجانبي واختر Add a custom connector في الأسفل.',
+            'اكتب اسمًا في خانة Name، مثل Tadween، واختر Remote HTTPS في خانة Type.',
+            'أدخل العنوان الظاهر أعلاه في خانة Server URL. واترك OAuth Client ID فارغة، فتدوين يدعم التسجيل الديناميكي للعملاء (Dynamic Client Registration).',
+            'اختر Add plugin لحفظه.',
+            'حين يطلب منك Grok Bot الضغط على Authorize أو Authenticate، أكمل تسجيل الدخول إلى تدوين في المتصفح. وإن ظهر في التطبيق Needs auth فافتحه واختر Authenticate.',
+            'تأكد أن Tadween يظهر تحت Installed. وفي المحادثة اكتب @ لإرفاقه بمهمة.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'الموصِّل نفسه، بمفتاحك في ترويسة',
+          steps: [
+            'في تطبيق Grok Bot لسطح المكتب افتح Connect apps واختر Add a custom connector في الأسفل.',
+            'اكتب اسمًا في خانة Name، واختر Remote HTTPS في خانة Type، وأدخل هذا العنوان في خانة Server URL:',
+            'تحت HTTP headers أضف ترويسة Authorization قيمتها كلمة Bearer يليها مفتاحك البرمجي من صفحة API وMCP في إعدادات تدوين:',
+            'اختر Add plugin لحفظه.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين كموصِّل مخصّص',
+        body: 'في تطبيق Grok Bot لسطح المكتب افتح Connect apps واختر Add a custom connector. اختر Remote HTTPS والصق هذا العنوان في خانة Server URL، ثم سجّل الدخول إلى تدوين حين يطلب Grok Bot.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب ملخص تحديثات المنتج الأسبوع ده بوست لينكدإن لصفحة Rakeeza وجدوله يوم الاتنين الساعة 9.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Rakeeza على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم الاتنين الساعة 9:00 على صفحة Rakeeza، وبيبدأ بتلات تحديثات الأسبوع ده.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'أسبوع Rakeeza: ثلاثة تحديثات…', when: 'الاثنين 09:00' }],
+      },
+      ask: {
+        prompt: 'احفظ مسودة على ثريدز عن ويبينار يوم الخميس، ومتجدولهاش لسه.',
+        reply: 'اتحفظت مسودة ليوم الخميس على ثريدز. هتلاقيها في تقويم تدوين تراجعها.',
+        nets: ['threads'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع الجاي؟', 'انشر الملخص على فيسبوك كمان'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها، ومن نموذج Add a custom connector نفسه. تسجيل الدخول لا يترك مفتاحًا تحفظه.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تملؤه', 'خانة Name، وخانة Type بقيمة Remote HTTPS، وخانة Server URL. وتبقى خانة OAuth Client ID فارغة', 'خانة Name، وخانة Type بقيمة Remote HTTPS، وخانة Server URL، ثم ترويسة Authorization تحت HTTP headers'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Grok Bot في نافذة تدوين', 'في ترويسات HTTP الخاصة بالموصِّل'],
+          ['كيف توقفه', 'ألغِ Grok Bot من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'التطبيق المربوط يشمل حسابك كله: يستطيع كل Bot تشغّله أن يستخدمه. وفي الفرق تحدد سياسة الموصِّلات لدى الفريق هل يُسمح بالخادم.',
+      },
+      prompts: [
+        { tag: 'ملخص أسبوعي', nets: ['linkedin-page'], title: 'انشر ملخص الأسبوع', text: 'اكتب ملخص تحديثات المنتج الأسبوع ده بوست لينكدإن لصفحة الشركة وجدوله يوم الاتنين الساعة 9.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['facebook', 'instagram'], title: 'اعرف ما سيُنشر', text: 'اعرضلي كل اللي متجدول على فيسبوك وإنستغرام الأسبوع الجاي، يوم بيوم.', lang: 'ar' },
+        { tag: 'مسودة أولًا', nets: ['threads'], title: 'احفظ مسودة للمراجعة', text: 'احفظ مسودة على ثريدز عن ويبينار يوم الخميس، ومتجدولهاش لسه.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Write a Facebook post about this week’s digest and schedule it for Sunday at 10:00.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Grok Bot أم Grok Build أم dot من OpenAI؟',
+        sub: 'Grok Bot وGrok Build كلاهما من xAI. هذه الصفحة عن Grok Bot، الوكيل الدائم العمل.',
+        items: [
+          { name: 'Grok Bot', body: 'وكيل xAI الدائم العمل، ويعمل على حاسوب سحابي خاص به. تصل إليه من تطبيق سطح المكتب أو الجوال أو Slack أو Microsoft Teams أو X، وتضيف إليه تدوين كموصِّل مخصّص.', href: 'self' },
+          { name: 'Grok Build', body: 'وكيل البرمجة من xAI، ويعمل في الطرفية بالأمر grok، وتطبيقه لسطح المكتب هو Cursor سابقًا. يتصل بتدوين كخادم MCP بعيد.', href: 'agent' },
+          { name: 'OpenAI dots', body: 'وكيل OpenAI الدائم العمل داخل ChatGPT. لا تذكر OpenAI هل يستطيع الـdot استخدام إضافة MCP مخصّصة، ولذلك تعرض صفحته أين وصلت الأمور.', href: 'openai-dots' },
+        ],
+      },
+      notes: [
+        'يأتي Grok Bot مع خطط Premium وSuper وUltra في The X Subscription، لا مع Plus. وتتيحه أيضًا خطط Grok Build المدفوعة القديمة، وخطط Teams ذاتية الخدمة، واشتراكات SuperGrok أو X Premium+‎ المرتبطة.',
+        'نموذج الموصِّل المخصّص موجود في تطبيق سطح المكتب. ويستطيع الـBot أيضًا إضافة خادم MCP بعنوانه إن طلبت منه ذلك في المحادثة.',
+        'في الفرق يرث Grok Bot سياسة الموصِّلات لدى الفريق. يظهر الخادم المحظور بعبارة Disabled by team admin، وتستطيع فرق Enterprise استخدام قائمة سماح لخوادم MCP.',
+        'التطبيق المربوط يشمل حسابك كله: يستطيع كل Bot تشغّله أن يستخدمه.',
+        'يذكر توثيق xAI أن OAuth Client ID اختيارية وأن التسجيل الديناميكي للعملاء مدعوم، ويسمّي خانة HTTP headers دون أن يعرض شكلها. ورسائل تسجيل الدخول في الخطوة الخامسة هي التي يصفها للتطبيقات المأخوذة من القائمة.',
+      ],
+      trouble: [
+        'يظهر على Tadween عبارة Needs auth: افتحه واختر Authenticate وأكمل تسجيل الدخول في المتصفح.',
+        'يظهر على Tadween عبارة Disabled by team admin: سياسة الموصِّلات لدى فريقك تحظر الخادم. اطلب من مسؤول الفريق السماح به.',
+        'مع المفتاح: يجب أن تكون قيمة ترويسة Authorization كلمة Bearer ثم مسافة ثم المفتاح، وألا يكون المفتاح قد جُدِّد.',
+        'لا يرى Grok Bot أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـGrok Bot؟',
+          content: 'في تطبيق Grok Bot لسطح المكتب افتح Connect apps واختر Add a custom connector. اكتب اسمًا في Name، واختر Remote HTTPS في Type، وأدخل ‎{api}/mcp-oauth-dynamic في خانة Server URL، ثم اختر Add plugin. بعدها أكمل تسجيل الدخول إلى تدوين في المتصفح حين يطلب Grok Bot.',
+        },
+        {
+          title: 'أي الخطط تشمل Grok Bot؟',
+          content: 'يذكر توثيق xAI أن Grok Bot يأتي مع خطط Premium وSuper وUltra في The X Subscription، وأن خطة Plus لا تشمله. وتتيحه أيضًا خطط Grok Build المدفوعة القديمة، وخطط Teams ذاتية الخدمة، واشتراكات SuperGrok أو X Premium+‎ المرتبطة.',
+        },
+        {
+          title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+          content: 'تسجيل الدخول أبسط ولا مفتاح تحفظه. وتقبل موصِّلات Grok Bot المخصّصة ترويسات HTTP مخصّصة أيضًا، فتستطيع استخدام ‎{api}/mcp مع ترويسة Authorization تحمل مفتاحك البرمجي في تدوين.',
+        },
+        {
+          title: 'هل أضيف تدوين إلى كل Bot؟',
+          content: 'لا. التطبيق المربوط يشمل حسابك كله، فيستطيع كل Bot تشغّله أن يستخدمه. وفي المحادثة اكتب @ لإرفاق Tadween بمهمة.',
+        },
+      ],
+    },
+    'kimi-code': {
+      title: 'Kimi Code MCP: جدولة منشورات لينكدإن | تدوين',
+      description: 'أضف تدوين إلى Kimi Code في الملف ‎~/.kimi-code/mcp.json، بمفتاح برمجي يُقرأ من بيئتك أو بتسجيل الدخول من المتصفح، وجدول منشورات عمّا تطلقه.',
+      h1: 'جدولة منشورات لينكدإن والشبكات الاجتماعية مع Kimi Code',
+      bullets: ['مدخل واحد في الملف ‎~/.kimi-code/mcp.json', 'مفتاح برمجي يُقرأ من بيئتك، أو تسجيل دخول بالأمر ‎/mcp-config login', 'حوّل سجل التغييرات أو إصدارًا جديدًا إلى منشورات دون أن تغادر الطرفية'],
+      blurb: 'مدخل واحد في mcp.json',
+      methods: {
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'مفتاح يُقرأ من بيئتك',
+          steps: [
+            'أنشئ مفتاحًا برمجيًا من صفحة API وMCP في إعدادات تدوين، وأضف المدخل الظاهر أعلاه إلى الملف ‎~/.kimi-code/mcp.json. يحدد bearerTokenEnvVar اسم متغيّر البيئة الذي يحمل المفتاح.',
+            'اضبط المتغيّر في الطرفية التي تشغّل منها Kimi Code بالأمر export TADWEEN_API_KEY=<your-api-key>‎، ثم شغّل kimi لبدء جلسة جديدة.',
+            'شغّل ‎/mcp لتتأكد أن tadween متصل.',
+          ],
+        },
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'بتسجيل الدخول من المتصفح بدلًا من ذلك',
+          steps: [
+            'أضف تدوين إلى ملف الإعداد على مستوى المستخدم ‎~/.kimi-code/mcp.json، أو شغّل ‎/mcp-config في Kimi Code لإضافته تفاعليًا. المدخل الذي فيه url وليس فيه transport هو خادم HTTP:',
+            'ابدأ جلسة Kimi Code جديدة، ثم وافق في المتصفح:',
+            'شغّل ‎/mcp لتتأكد أن tadween متصل.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين إلى mcp.json',
+        body: 'أضف هذا إلى ‎~/.kimi-code/mcp.json، واضبط TADWEEN_API_KEY في الطرفية، وابدأ جلسة Kimi Code جديدة. لا يُكتب في الملف سوى اسم المتغيّر، لا المفتاح نفسه.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اقرا CHANGELOG.md واكتب بوست لينكدإن عن إصدار 3.1 لصفحة Daftar وجدوله يوم التلات الساعة 10.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Daftar على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم التلات الساعة 10:00 على صفحة Daftar، وفيه أهم 3 تغييرات في 3.1.',
+        posts: [{ net: 'linkedin-page', name: 'Daftar', text: 'نزل إصدار 3.1: فواتير بلا إنترنت…', when: 'الثلاثاء 10:00' }],
+      },
+      ask: {
+        prompt: 'لخّص اللي اتغير من آخر tag في بوست على ثريدز واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على ثريدز. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['threads'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'حوّل ملاحظات الإصدار لبوست'],
+      compare: {
+        title: 'المفتاح البرمجي أم تسجيل الدخول: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. يشرح توثيق Kimi Code مدخل المفتاح كاملًا، ولذلك تبدأ به هذه الصفحة.',
+        head: ['الطريقة', 'مفتاح برمجي', 'تسجيل الدخول (OAuth)'],
+        rows: [
+          ['العنوان', '{api}/mcp', '{api}/mcp-oauth-dynamic'],
+          ['ما يُكتب في mcp.json', 'العنوان وbearerTokenEnvVar، أي اسم المتغيّر الذي يحمل المفتاح', 'العنوان فقط'],
+          ['كيف توافق', 'اضبط TADWEEN_API_KEY في الطرفية التي تشغّل منها Kimi Code', 'شغّل ‎/mcp-config login tadween ووافق في المتصفح'],
+          ['كيف توقفه', 'جدّد المفتاح من الإعدادات، API وMCP', 'ألغِ Kimi Code من الإعدادات، التطبيقات المعتمدة'],
+        ],
+        note: 'لا يذكر توثيق Kimi Code كيف يسجّل نفسه لدى الخادم في OAuth، وعنوان تسجيل الدخول في تدوين يعتمد على التسجيل الديناميكي للعملاء. فإن لم يكتمل ‎/mcp-config login فاستخدم المفتاح.',
+      },
+      prompts: [
+        { tag: 'ملاحظات الإصدار', nets: ['linkedin-page'], title: 'حوّل إصدارًا إلى منشور', text: 'اقرا CHANGELOG.md واكتب بوست لينكدإن عن آخر إصدار لصفحة الشركة، وجدوله بكرة الساعة 9.', lang: 'ar' },
+        { tag: 'من آخر tag', nets: ['threads'], title: 'لخّص ما تغيّر', text: 'لخّص اللي اتغير من آخر tag في بوست على ثريدز واحفظه مسودة.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page', 'facebook'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن وعلى فيسبوك الأسبوع ده؟', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Read CHANGELOG.md and write a LinkedIn post about the new release. Save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Kimi Code أم Claude Code أم Cursor؟',
+        sub: 'ثلاثة وكلاء برمجة يستطيعون النشر على تدوين وأنت تعمل. هذه الصفحة عن Kimi Code، من Moonshot AI.',
+        items: [
+          { name: 'Kimi Code', body: 'وكيل البرمجة في الطرفية من Moonshot AI، واسمه Kimi Code CLI. أضف تدوين إلى ‎~/.kimi-code/mcp.json، بمفتاح يُقرأ من بيئتك أو بتسجيل الدخول من المتصفح.', href: 'self' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+          { name: 'Cursor', body: 'محرر كود بالذكاء الاصطناعي. أضف تدوين إلى mcp.json واطلب من وكيله داخل المحرر، بتسجيل الدخول أو بمفتاح برمجي.', href: 'cursor' },
+        ],
+      },
+      notes: [
+        'يحتاج Kimi Code عضوية Kimi من فئة Plus أو أعلى (فئة Go لا تشمل حصة برمجة)، أو مفتاح Kimi Platform تختاره عند ‎/login.',
+        'بدل bearerTokenEnvVar يمكن أن يحمل المدخل حقل headers وفيه ترويسة Authorization قيمتها كلمة Bearer يليها المفتاح، وعندها يُكتب المفتاح في الملف.',
+        'تعديل mcp.json لا يسري إلا على الجلسات التي تبدأ بعده.',
+        'ملف ‎.kimi-code/mcp.json على مستوى المشروع لا يُفعَّل إلا في مساحات العمل الموثوقة.',
+      ],
+      trouble: [
+        'tadween لا يظهر تحت ‎/mcp: يُقرأ mcp.json عند بدء الجلسة، فابدأ جلسة جديدة.',
+        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في الطرفية التي تشغّل منها Kimi Code، وألا يكون المفتاح قد جُدِّد.',
+        'تسجيل الدخول من المتصفح لا يكتمل: استخدم طريقة المفتاح. لا يذكر توثيق Kimi Code كيف يسجّل نفسه لدى الخادم في OAuth.',
+        'لا يرى Kimi Code أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـKimi Code؟',
+          content: 'أضف مدخلًا باسم tadween إلى ‎~/.kimi-code/mcp.json فيه url بقيمة ‎{api}/mcp وbearerTokenEnvVar بقيمة TADWEEN_API_KEY. اضبط هذا المتغيّر على مفتاحك البرمجي في الطرفية التي تشغّل منها Kimi Code، وابدأ جلسة جديدة، ثم شغّل ‎/mcp لتتأكد أن tadween متصل.',
+        },
+        {
+          title: 'لماذا تبدأ هذه الصفحة بالمفتاح البرمجي؟',
+          content: 'يشرح توثيق Kimi Code مدخل المفتاح كاملًا. ويوثّق أيضًا تسجيل الدخول عبر OAuth بالأمر ‎/mcp-config login، لكنه لا يذكر كيف يسجّل Kimi Code نفسه لدى الخادم. المتوقع أن يعمل عنوان تسجيل الدخول في تدوين، غير أن توثيق Moonshot AI لا يؤكد ذلك، فجاء المفتاح أولًا.',
+        },
+        {
+          title: 'هل أستطيع إبقاء المفتاح خارج mcp.json؟',
+          content: 'نعم. مع bearerTokenEnvVar لا يحمل الملف سوى اسم المتغيّر، ويقرأ Kimi Code المفتاح من بيئتك. ومع تسجيل الدخول من المتصفح لا مفتاح إطلاقًا.',
+        },
+        {
+          title: 'هل يعمل هذا في تطبيق Kimi؟',
+          content: 'هذه الخطوات خاصة بـKimi Code. يستطيع Plugin Builder في Kimi Work، ضمن تطبيق Kimi، تحويل خادم MCP إلى إضافة شخصية من طلب في المحادثة، لكن Moonshot AI لا توثّق له خطوات دقيقة ولا صيغة لبيانات الاعتماد.',
+        },
+      ],
+    },
+    'deepseek-harness': {
+      title: 'DeepSeek Harness MCP: جدولة منشورات التواصل | تدوين',
+      description: 'أضف تدوين إلى DeepSeek Harness (dsh)‎ بملف تعديل واحد ومفتاح برمجي، ثم جدول منشوراتك من جلسة. معاينة للمطوّرين، وبالمفتاح فقط.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع DeepSeek Harness',
+      bullets: ['ملف تعديل واحد يضيف تدوين كخادم MCP بعيد', 'معاينة للمطوّرين: تحذّر DeepSeek من أن الإعداد قد يتغير', 'بالمفتاح البرمجي فقط: لا تسجيل دخول لخادم تضيفه بنفسك'],
+      blurb: 'ملف تعديل واحد ومفتاح برمجي (معاينة للمطوّرين)',
+      methods: {
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'ملف تعديل، ومفتاحك في البيئة',
+          steps: [
+            'أنشئ مفتاحًا برمجيًا من صفحة API وMCP في إعدادات تدوين. واحفظ ملف التعديل الظاهر أعلاه باسم tadween.cordis.yml. يضيف الملف مدخل عميل MCP واحدًا لخادم بعيد يعمل عبر Streamable HTTP.',
+            'ضع مفتاحك في البيئة بالأمر export TADWEEN_API_KEY=<your-api-key>‎، ثم شغّل واجهة DSH على الويب مع ملف التعديل بالأمر npx @deepseek-ai/dsh web --patch "$PWD/tadween.cordis.yml"‎.',
+            'انتظر حتى تظهر الأدوات التي تبدأ بـ‎mcp__tadween__‎ ثم استخدمها في جلسة. ولإبقاء الخادم بين مرات التشغيل، ادمج التعديل في ‎$DSH_HOME/cordis.patch.yml ليبقى في كل ملفات التعريف، أو في ‎$DSH_HOME/profiles/<name>/cordis.patch.yml ليبقى في ملف تعريف واحد.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين بملف تعديل واحد',
+        body: 'احفظ هذا باسم tadween.cordis.yml، واضبط TADWEEN_API_KEY في الطرفية، وشغّل واجهة DSH على الويب مع الخيار ‎--patch. يُقرأ المفتاح من بيئتك، فلا يُكتب في الملف أبدًا.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب بوست لينكدإن عن الإصدار مفتوح المصدر بتاعنا لصفحة Mada Labs وجدوله يوم الأربع الساعة 9.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Mada Labs على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم الأربع الساعة 9:00 على صفحة Mada Labs.',
+        posts: [{ net: 'linkedin-page', name: 'Mada Labs', text: 'أداتنا لتقطيع النصوص صارت مفتوحة المصدر…', when: 'الأربعاء 09:00' }],
+      },
+      ask: {
+        prompt: 'إيه اللي متجدول على صفحتنا في لينكدإن الأسبوع ده؟',
+        reply: 'منشور واحد: الأربع الساعة 9:00 عن الإصدار مفتوح المصدر. تحب أكتبلك مسودة ليوم الجمعة كمان؟',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'احفظه مسودة بدل الجدولة', 'جدول نفس البوست على ثريدز'],
+      compare: {
+        title: 'أين يوضع ملف التعديل؟',
+        sub: 'يقبل DeepSeek Harness التعديل نفسه في ثلاثة مواضع. جرّبه لتشغيل واحد أولًا، ثم أبقِه بعد أن يعمل.',
+        head: ['النطاق', 'أين يوضع التعديل', 'كم يبقى'],
+        rows: [
+          ['تشغيل واحد', 'الملف tadween.cordis.yml، ويُمرَّر بالخيار ‎--patch عند تشغيل dsh web', 'ذلك التشغيل فقط'],
+          ['كل ملفات التعريف', '‎$DSH_HOME/cordis.patch.yml', 'بين مرات التشغيل، لكل ملف تعريف'],
+          ['ملف تعريف واحد', '‎$DSH_HOME/profiles/<name>/cordis.patch.yml', 'بين مرات التشغيل، لذلك الملف'],
+        ],
+        note: 'تستخدم هذه الخطوات مشغّل dsh web من الطرفية. ولا يؤكد توثيق DeepSeek هل يقرأ تطبيق سطح المكتب ملف التعديل نفسه من المجلد الرئيسي لـDSH.',
+      },
+      prompts: [
+        { tag: 'إصدار', nets: ['linkedin-page'], title: 'أعلن عن إصدار', text: 'اكتب بوست لينكدإن عن الإصدار مفتوح المصدر بتاعنا لصفحة الشركة وجدوله يوم الأربع الساعة 9.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page', 'threads'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن وعلى ثريدز الأسبوع ده؟', lang: 'ar' },
+        { tag: 'مسودة أولًا', nets: ['facebook'], title: 'احفظ مسودة للمراجعة', text: 'احفظ مسودة على فيسبوك عن لقاء المجتمع يوم السبت، ومتجدولهاش لسه.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['threads'], title: 'اكتب بالإنجليزية', text: 'Write a Threads post about the new release and save it as a draft for Thursday.', lang: 'en' },
+      ],
+      versus: {
+        title: 'DeepSeek Harness أم Kimi Code أم Claude Code؟',
+        sub: 'ثلاث أدوات تشغّلها بنفسك وتأخذ خادم MCP بعيدًا من ملف أو أمر. هذه الصفحة عن DeepSeek Harness.',
+        items: [
+          { name: 'DeepSeek Harness', body: 'منصة الوكلاء مفتوحة المصدر من DeepSeek (dsh)‎، تطبيق لسطح المكتب وواجهة ويب محلية في مرحلة معاينة للمطوّرين. أضف تدوين بملف تعديل ومفتاح برمجي. وليست تطبيق محادثة DeepSeek.', href: 'self' },
+          { name: 'Kimi Code', body: 'وكيل البرمجة في الطرفية من Moonshot AI. أضف تدوين إلى ‎~/.kimi-code/mcp.json، بمفتاح يُقرأ من بيئتك أو بتسجيل الدخول من المتصفح.', href: 'kimi-code' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، بتسجيل الدخول أو بمفتاح برمجي.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'DeepSeek Harness في مرحلة معاينة للمطوّرين. تحذّر DeepSeek من تغييرات تكسر التوافق، فقد يتغير هذا الإعداد.',
+        'بالمفتاح البرمجي فقط. لا يتيح DeepSeek Harness تسجيل الدخول عبر OAuth إلا للخوادم التي تسجّلها الإضافات، أو من تبويب Connectors التجريبي الذي تتركه ملفات التعريف المرفقة معطّلًا. فلا شاشة في المتصفح توافق منها على خادم تضيفه بنفسك.',
+        'يحتاج DSH نفسه مفتاح DeepSeek برمجيًا، تدخله من Settings → Models.',
+        'هذه الصفحة ليست عن تطبيق محادثة DeepSeek (chat.deepseek.com وتطبيقات الجوال). لم نجد في توثيق DeepSeek طريقة لإضافة خادم MCP مخصّص إلى تطبيق المحادثة.',
+      ],
+      trouble: [
+        'لا تظهر الأدوات التي تبدأ بـ‎mcp__tadween__‎: تأكد أن TADWEEN_API_KEY مضبوط في الطرفية التي شغّلت منها npx، وأن الخيار ‎--patch يحمل المسار الكامل إلى tadween.cordis.yml.',
+        'توقفت الأدوات عن العمل: ربما جُدِّد مفتاحك. اضبط المفتاح الجديد وشغّل dsh web من جديد.',
+        'رُفض الإعداد: DeepSeek Harness في مرحلة معاينة للمطوّرين، فراجع توثيق DeepSeek المرتبط أعلاه للصيغة الحالية.',
+        'لا يرى DeepSeek Harness أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـDeepSeek Harness؟',
+          content: 'احفظ ملف التعديل الظاهر في هذه الصفحة باسم tadween.cordis.yml: يضيف مدخل عميل MCP فيه transport بقيمة streamable-http وurl بقيمة ‎{api}/mcp وترويسة Authorization. اضبط TADWEEN_API_KEY على مفتاحك البرمجي في تدوين، ثم شغّل واجهة الويب بالأمر npx @deepseek-ai/dsh web --patch يليه مسار الملف.',
+        },
+        {
+          title: 'هل أستطيع تسجيل الدخول بدل المفتاح البرمجي؟',
+          content: 'لا. يذكر توثيق DeepSeek أنه لا شاشة في المتصفح توافق منها على خادم تضيفه بنفسك: يعمل تسجيل الدخول عبر OAuth للخوادم التي تسجّلها الإضافات فقط، أو من تبويب Connectors التجريبي الذي تتركه ملفات التعريف المرفقة معطّلًا. ولذلك يتصل تدوين بمفتاح برمجي.',
+        },
+        {
+          title: 'هل DeepSeek Harness جاهز للاستخدام اليومي؟',
+          content: 'تصفه DeepSeek بأنه معاينة للمطوّرين تتطور بسرعة، وتحذّر من تغييرات تكسر التوافق. ملف التعديل في هذه الصفحة يتبع توثيق DeepSeek كما كان في التاريخ المذكور أسفل الصفحة، وقد يحتاج إلى تعديل لاحقًا.',
+        },
+        {
+          title: 'هل يعمل هذا مع تطبيق محادثة DeepSeek؟',
+          content: 'لا. هذه الصفحة عن DeepSeek Harness، منصة الوكلاء مفتوحة المصدر. لم نجد في توثيق DeepSeek طريقة لإضافة خادم MCP مخصّص إلى تطبيق المحادثة على chat.deepseek.com ولا إلى تطبيقات الجوال.',
+        },
+        {
+          title: 'كيف أُبقي تدوين بين مرات التشغيل؟',
+          content: 'ادمج التعديل في ‎$DSH_HOME/cordis.patch.yml ليكون في كل ملفات التعريف، أو في ‎$DSH_HOME/profiles/<name>/cordis.patch.yml لملف تعريف واحد.',
+        },
+      ],
+    },
     'claude-code': {
       title: 'Claude Code MCP: جدولة منشورات لينكدإن | تدوين',
       description: 'اربط تدوين بـClaude Code بأمر واحد، بتسجيل الدخول أو بمفتاح برمجي، وجدول منشورات لينكدإن من الطرفية: سجل التغييرات والإطلاقات وملاحظات الإصدار.',

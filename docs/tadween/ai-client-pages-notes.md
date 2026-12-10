@@ -1,4 +1,27 @@
 # AI client pages: study notes and client decisions
+## Update 2026-12-10: every tool listed, in three tiers
+
+The owner chose to list every AI tool, with a page each in English and Arabic. A page may claim only what the tool's vendor documents today. All 24 tools are in `apps/landing/src/lib/aiClients.ts`; each vendor's docs were read again on 2026-12-10 (`CLIENTS_CHECKED`), and every claim cites a vendor line of 25 words or fewer.
+
+**Tiers**
+- **documented** (17): the vendor documents adding your own remote MCP server. Full page with steps. ChatGPT, Codex, Claude, Claude Cowork, Claude Code, Cursor, GitHub Copilot in VS Code, Gemini (the app), Grok Build, Grok Bot, OpenClaw, Hermes Agent, Paperclip, Kimi Code, DeepSeek Harness, Rakazo, Perplexity (which covers Perplexity Computer).
+- **vague** (6): custom servers are mentioned, but not exactly how. Status page: what the vendor says and doesn't, quoted and dated, then the nearest documented route. OpenAI dots, Claude Duet, NanoClaw, Muse, Manus, n8n. Manus and n8n do document a route to the public REST API (an `api` method); only their MCP route is unclear.
+- **none** (1): only apps from the vendor's own catalog. Status page that says so. Cue.
+
+**Stage 1 (built):** the data for all 24, the menu, footer and home page links, the status page template, and six pages: `/chatgpt`, `/claude`, `/cursor`, `/claude-code` (documented), `/openai-dots` (vague) and `/cue` (none). The other 18 are in `MORE_AI_CLIENTS`: they link to `/ai-agent#clients`, and their URLs redirect there (308) until their copy is written.
+
+**Changes since 2026-10-10**
+- **ChatGPT:** no Developer mode any more. A custom MCP server is added from Plugins (plus button → Add custom MCP server → OAuth → Create as a plugin). OpenAI's help center names Business and Enterprise/Edu, on the web, and says nothing about Free, Go, Plus or Pro; the old "beta" and "Pro is read-only" lines are gone.
+- **Claude:** nine documented steps (Sign-in method → OAuth → Automatic registration (DCR)); custom connectors now also take an API key (Send as → Authorization: Bearer); the Ultra plan is listed.
+- **Cursor:** its own site now calls the app Grok Build, and the docs moved to docs.grok.com. The config file (`~/.cursor/mcp.json`) and the steps are unchanged, so the page keeps the name. The "Output panel → MCP Logs" tip was dropped: it wasn't re-read in December. Open question for the owner: keep both a Cursor page and a Grok Build page, or one.
+- **Claude Code:** unchanged (`claude mcp add --transport http`, `/mcp` → Authenticate, `--header` for a key); `claude mcp login <name>` is now documented as the sign-in from the shell.
+- **n8n:** still only an "SSE Endpoint" in the MCP Client Tool docs, so the home page card now shows the documented route: Schedule Trigger → HTTP Request → `POST /public/v1/posts`.
+- **Home page "Also works with":** derived from the documented tier. Windsurf (renamed) and Gemini CLI (closed to individuals) are no longer named.
+- **Grok Bot, Gemini (the app), Kimi Code, OpenClaw, DeepSeek Harness:** now documented by their vendors; pages come in stage 2.
+- **Muse:** vague by a judgement call (Meta documents custom connectors built in chat, but never names MCP); it could be `none`.
+- **Logos:** Simple Icons 16.40.0 (CC0), coloured with the brand's hex like the existing ones: `claude-code`, `kimi`, `deepseek`, `perplexity`. Simple Icons has no VS Code or OpenAI mark at that version, so VS Code uses the existing Octicons Copilot mark and OpenAI tools the existing ChatGPT mark; tools without an openly licensed mark show their initial.
+
+The sections below are the October study and decisions, kept for reference; where they differ, this section wins.
 
 Update (landing trim): only ChatGPT, Claude and Cursor keep a page. The other clients below are named on `/ai-agent` under "Also works with" (`MORE_AI_CLIENTS` in `apps/landing/src/lib/aiClients.ts`), and their old URLs redirect (308) to `/ai-agent#clients` (`apps/landing/src/lib/redirects.ts`). Their doc checks stay here for when a page comes back.
 

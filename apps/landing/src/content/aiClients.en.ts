@@ -1,10 +1,12 @@
 import type { AiClientsDict } from './types';
 
-// English copy for the AI client pages (/chatgpt, /claude, /cursor). The steps, snippets and
-// vendor docs are in lib/aiClients.ts; each method's `steps` here has one line per step there,
-// in the same order. Every step restates the vendor's current documentation and the steps in
-// Settings → API & MCP. What the clients can do is the agent page's list, which follows the
-// MCP tools the backend registers. Client names are their owners' trademarks, written as text.
+// English copy for the AI client pages (/chatgpt, /claude-code, /cue and the rest). The steps,
+// snippets and vendor docs are in lib/aiClients.ts; each method's `steps` here has one line per
+// step there, in the same order. Every step restates the vendor's current documentation.
+// `items` are the documented clients' pages; `status` the pages of clients whose vendors
+// document no way to add Tadween, which say only what those vendors' pages say. What the
+// clients can do is the agent page's list, which follows the MCP tools the backend registers.
+// Client names are their owners' trademarks, written as text.
 export const aiClientsEn: AiClientsDict = {
   page: {
     eyebrow: '{name} + Tadween',
@@ -72,7 +74,7 @@ export const aiClientsEn: AiClientsDict = {
     relatedTitle: 'More AI tools for Tadween',
     allClients: 'See every AI tool',
     relatedLabel: 'Related:',
-    updated: 'Steps last checked against the vendor’s documentation on 10 October 2026.',
+    updated: 'Steps last checked against the vendor’s documentation on {date}.',
     ctaTitle: 'Let {name} plan your social week',
     ctaBody: 'Start for free, connect your accounts, then connect {name} and ask.',
     sharedFaq: [
@@ -102,29 +104,55 @@ export const aiClientsEn: AiClientsDict = {
       },
     ],
   },
-  kinds: { assistant: 'Chat assistants', coding: 'Coding agents and editors' },
+  statusPage: {
+    eyebrow: '{name} and Tadween',
+    start: 'Start for free',
+    standLink: 'See where things stand',
+    smallPrintLink: 'Every AI tool Tadween lists',
+    smallPrint: 'Tadween is a social media scheduler for Facebook, Instagram, LinkedIn, Threads and YouTube, with an MCP server for AI tools. This page says only what the vendor’s own documentation says about {name}, as read on {date}.',
+    tiers: { vague: 'Steps not documented', none: 'No documented way' },
+    standTitle: 'Where things stand',
+    standSub: 'What the vendor’s own documentation says about adding Tadween to {name}, and what it leaves out, as read on {date}.',
+    documentedTitle: 'What is documented',
+    missingTitle: 'What isn’t',
+    quotesTitle: 'In the vendor’s own words',
+    checked: 'Vendor documentation read on {date}.',
+    todayTitle: 'What you can do today',
+    methodTitle: 'The documented route',
+    siblingTitle: 'The closest documented tool: {name}',
+    addressTitle: 'Tadween’s MCP address',
+    addressBody: 'Any tool whose vendor documents adding a remote MCP server over HTTP can use this address and sign in to Tadween. The AI agent page has the general steps.',
+    addressLabel: 'MCP server URL',
+    addressLink: 'How to connect',
+    ctaTitle: 'Plan your social week in Tadween',
+    ctaBody: 'Start for free, connect your accounts, and schedule with the agent inside Tadween or an AI tool that documents a way in.',
+  },
+  kinds: { assistant: 'Chat assistants', coding: 'Coding agents and editors', agent: 'Agents' },
   items: {
     chatgpt: {
       title: 'ChatGPT MCP: schedule social posts from ChatGPT | Tadween',
-      description: 'Add Tadween to ChatGPT as a custom MCP app, sign in, and ask ChatGPT to write and schedule your social posts. Steps, plans and example prompts.',
+      description: 'Add Tadween to ChatGPT as a custom MCP server from Plugins, sign in, and ask ChatGPT to write and schedule your social posts. Steps, plans and example prompts.',
       h1: 'Schedule social posts with ChatGPT',
-      bullets: ['A custom MCP app in ChatGPT on the web', 'Draft, check and schedule social posts by asking', 'Scheduling needs ChatGPT Business, Enterprise or Edu'],
-      blurb: 'Custom MCP app, sign in with Tadween',
+      bullets: ['A custom MCP server, added from Plugins in ChatGPT on the web', 'Draft, check and schedule social posts by asking', 'OpenAI documents it for ChatGPT Business, Enterprise and Edu'],
+      blurb: 'Custom MCP server from Plugins, sign in with Tadween',
       methods: {
         oauth: {
           label: 'Sign in (OAuth)',
-          how: 'A custom app in ChatGPT on the web',
+          how: 'A custom MCP server in ChatGPT on the web',
           steps: [
-            'In ChatGPT on the web, open Settings → Apps → Advanced settings and turn on Developer mode. On Business only an admin or owner can do this; on Enterprise and Edu an admin can give you access.',
-            'In Settings → Apps click Create. Name it Tadween, choose OAuth for authentication and paste the MCP server URL above.',
-            'Click Scan Tools, sign in to Tadween in the window that opens and approve, then click Create.',
-            'In a new chat, pick Tadween from the tools menu, or mention it with @.',
+            'In ChatGPT on the web, go to Plugins (chatgpt.com/plugins).',
+            'Select the plus button, then Add custom MCP server.',
+            'Enter a name, for example Tadween, and optionally a description. Under Connection, enter the Server URL above.',
+            'For authentication, choose OAuth. ChatGPT registers itself with Tadween (dynamic client registration).',
+            'Review the risk warning and select I understand and want to continue.',
+            'Select Create as a plugin, then review the tools ChatGPT discovered.',
+            'Install the plugin. In a new conversation, type @, select the plugin, and sign in to Tadween when ChatGPT asks.',
           ],
         },
       },
       connect: {
-        title: 'Create a Tadween app in ChatGPT',
-        body: 'Turn on Developer mode, create an app in ChatGPT’s settings with this address and OAuth, then sign in to Tadween when ChatGPT asks.',
+        title: 'Add Tadween from Plugins in ChatGPT',
+        body: 'In Plugins, add a custom MCP server with this address and OAuth, create it as a plugin, then sign in to Tadween when ChatGPT asks.',
       },
       demo: {
         lang: 'en',
@@ -143,14 +171,13 @@ export const aiClientsEn: AiClientsDict = {
       },
       alsoTry: ['List my Tadween channels', 'Save a draft for Thursday', 'Turn this article into a post'],
       compare: {
-        title: 'Which ChatGPT plans can schedule with Tadween?',
-        sub: 'Listing your channels and posts only reads. Scheduling is a write action, and OpenAI allows those in custom MCP apps on some plans only.',
-        head: ['ChatGPT plan', 'Custom MCP apps', 'Schedule posts (write actions)'],
+        title: 'Which ChatGPT plans can add Tadween?',
+        sub: 'OpenAI’s help center names the plans where custom MCP servers are available, and who in a workspace can add one.',
+        head: ['ChatGPT plan', 'Custom MCP servers', 'Who can add Tadween'],
         rows: [
-          ['Business', 'Yes. Only an admin or owner can turn on Developer mode', 'Yes, in beta'],
-          ['Enterprise and Edu', 'Yes. An admin can give you access', 'Yes, in beta'],
-          ['Pro', 'Yes', 'Not yet: read only, so it lists channels and posts'],
-          ['Other plans', 'Not listed for custom MCP apps', 'No'],
+          ['Business', 'Yes, on ChatGPT web', 'Workspace admins and owners'],
+          ['Enterprise and Edu', 'Yes, on ChatGPT web', 'Admins and owners, and members an admin gives the “Create plugins with MCPs” permission (off by default on Enterprise)'],
+          ['Free, Go, Plus and Pro', 'OpenAI’s help center doesn’t say', 'Not documented'],
         ],
         note: 'From OpenAI’s help center, linked above. Plans change, so check it for the current list.',
       },
@@ -161,39 +188,40 @@ export const aiClientsEn: AiClientsDict = {
         { tag: 'In Arabic', nets: ['facebook'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست فيسبوك عن الويبينار بتاعنا وجدوله يوم الحد الساعة ١٠ الصبح.', lang: 'ar' },
       ],
       versus: {
-        title: 'ChatGPT or Codex: which is this page for?',
-        sub: 'No. Both are OpenAI products and both can connect to Tadween. This page is for ChatGPT, the chat assistant.',
+        title: 'ChatGPT, Codex or a dot: which is this page for?',
+        sub: 'All three are OpenAI products. This page is for ChatGPT, the chat assistant.',
         items: [
-          { name: 'ChatGPT', body: 'OpenAI’s chat assistant on chatgpt.com. Add Tadween as a custom MCP app with sign-in, and ask in the chat.', href: 'self' },
+          { name: 'ChatGPT', body: 'OpenAI’s chat assistant on chatgpt.com. Add Tadween as a custom MCP server from Plugins, sign in, and ask in the chat.', href: 'self' },
           { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and your editor. It connects to Tadween as a remote MCP server, with sign-in or an API key.', href: 'agent' },
-          { name: 'Claude', body: 'Anthropic’s chat assistant. Tadween connects to it as a custom connector, on the Free, Pro, Max, Team and Enterprise plans.', href: 'claude' },
+          { name: 'OpenAI dots', body: 'OpenAI’s always-on agent inside ChatGPT. A dot uses the plugins on your account, but OpenAI doesn’t say whether a custom MCP plugin counts.', href: 'openai-dots' },
         ],
       },
       notes: [
-        'Scheduling is a write action. OpenAI’s help center says full MCP support, including write actions, is in beta on ChatGPT Business, Enterprise and Edu. On Pro, custom MCP apps can only read for now: ChatGPT can list your channels and posts but not schedule. Other plans aren’t listed for custom MCP apps.',
-        'Custom MCP apps work in ChatGPT on the web, not in the mobile apps. ChatGPT may ask you to confirm before it schedules.',
+        'OpenAI’s help center says custom MCP server connections are available for ChatGPT Business and Enterprise/Edu, on ChatGPT web. It doesn’t say whether Free, Go, Plus or Pro accounts can add one.',
+        'On Business, only workspace admins and owners can create a custom MCP plugin. On Enterprise and Edu, an admin can also give members the “Create plugins with MCPs” permission.',
+        'Adding the server is web only. By default ChatGPT asks you to confirm write actions, such as scheduling.',
       ],
       trouble: [
-        'ChatGPT lists your posts but won’t schedule: your plan may be read only. Write actions need Business, Enterprise or Edu.',
-        'Tadween isn’t in the chat: pick it from the tools menu, or mention it with @.',
-        'The app won’t save: check that Developer mode is on, that you chose OAuth, and that you signed in to Tadween.',
+        'There is no Add custom MCP server option: your plan or your role in the workspace may not allow it. OpenAI documents it for Business, Enterprise and Edu, on the web.',
+        'Tadween isn’t in the chat: type @ and select the plugin.',
+        'The plugin won’t connect: check that you chose OAuth and used the address that ends in /mcp-oauth-dynamic. ChatGPT can’t send an API key.',
       ],
       faq: [
         {
           title: 'How do I connect Tadween to ChatGPT?',
-          content: 'In ChatGPT on the web, turn on Developer mode under Settings → Apps → Advanced settings. Then click Create in Settings → Apps, name it Tadween, choose OAuth, paste {api}/mcp-oauth-dynamic, click Scan Tools and sign in to Tadween.',
+          content: 'In ChatGPT on the web, go to Plugins, select the plus button, then Add custom MCP server. Name it Tadween, enter {api}/mcp-oauth-dynamic as the Server URL, choose OAuth, and select Create as a plugin. Install it, then sign in to Tadween when ChatGPT asks.',
         },
         {
-          title: 'Which ChatGPT plan can schedule posts in Tadween?',
-          content: 'OpenAI lists full MCP support, with write actions such as scheduling, on Business, Enterprise and Edu, in beta. Pro can connect custom MCP apps with read access only, so ChatGPT can show your calendar but not add to it. Check OpenAI’s help center, linked above, for the current list.',
+          title: 'Which ChatGPT plans can add Tadween?',
+          content: 'OpenAI’s help center says custom MCP server connections are available for ChatGPT Business and Enterprise/Edu, on ChatGPT web. It doesn’t say whether Free, Go, Plus or Pro can add one, so check the help center, linked above, for the current list.',
         },
         {
           title: 'Do I need an API key for ChatGPT?',
-          content: 'No. Tadween’s ChatGPT setup signs in with OAuth: you sign in to Tadween in a window and approve it. There is no key to paste.',
+          content: 'No. ChatGPT’s options are OAuth or no authentication, and OpenAI says it can’t present custom API keys. You sign in to Tadween in a window and approve it.',
         },
         {
           title: 'How is ChatGPT different from Codex?',
-          content: 'No. ChatGPT is the chat assistant; Codex is OpenAI’s coding agent for the terminal and your editor. Both can connect to Tadween, and Codex can also use an API key.',
+          content: 'ChatGPT is the chat assistant; Codex is OpenAI’s coding agent for the terminal and your editor. Both can connect to Tadween, and Codex can also use an API key.',
         },
       ],
     },
@@ -201,24 +229,42 @@ export const aiClientsEn: AiClientsDict = {
       title: 'Claude MCP connector: schedule social posts | Tadween',
       description: 'Add Tadween to Claude as a custom connector on the web or desktop, sign in, and ask Claude to write and schedule social posts. Steps and example prompts.',
       h1: 'Schedule social posts with Claude',
-      bullets: ['A custom connector on claude.ai and Claude Desktop', 'Plan, write and schedule social posts by asking', 'Sign in with Tadween: no API key to paste'],
+      bullets: ['A custom connector on claude.ai and Claude Desktop', 'Plan, write and schedule social posts by asking', 'Sign in with Tadween, or use an API key'],
       blurb: 'Custom connector on the web and desktop',
       methods: {
         oauth: {
           label: 'Sign in (OAuth)',
           how: 'A custom connector, on the web or desktop',
           steps: [
-            'In Claude, open Customize → Connectors. On Team and Enterprise plans an owner adds it once under Organization settings → Connectors, and each member then clicks Connect.',
-            'Click + Add, then Add custom connector. Name it Tadween, paste the remote MCP server URL above and click Continue.',
-            'Review the authentication settings Claude detected and click Continue.',
-            'Keep Sign in now, choose Register automatically as the OAuth client and click Add. Sign in to Tadween in the window that opens and approve your workspace.',
-            'In a chat, click + → Connectors and turn Tadween on.',
+            'Go to Customize → Connectors (claude.ai/customize/connectors), on the web or in Claude Desktop.',
+            'Click + Add, then Add custom connector.',
+            'Enter the remote MCP server URL above, then click Continue.',
+            'Check the name Claude filled in, for example Tadween.',
+            'Under Sign-in method, choose OAuth.',
+            'For how Claude identifies itself, choose Automatic registration (DCR). Some dialogs call it Register automatically.',
+            'Click Add.',
+            'If the connector shows Connect, click it and sign in to Tadween.',
+            'In a chat, click + then Connectors, and turn Tadween on for that conversation.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'The same connector, with your key',
+          steps: [
+            'Go to Customize → Connectors (claude.ai/customize/connectors), on the web or in Claude Desktop.',
+            'Click + Add, then Add custom connector.',
+            'Enter this remote MCP server URL, then click Continue:',
+            'Check the name Claude filled in, for example Tadween.',
+            'Under Sign-in method, choose API key.',
+            'Paste your Tadween API key (Settings, API & MCP). Under Send as, choose Authorization: Bearer. Claude adds “Bearer” for you, so enter the key alone:',
+            'Click Add.',
+            'In a chat, click + then Connectors, and turn Tadween on for that conversation.',
           ],
         },
       },
       connect: {
         title: 'Paste one address into Claude',
-        body: 'Paste this address in Claude under Customize → Connectors → Add custom connector, then sign in to Tadween when Claude asks.',
+        body: 'Paste this address in Claude under Customize → Connectors → Add custom connector, choose OAuth, then sign in to Tadween when Claude asks.',
       },
       demo: {
         lang: 'en',
@@ -242,14 +288,15 @@ export const aiClientsEn: AiClientsDict = {
       alsoTry: ['List my Tadween channels', 'Plan next week on Instagram', 'Save it as a draft instead'],
       compare: {
         title: 'Which Claude plans can add Tadween?',
-        sub: 'Tadween connects to Claude as a custom connector. Free, Pro, Max, Team and Enterprise can all add one; who adds it depends on the plan.',
+        sub: 'Tadween connects to Claude as a custom connector. Free, Pro, Max, Ultra, Team and Enterprise can all add one; who adds it depends on the plan.',
         head: ['Claude plan', 'Custom connectors', 'Who adds Tadween'],
         rows: [
           ['Free', 'Yes, one custom connector', 'You, under Customize → Connectors'],
-          ['Pro and Max', 'Yes', 'You, under Customize → Connectors'],
-          ['Team and Enterprise', 'Yes', 'An owner, under Organization settings → Connectors; then each member clicks Connect'],
+          ['Pro, Max and Ultra', 'Yes', 'You, under Customize → Connectors'],
+          ['Team', 'Yes', 'An owner or primary owner, under Organization settings → Connectors; then each member clicks Connect'],
+          ['Enterprise', 'Yes', 'An owner, a primary owner or a custom role that manages Libraries, under Organization settings → Connectors; then each member clicks Connect'],
         ],
-        note: 'Claude connects from Anthropic’s servers, so a connector you add works on claude.ai and Claude Desktop, and in Cowork where your plan includes it. Claude’s help center, linked above, has the current plans.',
+        note: 'Claude connects from Anthropic’s servers, not from your computer, so a connector you add works on claude.ai and Claude Desktop, and in Cowork where your plan includes it. Claude’s help center, linked above, has the current plans.',
       },
       prompts: [
         { tag: 'Plan a week', nets: ['facebook', 'instagram', 'linkedin'], title: 'Plan your social week', text: 'Plan three posts for next week from these notes, one each on Facebook, Instagram and LinkedIn, and schedule them Monday, Wednesday and Friday at 8:30.', lang: 'en' },
@@ -262,35 +309,139 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'They are three Anthropic products, and each can connect to Tadween. This page is for Claude, the chat assistant.',
         items: [
           { name: 'Claude', body: 'The chat assistant on claude.ai and Claude Desktop. Add Tadween as a custom connector and ask in the chat. No terminal and no key.', href: 'self' },
-          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'agent' },
-          { name: 'Cowork', body: 'Claude Desktop working through tasks with your files. Once you add Tadween in Claude, the same connector is available in Cowork.', href: 'agent' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+          { name: 'Cowork', body: 'Claude’s workspace for multi-step tasks, on the web, desktop and mobile. Once you add Tadween in Claude, the same connector is available in Cowork.', href: 'agent' },
         ],
       },
       notes: [
-        'Custom connectors work on Claude’s Free, Pro, Max, Team and Enterprise plans. The Free plan allows one custom connector.',
+        'Custom connectors work on Claude’s Free, Pro, Max, Ultra, Team and Enterprise plans. The Free plan allows one custom connector.',
         'Claude connects from Anthropic’s servers, so the same connector works on claude.ai and Claude Desktop, and in Cowork where your plan includes it.',
+        'You can’t edit a custom connector’s address or credentials. To change them, remove it and add it again.',
       ],
       trouble: [
         'Claude sees no channels: connect your social accounts in Tadween first, then ask Claude to list your channels.',
         'Tadween isn’t in the chat: click + → Connectors and turn Tadween on for this chat.',
-        'Claude asks you to sign in again: connect it from Customize → Connectors and approve your workspace once more.',
+        'Claude asks you to sign in again: open Customize → Connectors, click Connect on Tadween and approve your workspace once more.',
       ],
       faq: [
         {
           title: 'How do I connect Tadween to Claude?',
-          content: 'In Claude, open Customize → Connectors, click + Add, then Add custom connector. Name it Tadween, paste {api}/mcp-oauth-dynamic, choose Register automatically as the OAuth client, and sign in to Tadween to approve your workspace.',
+          content: 'In Claude, go to Customize → Connectors, click + Add, then Add custom connector. Enter {api}/mcp-oauth-dynamic and click Continue, choose OAuth as the sign-in method and Automatic registration (DCR), click Add, and sign in to Tadween to approve your workspace.',
         },
         {
           title: 'Do I need an API key for Claude?',
-          content: 'No. Claude connects with OAuth: you sign in to Tadween in a window and approve it. There is nothing to paste but the URL.',
+          content: 'Not with sign-in: you sign in to Tadween in a window and approve it. Claude’s custom connectors also take an API key, with {api}/mcp as the address and Authorization: Bearer as the way to send it. On a Team or Enterprise plan everyone who uses that connector shares the one key, so sign-in is the better choice there.',
         },
         {
           title: 'Which OAuth client option should I pick?',
-          content: 'Choose Register automatically. Tadween supports dynamic client registration, so Claude registers itself the first time it connects.',
+          content: 'Choose Automatic registration (DCR), which some dialogs call Register automatically. Tadween supports dynamic client registration, so Claude registers itself the first time it connects.',
         },
         {
           title: 'What’s the difference between Claude, Claude Code and Cowork?',
-          content: 'Claude is the chat assistant on the web and desktop. Cowork is Claude Desktop working on tasks with your files, and it can use the same connector. Claude Code is the coding agent in your terminal, with its own one-line setup.',
+          content: 'Claude is the chat assistant on the web, desktop and mobile. Cowork is Claude’s workspace for multi-step tasks, and it can use the same connector. Claude Code is the coding agent in your terminal, with its own one-line setup.',
+        },
+      ],
+    },
+    'claude-code': {
+      title: 'Claude Code MCP: schedule LinkedIn posts | Tadween',
+      description: 'Connect Tadween to Claude Code with one command, sign in or use an API key, and schedule LinkedIn posts from your terminal: changelogs, launches, release notes.',
+      h1: 'Schedule LinkedIn and social posts with Claude Code',
+      bullets: ['One command adds Tadween to Claude Code', 'Sign in from /mcp, or pass an API key in a header', 'Turn a changelog, a README or a release into posts without leaving the terminal'],
+      blurb: 'One command in the terminal',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Add the server, then sign in',
+          steps: [
+            'Run the command above in a terminal. Add --scope user to use Tadween in every project.',
+            'Start Claude Code and type /mcp to open the MCP panel.',
+            'Select tadween from the list, press Enter, and choose Authenticate. Your browser opens; sign in to Tadween and approve access.',
+            'Or sign in from your shell instead of the /mcp panel: run claude mcp login tadween.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'Add the server with your key',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP) and run this in a terminal, with the key in place of <your-api-key>:',
+            'Start Claude Code and type /mcp to check that tadween is connected.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween with one command',
+        body: 'Run this in a terminal. Then start Claude Code, type /mcp and choose Authenticate to sign in to Tadween.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Read CHANGELOG.md, write a LinkedIn post about v2.4 for the Rakeeza page and schedule it for tomorrow at 9:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Rakeeza on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for tomorrow at 09:00. It covers the three biggest changes in 2.4.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'Rakeeza 2.4 is out: bilingual exports…', when: 'Sat 09:00' }],
+      },
+      ask: {
+        prompt: 'Write a LinkedIn post from the last five commits and save it as a draft.',
+        reply: 'Saved as a draft on your LinkedIn page. It’s on your Tadween calendar to review.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled this week?', 'Turn README.md into a launch post'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools. Sign-in leaves no key to store; a key suits scripts and CI, where no browser can open.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you run', 'claude mcp add, then Authenticate from /mcp, or claude mcp login tadween', 'claude mcp add with an Authorization header'],
+          ['Where the secret lives', 'There is no key: you approve Claude Code in a Tadween window', 'In the header you pass on the command line'],
+          ['How to switch it off', 'Revoke Claude Code under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'A claude -p run has no /mcp panel, so sign in first, in an interactive session or with claude mcp login tadween.',
+      },
+      prompts: [
+        { tag: 'From commits', nets: ['linkedin'], title: 'Turn commits into a post', text: 'Write a LinkedIn post from the last five commits and save it as a draft.', lang: 'en' },
+        { tag: 'Launch', nets: ['linkedin-page', 'threads'], title: 'Turn a README into a launch post', text: 'Turn README.md into a launch post for our LinkedIn page and a short one for Threads, both tomorrow at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page'], title: 'See what is scheduled', text: 'What is scheduled on our LinkedIn page this week?', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اقرا CHANGELOG.md واكتب بوست لينكدإن بالعربي عن الإصدار الجديد.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Claude Code, Claude or Cursor?',
+        sub: 'Claude Code and Claude are both from Anthropic. This page is for Claude Code, the coding agent in your terminal.',
+        items: [
+          { name: 'Claude Code', body: 'Anthropic’s coding agent that runs in the terminal. One command adds Tadween, with sign-in or an API key.', href: 'self' },
+          { name: 'Claude', body: 'The chat assistant on claude.ai and Claude Desktop. Add Tadween there as a custom connector and ask in the chat.', href: 'claude' },
+          { name: 'Cursor', body: 'An AI code editor. Add Tadween to mcp.json and ask its agent from the editor, with sign-in or an API key.', href: 'cursor' },
+        ],
+      },
+      notes: [
+        'Claude Code needs a Pro, Max, Ultra, Team, Enterprise or Console account. The free claude.ai plan doesn’t include it.',
+        'By default claude mcp add saves the server for you, in the current project. Add --scope user to use Tadween in every project.',
+        'An organization’s managed MCP policy can block a server you add.',
+        'Keep the key out of shared scripts and repositories. Use the sign-in method on shared machines.',
+      ],
+      trouble: [
+        'tadween isn’t connected: type /mcp, select tadween and choose Authenticate, or run claude mcp login tadween.',
+        'With a key: check that the key has no extra spaces and wasn’t rotated.',
+        'Claude Code sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Claude Code?',
+          content: 'Run claude mcp add --transport http tadween {api}/mcp-oauth-dynamic in a terminal. Start Claude Code, type /mcp, select tadween and choose Authenticate, then sign in to Tadween in your browser.',
+        },
+        {
+          title: 'Sign in or API key: which should I use?',
+          content: 'Sign in is simpler and there is no key to store. Use the API key for scripts and CI, where no browser can open; keep it in a secret, never in a URL.',
+        },
+        {
+          title: 'Can I use it in every project?',
+          content: 'Yes. Add --scope user to the claude mcp add command and Tadween is available in all your projects.',
+        },
+        {
+          title: 'The tools don’t show up. What should I check?',
+          content: 'Type /mcp in Claude Code and check that tadween is connected. If it isn’t, choose Authenticate again, or check that the key has no extra spaces and wasn’t rotated.',
         },
       ],
     },
@@ -305,24 +456,25 @@ export const aiClientsEn: AiClientsDict = {
           label: 'Sign in (OAuth)',
           how: 'Add the server, then log in',
           steps: [
-            'Add the block above to ~/.cursor/mcp.json (or to .cursor/mcp.json in one project) and save.',
-            'Open Customize in Cursor’s sidebar and check that tadween is on. When Cursor asks you to sign in, sign in to Tadween in the browser and approve.',
-            'In the agent chat, ask “List my Tadween channels” to check the connection.',
+            'Open ~/.cursor/mcp.json in your home folder (create it if it doesn’t exist) and add the block above. For one project only, use .cursor/mcp.json in that project.',
+            'Save the file and restart the app.',
+            'The app signs in with OAuth. Finish the sign-in to Tadween in your browser when it asks.',
+            'Check the server under Customize → MCPs in the sidebar, where you can also turn it on or off.',
           ],
         },
         key: {
           label: 'API key',
           how: 'A key read from your environment',
           steps: [
-            'Copy your key from Tadween (Settings, API & MCP) and put it in an environment variable, in your shell profile:',
-            'Add this to ~/.cursor/mcp.json and save. Cursor reads the key from the variable, so it is never written in the file:',
-            'Restart Cursor, then open Customize in the sidebar and check that tadween is on.',
+            'Copy your key from Tadween (Settings, API & MCP) and set TADWEEN_API_KEY in your shell profile, so the app can read it:',
+            'Add this to ~/.cursor/mcp.json. Cursor reads the key from the variable, so it is never written in the file:',
+            'Save the file and restart the app, then check the server under Customize → MCPs.',
           ],
         },
       },
       connect: {
         title: 'Add Tadween to mcp.json',
-        body: 'Paste this into Cursor’s mcp.json and save. Cursor asks you to sign in to Tadween the first time it connects.',
+        body: 'Paste this into ~/.cursor/mcp.json, save and restart the app. It asks you to sign in to Tadween in your browser.',
       },
       demo: {
         lang: 'en',
@@ -363,20 +515,24 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'All three are coding agents that can post to Tadween while you work. This page is for Cursor, the editor.',
         items: [
           { name: 'Cursor', body: 'An AI code editor. Add Tadween to mcp.json and ask its agent from the editor, with sign-in or an API key.', href: 'self' },
-          { name: 'Claude Code', body: 'Anthropic’s agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'agent' },
+          { name: 'Claude Code', body: 'Anthropic’s agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
           { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and editor. It connects as a remote MCP server, with sign-in or a key.', href: 'agent' },
         ],
       },
-      notes: ['On Enterprise, an admin may limit which MCP servers Cursor can use.'],
+      notes: [
+        'Cursor’s own site now calls the app Grok Build. These steps are unchanged, and the file is still ~/.cursor/mcp.json.',
+        'On Enterprise, an admin can limit which MCP servers run, with an allowlist.',
+        'Cloud agents don’t read ~/.cursor/mcp.json. They use the servers set up in the web app and for your team.',
+      ],
       trouble: [
-        'The tools don’t show up: open the Output panel, pick MCP Logs and check that the address is exact.',
-        'With a key: check that TADWEEN_API_KEY is set where Cursor starts and that the key wasn’t rotated, then restart Cursor.',
-        'Tadween is off: open Customize in the sidebar and turn tadween on.',
+        'The server doesn’t appear: save the file, restart the app and look under Customize → MCPs.',
+        'With a key: TADWEEN_API_KEY must be set where the app starts. Restart the app after you edit your shell profile, and check that the key wasn’t rotated.',
+        'Tadween is off: open Customize → MCPs in the sidebar and turn tadween on.',
       ],
       faq: [
         {
           title: 'How do I connect Tadween to Cursor?',
-          content: 'Add a tadween server with the address {api}/mcp-oauth-dynamic to ~/.cursor/mcp.json and save. Open Customize in Cursor’s sidebar, check that tadween is on, and sign in to Tadween when Cursor asks.',
+          content: 'Add a tadween server with the address {api}/mcp-oauth-dynamic to ~/.cursor/mcp.json, save and restart the app. Finish the sign-in to Tadween in your browser when it asks, then check the server under Customize → MCPs.',
         },
         {
           title: 'Global or per-project config?',
@@ -388,7 +544,102 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'The tools don’t show up. What should I check?',
-          content: 'Open the Output panel and pick MCP Logs. Check that the address is exact, that TADWEEN_API_KEY is set where Cursor starts, and that the key wasn’t rotated. Then restart Cursor.',
+          content: 'Check that the address is exact, save the file and restart the app, then look under Customize → MCPs. With a key, TADWEEN_API_KEY must be set where the app starts, and the key must not have been rotated.',
+        },
+      ],
+    },
+  },
+  status: {
+    'openai-dots': {
+      title: 'OpenAI dots and Tadween: what OpenAI documents today | Tadween',
+      description: 'Can an OpenAI dot schedule posts through Tadween? OpenAI documents custom MCP servers for ChatGPT, not for dots. What its docs say, and what works today.',
+      h1: 'OpenAI dots and Tadween',
+      bullets: ['A dot uses the plugins installed on your ChatGPT account', 'OpenAI doesn’t say whether a custom MCP plugin is one of them', 'ChatGPT itself has documented steps for Tadween'],
+      blurb: 'What OpenAI documents, and what it doesn’t',
+      stand: {
+        summary: 'OpenAI documents adding your own MCP server to ChatGPT, where it becomes a plugin. It doesn’t say whether a dot can use a plugin made that way, so this page can’t tell you that Tadween works inside a dot.',
+        documented: [
+          'You can add a custom MCP server in ChatGPT. It becomes a plugin, in your personal plugins or in your workspace.',
+          'A dot can use supported plugins that are installed and enabled for your account.',
+          'A dot’s Plugins screen uses the shared ChatGPT settings.',
+        ],
+        missing: [
+          'Whether a custom MCP plugin, one that isn’t in OpenAI’s directory, counts as a supported plugin for a dot.',
+          'Which apps a dot can use: OpenAI says the available apps may differ.',
+          'Any steps for adding an MCP server to a dot itself.',
+        ],
+      },
+      today: {
+        body: 'Nothing here is a claim about dots. These are the routes that are documented today.',
+        points: [
+          'Use ChatGPT. Adding Tadween there as a custom MCP server is documented, and the ChatGPT page has the steps. OpenAI documents it for Business, Enterprise and Edu, on the web.',
+          'Use the agent inside Tadween. It writes, schedules and lists posts, with nothing to connect.',
+          'Use another AI tool whose vendor documents adding a remote MCP server, with the address below.',
+        ],
+      },
+      methods: {},
+      faq: [
+        {
+          title: 'Can an OpenAI dot schedule posts in Tadween?',
+          content: 'OpenAI’s documentation doesn’t say. A dot can use supported plugins installed on your ChatGPT account, but no OpenAI page says whether a custom MCP plugin, which is how Tadween is added to ChatGPT, is one of them. So Tadween doesn’t list dots as a way to connect.',
+        },
+        {
+          title: 'What works today?',
+          content: 'ChatGPT. OpenAI documents adding a custom MCP server from Plugins on ChatGPT web, for Business, Enterprise and Edu, and the ChatGPT page has the steps. The agent inside Tadween needs no setup at all.',
+        },
+        {
+          title: 'Is there a Tadween plugin in OpenAI’s directory?',
+          content: 'No. Tadween isn’t listed in any AI app directory. Where a tool documents adding your own remote MCP server, you add Tadween yourself.',
+        },
+        {
+          title: 'Does my ChatGPT plan matter?',
+          content: 'OpenAI says access to dots depends on your plan, region and workspace settings. Separately, it documents adding a custom MCP server in ChatGPT for Business, Enterprise and Edu only. Neither page says a dot can use that server.',
+        },
+      ],
+    },
+    cue: {
+      title: 'Cue and Tadween: what Cue documents today | Tadween',
+      description: 'Cue connects only to the apps in its own catalog, and Tadween isn’t one of them. What Cue’s help center says, and how to schedule with AI in Tadween today.',
+      h1: 'Cue and Tadween',
+      bullets: ['Cue connects to the apps in its own catalog', 'Tadween isn’t listed there', 'Cue’s help center documents no way to add your own MCP server'],
+      blurb: 'Only apps from Cue’s own catalog',
+      stand: {
+        summary: 'Cue connects only to the apps in its own catalog. Tadween isn’t listed there, and Cue’s help center documents no way to add your own MCP server or API key. So there is no documented way to use Tadween from Cue.',
+        documented: [
+          'You connect an app from Apps in Cue, or from Explore apps on Cue Desktop, and complete that app’s authorization.',
+          'Cue is a personal AI agent app from Manus, and it uses the same account as Manus.',
+        ],
+        missing: [
+          'Adding your own MCP server by its address.',
+          'Saving a custom API key, or building a custom connector.',
+          'Whether the custom connectors Manus documents are available inside Cue.',
+        ],
+      },
+      today: {
+        body: 'There are no Cue steps to give. These are the routes that are documented today.',
+        points: [
+          'Use the agent inside Tadween. It writes, schedules and lists posts, with nothing to connect.',
+          'Use an AI tool whose vendor documents adding a remote MCP server, such as ChatGPT, Claude or Claude Code. Each has a page with the exact steps.',
+          'From your own code, call Tadween’s public API with the key from Settings, API & MCP.',
+        ],
+      },
+      methods: {},
+      faq: [
+        {
+          title: 'Can Cue schedule posts in Tadween?',
+          content: 'Not in a documented way. Cue’s help center covers connecting apps from its own catalog only, and Tadween isn’t in that catalog.',
+        },
+        {
+          title: 'Can I add Tadween’s MCP server to Cue myself?',
+          content: 'Cue’s help center has no article about adding your own MCP server, a custom API key or a custom connector. Without one, there are no steps to give.',
+        },
+        {
+          title: 'Is Cue the same as Manus?',
+          content: 'Cue is a personal AI agent app from Manus, and the two use the same account. Manus documents custom connectors; Cue’s help center doesn’t say they are available in Cue.',
+        },
+        {
+          title: 'How can I schedule with AI in Tadween today?',
+          content: 'Use the agent inside Tadween, or connect a tool whose vendor documents adding a remote MCP server. ChatGPT, Claude and Claude Code each have a page with the steps.',
         },
       ],
     },

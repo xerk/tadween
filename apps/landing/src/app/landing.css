@@ -311,7 +311,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 /* absolute, not fixed: the bar's backdrop-filter makes it the containing block */
 .pz-sheet { position: absolute; top: 100%; inset-inline: 0; height: calc(100dvh - var(--nav-h)); z-index: 39; overflow-y: auto; padding: 8px var(--gutter) 32px; background: var(--background); animation: pz-sheet-in var(--duration-base) var(--ease-out) both; }
 @keyframes pz-sheet-in { from { opacity: 0; transform: translateY(-6px); } }
-.pz-sheet > a { display: block; padding: 16px 4px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 17px; font-weight: 600; text-decoration: none; }
+.pz-sheet > a, .pz-sheet-group > a { display: block; padding: 16px 4px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 17px; font-weight: 600; text-decoration: none; }
 .pz-sheet-cta { display: grid; gap: 10px; margin-top: 24px; }
 .pz-sheet-cta .pz-btn { width: 100%; }
 .pz-sheet-theme { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 15px; font-weight: 500; }
@@ -583,6 +583,103 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-chat [data-step] { transition: opacity var(--duration-base) ease, transform var(--duration-spring) var(--ease-spring); transition-delay: var(--d, 0ms); }
 .motion-ready .pz-chat:not(.is-in) [data-step] { opacity: 0; transform: translateY(8px); }
 
+/* ── Power grid (home) ───────────────────────────────── */
+/* A card per way to schedule from outside the app: the tool's mark, "Via <tool>" and its
+   window. --brand is the tool's own colour (lib/aiClients.ts), the text colour when it has none
+   and Tadween's on its own card. It only ever shows as a soft tint behind the window and on
+   the mark, stronger in the dark theme so it still reads; text stays on the theme's colours. */
+.pz-power { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.pz-power > li { display: grid; min-width: 0; }
+.pz-power > li.is-wide { grid-column: 1 / -1; }
+.pz-pw { --brand: var(--foreground); --tint: 8%; --tint-low: 3%; --win-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent), 0 18px 32px -24px color-mix(in oklab, var(--brand) 55%, transparent); position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-sm); transition: box-shadow var(--duration-base) ease, transform var(--duration-base) var(--ease-out); }
+.pz-pw.is-own { --brand: var(--primary); }
+[data-theme='dark'] .pz-pw { --tint: 13%; --tint-low: 6%; }
+.pz-pw-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 26px 26px 22px; }
+.pz-pw-head > .pz-mark { border-radius: 12px; }
+.pz-pw-head > .pz-icon { margin-top: 4px; color: var(--muted-foreground); transition: color var(--duration-fast) ease; }
+.pz-pw-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in oklab, var(--brand) 12%, var(--card)); color: var(--brand); }
+.pz-pw-mark .pz-works-mark { width: 22px; height: 22px; }
+.pz-pw h3 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; }
+.pz-pw h3 + p { margin: 6px 0 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; text-wrap: pretty; }
+/* The title's link covers the whole card, so the card has one short link name. */
+.pz-pw h3 a { color: inherit; text-decoration: none; }
+.pz-pw h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 24px; }
+.pz-pw h3 a:focus-visible { outline: none; }
+.pz-pw h3 a:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (hover: hover) {
+  .pz-pw.is-link:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .pz-pw.is-link:hover .pz-pw-head > .pz-icon { color: var(--foreground); }
+}
+.pz-pw-stage { display: grid; align-items: start; min-width: 0; margin: 0 10px 10px; padding: 18px; border-radius: 16px; background: linear-gradient(180deg, color-mix(in oklab, var(--brand) var(--tint), var(--card)), color-mix(in oklab, var(--brand) var(--tint-low), var(--card))); }
+.pz-power > li.is-wide .pz-pw { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto; }
+.pz-power > li.is-wide .pz-pw-head { align-content: start; padding: 32px; }
+.pz-power > li.is-wide .pz-pw-stage { align-items: center; margin: 10px; margin-inline-start: 0; }
+/* The tool's window. Inside a card the chat is the tool's, not Tadween's: its bubble and
+   send button are neutral, and Tadween's green stays on what Tadween did. */
+.pz-pw .pz-chat { gap: 12px; padding: 18px; border-radius: 14px; box-shadow: var(--win-shadow); }
+.pz-pw .pz-chat-msg { background: var(--muted); color: var(--foreground); }
+.pz-pw .pz-chat-msg, .pz-pw .pz-chat-reply { font-size: 14px; line-height: 22px; }
+.pz-pw .pz-chat-msg:lang(ar), .pz-pw .pz-chat-reply:lang(ar) { font-size: 15px; line-height: 25px; }
+.pz-pw .pz-chat-input .pz-tile-ic { background: var(--foreground); color: var(--card); }
+/* a terminal fills its card, like a window left open */
+.pz-pw-win { display: grid; grid-template-rows: minmax(0, 1fr); gap: 12px; align-self: stretch; min-width: 0; }
+.pz-pw-win .pz-code { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 32px -24px color-mix(in oklab, var(--brand) 55%, transparent); }
+.pz-pw-win figcaption > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.pz-pw-win figcaption b { margin-inline-end: 4px; padding: 2px 6px; border-radius: 5px; background: rgba(158, 230, 214, 0.14); color: #9ee6d6; font-weight: 500; }
+.pz-pw-win .pz-chat-posts { border-color: transparent; background: var(--card); box-shadow: var(--win-shadow); }
+.pz-pw-lines { display: grid; gap: 8px; align-content: start; padding: 16px 18px 18px; color: #e9e9ee; font-family: var(--font-mono); font-size: 13px; line-height: 21px; text-align: left; }
+.pz-pw-lines p { margin: 0; overflow-wrap: anywhere; }
+.pz-pw-lines p > b { color: #9ee6d6; font-weight: 500; }
+.pz-pw-lines p.is-head, .pz-pw-lines p.is-call > :is(i, span) { color: #a0a0a7; font-style: normal; }
+.pz-pw-lines p.is-call > span { display: block; padding-left: 2ch; text-align: left; }
+.pz-pw-lines :lang(ar) { font-family: var(--font-arabic); font-size: 14px; }
+.pz-pw-lines pre { margin: 4px 0 0; padding: 0; overflow-x: auto; }
+/* The editor: the open file above its agent's chat, in one window. */
+.pz-pw-editor { min-width: 0; overflow: hidden; border-radius: 14px; background: var(--card); box-shadow: var(--win-shadow); }
+.pz-pw-editor .pz-chat { border-radius: 0; box-shadow: none; }
+.pz-pw-file { padding: 12px 18px 14px; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--foreground) 3%, var(--card)); color: var(--muted-foreground); font-family: var(--font-mono); font-size: 12px; line-height: 20px; text-align: left; }
+.pz-pw-file > span { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); font-weight: 500; }
+.pz-pw-file ol { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: line; }
+.pz-pw-file li { counter-increment: line; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-pw-file li::before { content: counter(line); display: inline-block; width: 2ch; margin-right: 12px; opacity: 0.6; }
+/* The workflow: a trigger wired to the agent, whose two sub-nodes hang under it on dashed
+   stems, on the tool's dotted canvas. Node names are the tool's own, so it reads left to right. */
+.pz-flow { display: grid; gap: 12px; min-width: 0; }
+.pz-flow-canvas { display: flex; align-items: flex-start; justify-content: center; padding: 26px 18px; overflow: hidden; border-radius: 14px; background: radial-gradient(color-mix(in oklab, var(--foreground) 13%, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px var(--card); box-shadow: var(--win-shadow); text-align: left; }
+.pz-flow-node { display: flex; flex: none; align-items: center; gap: 10px; height: 56px; padding: 0 16px 0 10px; border: 1px solid color-mix(in oklab, var(--foreground) 14%, var(--card)); border-radius: 12px; background: var(--card); font-size: 13px; line-height: 18px; }
+.pz-flow-node > span:last-child { display: grid; }
+.pz-flow-node strong { font-weight: 600; }
+.pz-flow-node strong + span { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+.pz-flow-node .pz-tile-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in oklab, var(--brand) 13%, var(--card)); color: var(--brand); }
+.pz-flow-wire { flex: 1 1 40px; min-width: 20px; max-width: 80px; height: 2px; margin-top: 27px; background: color-mix(in oklab, var(--foreground) 26%, var(--card)); }
+.pz-flow-node.is-tool { border-color: color-mix(in oklab, var(--primary) 50%, var(--card)); }
+.pz-flow-node.is-tool .pz-tile-ic { background: var(--primary-soft); color: var(--primary); }
+.pz-flow > .pz-chat-tool { justify-self: start; background: var(--card); box-shadow: var(--win-shadow); }
+/* The windows play like the chat: their steps come in once on screen (.is-in). */
+:is(.pz-pw-win, .pz-flow) [data-step] { transition: opacity var(--duration-base) ease, transform var(--duration-spring) var(--ease-spring); transition-delay: var(--d, 0ms); }
+.motion-ready :is(.pz-pw-win, .pz-flow):not(.is-in) [data-step] { opacity: 0; transform: translateY(8px); }
+/* Under the grid: the clients without a card, and the way to the agent's page. */
+.pz-power-foot { display: grid; gap: 22px; justify-items: center; margin-top: 44px; text-align: center; }
+.pz-power-foot .pz-works { justify-items: center; }
+.pz-power-foot .pz-works ul { justify-content: center; }
+@media (max-width: 960px) {
+  .pz-power { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-inline: auto; }
+  .pz-power > li.is-wide .pz-pw { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .pz-power > li.is-wide .pz-pw-head { padding: 26px 26px 22px; }
+  .pz-power > li.is-wide .pz-pw-stage { margin: 0 10px 10px; }
+}
+@media (max-width: 640px) {
+  .pz-pw-head { gap: 12px; padding: 20px 20px 18px; }
+  .pz-power > li.is-wide .pz-pw-head { padding: 20px 20px 18px; }
+  .pz-pw-stage { margin: 0 6px 6px; padding: 12px; }
+  .pz-power > li.is-wide .pz-pw-stage { margin: 0 6px 6px; }
+  .pz-pw .pz-chat { padding: 14px; }
+  .pz-pw-lines { padding: 14px; font-size: 12px; line-height: 20px; }
+  /* the workflow runs top to bottom */
+  .pz-flow-canvas { flex-direction: column; align-items: center; padding: 20px 10px; }
+  .pz-flow-wire { flex: none; width: 2px; min-width: 0; height: 22px; margin: 0; }
+}
+
 /* ── AI client pages ─────────────────────────────────── */
 /* The client's own window, drawn generically: its name as text and a neutral glyph.
    Never the client's logo or a screenshot of it. */
@@ -660,6 +757,15 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-steps.is-flow li { gap: 4px; }
 .pz-steps.is-flow li::before { width: 28px; height: 28px; margin: 0; background: var(--primary-soft); color: var(--primary); font-size: 13px; }
 .pz-method-panel { margin-top: 32px; }
+/* Status pages (a tool whose vendor documents no way to add Tadween): the card in the hero,
+   then the vendor's own lines, quoted left to right in both languages */
+.pz-status-card { justify-items: start; color: var(--foreground); }
+.pz-status-card > .pz-tile-ic { width: 56px; height: 56px; border-radius: 16px; }
+.pz-quotes, .pz-status-next { margin-top: 24px; }
+.pz-quotes ul { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; text-align: left; }
+.pz-quotes li { display: grid; gap: 6px; padding-left: 16px; border-left: 3px solid var(--border); }
+.pz-quotes blockquote { margin: 0; font-size: 16px; line-height: 24px; }
+.pz-quotes li a { color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
 .pz-client-notes { margin: 4px 0 0; max-width: none; }
 .pz-compare-table.is-text th, .pz-compare-table.is-text td { text-align: start; vertical-align: top; line-height: 22px; }
 .pz-compare-table.is-text thead th { color: var(--muted-foreground); font-size: 13px; }
@@ -1023,6 +1129,11 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-col > span { margin-bottom: 4px; color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
 .pz-foot-col a { color: var(--foreground); font-size: 14px; text-decoration: none; }
 .pz-foot-col a:hover { color: var(--primary); }
+.pz-foot-col a.has-icon { display: inline-flex; align-items: center; gap: 10px; }
+.pz-foot-ic { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; overflow: hidden; }
+.pz-foot-ic img { display: block; width: 20px; height: 20px; }
+.pz-foot-ic.is-logo { background: #fff; box-shadow: inset 0 0 0 1px var(--border); }
+.pz-foot-ic.is-logo img { width: 13px; height: 13px; }
 .pz-foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
 .pz-foot-legal a { color: inherit; }
 .pz-foot-legal:has(.pz-foot-badge) { align-items: center; }
@@ -1152,7 +1263,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .is-ar .display { line-height: 1.3; }
 .is-ar .t-h2 { line-height: 1.35; }
 .is-ar .t-h3 { line-height: 1.4; }
-.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-steps p, .pz-checks p, .pz-plan-list) { line-height: 1.75; }
+.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-pw h3 + p, .pz-steps p, .pz-checks p, .pz-plan-list) { line-height: 1.75; }
 .is-ar .t-lead { font-size: calc(var(--fs-lead) + 1px); }
 .is-ar .pz-tier-flag, .is-ar .pz-btn, .is-ar .pz-save { font-family: var(--font-arabic); }
 .is-ar .pz-tier-row, .is-ar .pz-includes-list { line-height: 1.6; }
@@ -1172,13 +1283,13 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-consent.is-bitten .pz-consent-cookie, .pz-consent.is-bitten .pz-consent-crumb, .pz-consent.is-bitten .pz-consent-crumb circle { animation: none; }
   .pz-consent.is-gone, .pz-consent.is-declined { transform: none; }
   .cd-chip, .cd-cell, .cd-pill, .cd-card { transition-duration: 1ms !important; }
-  .pz-chat [data-step], .pz-shot-zoom img, .pz-card, .pz-chcard { transition: none !important; }
+  .pz-chat [data-step], .pz-pw-win [data-step], .pz-flow [data-step], .pz-shot-zoom img, .pz-card, .pz-pw, .pz-chcard { transition: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .pz-nav { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  .pz-tier, .pz-card, .pz-acc, .pz-chcard, .pz-ladder li { box-shadow: 0 0 0 1px var(--input); }
+  .pz-tier, .pz-card, .pz-pw, .pz-acc, .pz-chcard, .pz-ladder li { box-shadow: 0 0 0 1px var(--input); }
 }
 
 /* ── Responsive ──────────────────────────────────────── */
@@ -1256,9 +1367,10 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 }
 .pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
 .pz-nav-menu-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--primary); flex: none; }
-/* Channels: the same menu as a three-column grid of every network, with a link to the overview */
+/* Channels and AI agent: the same menu as a three-column grid (every network, every AI tool), with a
+   link to the overview; it scrolls on a short screen */
 .pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
-.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; max-height: calc(100dvh - var(--nav-h) - 96px); overflow-y: auto; }
 .pz-nav-menu.is-mega img { flex: none; border-radius: 6px; }
 .pz-nav-menu.is-mega ul a { padding: 7px 10px; line-height: 18px; }
 .pz-nav-menu .pz-nav-mega-all { justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--primary); }
@@ -1269,4 +1381,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* product marks sit on a white tile so dark marks (Cursor) stay visible in dark mode */
 .pz-tile-ic.is-logo, .pz-aichip-ic.is-logo { background: #fff; border: 1px solid var(--border); }
 .pz-tile-ic.is-logo img, .pz-aichip-ic.is-logo img { display: block; }
+/* an AI tool with no openly licensed mark shows its initial, dark on the same white tile */
+.pz-mark-initial { color: #1c1c1f; font-weight: 700; line-height: 1; }
+/* the AI agent menu lists every AI tool on those tiles */
+.pz-nav-menu.is-mega .pz-nav-menu-ic img { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) { .pz-nav-menu, .pz-nav-dd .pz-nav-link svg { transition: none; } }

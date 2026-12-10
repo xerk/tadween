@@ -134,11 +134,86 @@ export const en: Dict = {
     more: { href: '/arabic-social-media-scheduler', label: 'How Tadween handles Arabic' },
   },
   agentTeaser: {
-    eyebrow: 'AI agent',
     title: 'Ask the agent to schedule for you',
     sub: 'Tadween’s agent writes and schedules posts in your language, inside the app or from the AI tools you already use.',
     link: 'Meet the agent',
-    worksWith: 'Works with',
+  },
+  power: {
+    title: 'Power your content with AI and automation',
+    sub: 'Schedule from the AI tools you already use, or from your own code. Each one works on the same channels and calendar as the app.',
+    also: 'Also works with',
+    cards: {
+      chatgpt: {
+        title: 'Via ChatGPT',
+        body: 'Add Tadween as a custom MCP server from Plugins, sign in, and ask ChatGPT to write and schedule your posts.',
+        demo: {
+          lang: 'en',
+          prompt: 'Write a Ramadan offer post for Instagram and LinkedIn, and schedule both for Thursday at 21:00.',
+          tools: [
+            { tool: 'integrationList', label: 'Found Cairo Coffee on Instagram and LinkedIn' },
+            { tool: 'integrationSchedulePostTool', label: 'Scheduled 2 posts' },
+          ],
+          reply: 'Done. Both are on your Tadween calendar for Thursday at 21:00. Open either one to edit it before it goes out.',
+          posts: [
+            { net: 'instagram', name: 'Cairo Coffee', text: 'Ramadan Kareem. Our Ramadan blend is back…', when: 'Thu 21:00' },
+            { net: 'linkedin-page', name: 'Cairo Coffee', text: 'This Ramadan, every office order comes with…', when: 'Thu 21:00' },
+          ],
+        },
+      },
+      claude: {
+        title: 'Via Claude',
+        body: 'A custom connector on claude.ai and Claude Desktop. Ask what goes out this week, or have Claude draft the next post.',
+        demo: {
+          lang: 'en',
+          prompt: 'What goes out this week? Then draft a Threads post about Friday’s cupping session.',
+          tools: [
+            { tool: 'postsListTool', label: 'Read this week’s calendar' },
+            { tool: 'integrationSchedulePostTool', label: 'Saved 1 draft' },
+          ],
+          reply: 'Four posts go out this week, the next one tomorrow at 09:00. The cupping post is saved in Tadween as a draft for you to review.',
+          posts: [{ net: 'threads', name: 'Cairo Coffee', text: 'Cupping session this Friday at 18:00…', when: 'Draft' }],
+        },
+      },
+      claudeCode: {
+        title: 'Via Claude Code',
+        body: 'One command in your terminal connects Tadween. Then schedule a post from the session you are already working in.',
+        label: 'Terminal',
+        prompt: 'Schedule a LinkedIn post about the 2.4 release for tomorrow at 9:00.',
+        calls: [
+          { tool: 'integrationList', label: 'Found Nile Studio on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post, Tue 09:00' },
+        ],
+        reply: 'Done. The release post is on your calendar for Tuesday at 09:00.',
+      },
+      cursor: {
+        title: 'Via Cursor',
+        body: 'One block in mcp.json, and Cursor’s agent posts about what you built without leaving the editor.',
+        file: 'CHANGELOG.md',
+        lines: ['## 2.4.0', '- Dark mode for the editor', '- Faster media uploads'],
+        demo: {
+          lang: 'en',
+          prompt: 'Turn this changelog into a LinkedIn post and schedule it for Monday at 10:00.',
+          tools: [{ tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' }],
+          reply: 'Scheduled on Nile Studio for Monday at 10:00.',
+          posts: [{ net: 'linkedin', name: 'Nile Studio', text: 'Version 2.4 is out: dark mode for the editor…', when: 'Mon 10:00' }],
+        },
+      },
+      n8n: {
+        title: 'Via n8n',
+        body: 'An HTTP Request node calls Tadween’s public API with your key, so a workflow schedules posts on its own trigger.',
+        nodes: {
+          trigger: { name: 'Schedule Trigger', note: 'Sundays at 08:00' },
+          request: { name: 'HTTP Request', note: 'Tadween public API' },
+        },
+        done: 'Scheduled 1 post',
+      },
+      api: {
+        title: 'Automate everything',
+        body: 'Tadween has a public API. Create, list and delete posts and upload media from your own code, with the key from Settings, API & MCP.',
+        content: 'Our Ramadan blend is back…',
+        post: { net: 'linkedin-page', name: 'Cairo Coffee', text: 'Our Ramadan blend is back…', when: 'Sun 09:00' },
+      },
+    },
   },
   allFeatures: {
     title: 'Everything else in Tadween',
@@ -202,6 +277,8 @@ export const en: Dict = {
       also: 'Also works with',
       alsoNote: 'Connect them with the steps below, or copy the settings for your workspace from Settings, API & MCP in Tadween.',
       alsoLink: 'How to connect',
+      unclear: 'Not documented by their vendors',
+      unclearNote: 'These tools’ own documentation gives no exact steps for adding your own MCP server, or lists only apps from its own catalog, so Tadween doesn’t say they connect. The ones with a link have a page on what their vendor documents today. n8n and Manus can still call Tadween’s public API.',
     },
     connect: {
       title: 'Connect your AI tool in a minute',
@@ -236,17 +313,17 @@ export const en: Dict = {
           name: 'Claude and ChatGPT',
           guides: ['claude', 'chatgpt'],
           how: 'A custom connector, signed in with OAuth',
-          steps: ['Open your connectors and add a custom one', 'Paste the Tadween MCP address', 'Sign in to Tadween and approve it'],
+          steps: ['Add a custom connector in Claude, or a custom MCP server from Plugins in ChatGPT', 'Paste the Tadween MCP address', 'Sign in to Tadween and approve it'],
           codeLabel: 'Connector address',
           code: '{api}/mcp-oauth-dynamic',
         },
         {
           name: 'Claude Code',
-          guides: [],
+          guides: ['claude-code'],
           how: 'One command in your terminal',
           steps: ['Run the command below', 'Start Claude Code, type /mcp, pick tadween and choose Authenticate'],
           codeLabel: 'Terminal',
-          code: 'claude mcp add --transport http tadween "{api}/mcp-oauth-dynamic"',
+          code: 'claude mcp add --transport http tadween {api}/mcp-oauth-dynamic',
         },
         {
           name: 'Cursor',

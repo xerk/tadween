@@ -4,7 +4,7 @@ import { FEATURE_SLUGS, PATHS, channelPath, clientPath, featurePath } from './ro
 
 // Permanent redirects for pages the site no longer has, built from the same lists that
 // replaced them so they can't drift: each tool page is now a section of /features, the
-// networks without a page are listed on /channels, and the AI clients without a page are
+// networks without a page are listed on /channels, and the AI tools without a page yet are
 // named on /ai-agent. next.config.ts imports this file, so keep its imports relative.
 
 // A slug with a page and a redirect would never show its page (Next redirects first), so a

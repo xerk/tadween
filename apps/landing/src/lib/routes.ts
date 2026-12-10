@@ -62,6 +62,9 @@ export const localePath = (lang: Lang, path: string) => (lang === 'ar' ? `/ar${p
 /** The absolute URL of a path that already carries its language prefix ('/' is the home page). */
 export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
 
+/** Where a listed AI tool links: its own page, or the agent page's list of tools until it has one. */
+export const clientHref = (slug: string) => (AI_CLIENTS.some((c) => c.slug === slug) ? clientPath(slug) : `${PATHS.agent}#clients`);
+
 /** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset).
     `updated` is the date the page shows as its last update or check (the sitemap's lastmod);
     pages that show none leave it out rather than claim one. */
@@ -74,7 +77,7 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; update
   { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ARABIC_SCHEDULER_LANGS },
   // The focus networks are equals, so every channel page gets the same priority.
   ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
-  ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7 })),
+  ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7, updated: c.checked })),
   { path: PATHS.compare, priority: 0.6 },
   ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked })),
   { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS },

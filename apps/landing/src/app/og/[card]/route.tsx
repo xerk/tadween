@@ -48,7 +48,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ card: s
   const page = channel
     ? { eyebrow: channel.name, title: en.channels.items[channel.slug].h1 }
     : client
-      ? { eyebrow: en.aiClients.page.eyebrow.replaceAll('{name}', client.name), title: en.aiClients.items[client.slug].h1 }
+      ? client.tier === 'documented'
+        ? { eyebrow: en.aiClients.page.eyebrow.replaceAll('{name}', client.name), title: en.aiClients.items[client.slug].h1 }
+        : { eyebrow: en.aiClients.statusPage.eyebrow.replaceAll('{name}', client.name), title: en.aiClients.status[client.slug].h1 }
       : competitor
         ? { eyebrow: en.compare.page.crumb, title: en.compare.items[competitor.slug].h1 }
         : guide

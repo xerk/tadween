@@ -16,6 +16,11 @@ export const SITE_URL = trim(process.env.NEXT_PUBLIC_SITE_URL || 'http://localho
     served from its own host; otherwise it's the API, or a placeholder the reader replaces. */
 export const DOCS_API_URL = trim(process.env.NEXT_PUBLIC_MCP_URL || '') || API_URL || 'https://api.your-tadween-domain';
 
+/** The base of the public API address the home page's request panel shows
+    ({base}/public/v1/posts): the API, or a placeholder the reader replaces. Not the MCP base
+    above, which can be another host. */
+export const DOCS_PUBLIC_API_URL = API_URL || 'https://api.your-tadween-domain';
+
 /** Show the social-proof section with its clearly marked placeholder slots. Off by default,
     so the live site never shows invented customers; set NEXT_PUBLIC_SHOW_PROOF_PLACEHOLDERS=1
     on a preview build to see where real logos and a quote will go. */

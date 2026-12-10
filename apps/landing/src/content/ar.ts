@@ -134,11 +134,86 @@ export const ar: Dict = {
     bullets: ['كتابة ومعاينة من اليمين إلى اليسار على كل شبكة', 'التطبيق بالعربية أو بالإنجليزية، كما تختار', 'علامات الترقيم والأرقام حيث يتوقعها القارئ العربي'],
   },
   agentTeaser: {
-    eyebrow: 'الوكيل الذكي',
     title: 'اطلب من الوكيل أن يجدول عنك',
     sub: 'يكتب وكيل تدوين منشوراتك ويجدولها بلغتك، داخل التطبيق أو من أدوات الذكاء الاصطناعي التي تستخدمها.',
     link: 'تعرّف على الوكيل',
-    worksWith: 'يعمل مع',
+  },
+  power: {
+    title: 'ادعم محتواك بالذكاء الاصطناعي والأتمتة',
+    sub: 'جدول منشوراتك من أدوات الذكاء الاصطناعي التي تستخدمها، أو من شيفرتك. كلها تعمل على القنوات نفسها والتقويم نفسه في تدوين.',
+    also: 'ويعمل أيضًا مع',
+    cards: {
+      chatgpt: {
+        title: 'عبر ChatGPT',
+        body: 'أضف تدوين خادم MCP مخصّصًا من Plugins وسجّل دخولك، ثم اطلب من ChatGPT أن يكتب منشوراتك ويجدولها.',
+        demo: {
+          lang: 'ar',
+          prompt: 'اكتب منشورًا عن عرض رمضان لإنستغرام ولينكدإن، وجدولهما يوم الخميس الساعة 9 مساءً.',
+          tools: [
+            { tool: 'integrationList', label: 'وجد Cairo Coffee على إنستغرام ولينكدإن' },
+            { tool: 'integrationSchedulePostTool', label: 'جدول منشورين' },
+          ],
+          reply: 'تم. المنشوران على تقويمك في تدوين يوم الخميس الساعة 21:00. افتح أيًّا منهما لتعدّله قبل نشره.',
+          posts: [
+            { net: 'instagram', name: 'Cairo Coffee', text: 'رمضان كريم. عادت خلطة رمضان من جديد…', when: 'الخميس 21:00' },
+            { net: 'linkedin-page', name: 'Cairo Coffee', text: 'في رمضان، مع كل طلب للمكاتب…', when: 'الخميس 21:00' },
+          ],
+        },
+      },
+      claude: {
+        title: 'عبر Claude',
+        body: 'موصِّل مخصّص في Claude على الويب وعلى سطح المكتب. اسأله عمّا سيُنشر هذا الأسبوع، أو اطلب منه مسودة المنشور القادم.',
+        demo: {
+          lang: 'ar',
+          prompt: 'ما الذي سيُنشر هذا الأسبوع؟ ثم اكتب مسودة منشور على ثريدز عن جلسة التذوق يوم الجمعة.',
+          tools: [
+            { tool: 'postsListTool', label: 'قرأ تقويم هذا الأسبوع' },
+            { tool: 'integrationSchedulePostTool', label: 'حفظ مسودة واحدة' },
+          ],
+          reply: 'أربعة منشورات ستُنشر هذا الأسبوع، أقربها غدًا الساعة 09:00. وحفظتُ منشور جلسة التذوق مسودةً في تدوين لتراجعه.',
+          posts: [{ net: 'threads', name: 'Cairo Coffee', text: 'جلسة تذوق القهوة يوم الجمعة الساعة 18:00…', when: 'مسودة' }],
+        },
+      },
+      claudeCode: {
+        title: 'عبر Claude Code',
+        body: 'أمر واحد في الطرفية يربط تدوين. بعدها جدول منشورك من الجلسة التي تعمل فيها.',
+        label: 'Terminal',
+        prompt: 'جدول منشورًا على لينكدإن عن الإصدار 2.4 غدًا الساعة 9:00.',
+        calls: [
+          { tool: 'integrationList', label: 'وجد Nile Studio على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا، الثلاثاء 09:00' },
+        ],
+        reply: 'تم. منشور الإصدار على تقويمك يوم الثلاثاء الساعة 09:00.',
+      },
+      cursor: {
+        title: 'عبر Cursor',
+        body: 'كتلة واحدة في ملف mcp.json، فينشر وكيل Cursor عمّا بنيته دون أن تغادر المحرر.',
+        file: 'CHANGELOG.md',
+        lines: ['## 2.4.0', '- Dark mode for the editor', '- Faster media uploads'],
+        demo: {
+          lang: 'ar',
+          prompt: 'حوّل سجل التغييرات هذا إلى منشور على لينكدإن وجدوله يوم الاثنين الساعة 10:00.',
+          tools: [{ tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' }],
+          reply: 'جُدول على Nile Studio يوم الاثنين الساعة 10:00.',
+          posts: [{ net: 'linkedin', name: 'Nile Studio', text: 'صدر الإصدار 2.4: الوضع الداكن للمحرر…', when: 'الاثنين 10:00' }],
+        },
+      },
+      n8n: {
+        title: 'عبر n8n',
+        body: 'عقدة HTTP Request تستدعي الواجهة البرمجية العامة لتدوين بمفتاحك، فيجدول سير العمل منشوراتك في الموعد الذي تحدده.',
+        nodes: {
+          trigger: { name: 'Schedule Trigger', note: 'Sundays at 08:00' },
+          request: { name: 'HTTP Request', note: 'Tadween public API' },
+        },
+        done: 'جدول منشورًا واحدًا',
+      },
+      api: {
+        title: 'أتمت كل شيء',
+        body: 'في تدوين واجهة برمجية عامة. أنشئ المنشورات واعرضها واحذفها وارفع الوسائط من شيفرتك، بمفتاحك من الإعدادات، API وMCP.',
+        content: 'عادت خلطة رمضان من جديد…',
+        post: { net: 'linkedin-page', name: 'Cairo Coffee', text: 'عادت خلطة رمضان من جديد…', when: 'الأحد 09:00' },
+      },
+    },
   },
   allFeatures: {
     title: 'وباقي أدوات تدوين',
@@ -202,6 +277,8 @@ export const ar: Dict = {
       also: 'ويعمل أيضًا مع',
       alsoNote: 'اربطها بالخطوات أدناه، أو انسخ إعدادات مساحة عملك من الإعدادات، API وMCP، في تدوين.',
       alsoLink: 'طريقة الربط',
+      unclear: 'لم توثّقها شركاتها',
+      unclearNote: 'توثيق هذه الأدوات لا يذكر خطوات دقيقة لإضافة خادم MCP خاص بك، أو يكتفي بتطبيقات دليله، لذلك لا يقول تدوين إنها تتصل. وللأدوات التي عليها رابط صفحة تشرح ما توثّقه شركتها اليوم. ويستطيع n8n وManus مع ذلك استدعاء الواجهة البرمجية العامة لتدوين.',
     },
     connect: {
       title: 'اربط أداتك في دقيقة',
@@ -236,17 +313,17 @@ export const ar: Dict = {
           name: 'Claude وChatGPT',
           guides: ['claude', 'chatgpt'],
           how: 'موصِّل مخصّص، بتسجيل الدخول عبر OAuth',
-          steps: ['افتح الموصِّلات وأضف موصِّلًا مخصّصًا', 'الصق عنوان MCP الخاص بتدوين', 'سجّل الدخول إلى تدوين ووافق'],
+          steps: ['أضف موصِّلًا مخصّصًا في Claude، أو خادم MCP مخصّصًا من Plugins في ChatGPT', 'الصق عنوان MCP الخاص بتدوين', 'سجّل الدخول إلى تدوين ووافق'],
           codeLabel: 'عنوان الموصِّل',
           code: '{api}/mcp-oauth-dynamic',
         },
         {
           name: 'Claude Code',
-          guides: [],
+          guides: ['claude-code'],
           how: 'أمر واحد في الطرفية',
           steps: ['شغّل الأمر التالي', 'شغّل Claude Code واكتب ‎/mcp، واختر tadween ثم Authenticate'],
           codeLabel: 'الطرفية',
-          code: 'claude mcp add --transport http tadween "{api}/mcp-oauth-dynamic"',
+          code: 'claude mcp add --transport http tadween {api}/mcp-oauth-dynamic',
         },
         {
           name: 'Cursor',

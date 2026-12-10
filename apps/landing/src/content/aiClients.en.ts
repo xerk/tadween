@@ -1385,6 +1385,434 @@ export const aiClientsEn: AiClientsDict = {
         },
       ],
     },
+    openclaw: {
+      title: 'OpenClaw MCP: schedule social posts from your agent | Tadween',
+      description: 'Add Tadween to your self-hosted OpenClaw Gateway as a Streamable HTTP MCP server, sign in or use an API key, and message your agent to schedule social posts.',
+      h1: 'Schedule social posts with OpenClaw',
+      bullets: ['One command saves Tadween on your OpenClaw Gateway', 'Sign in with openclaw mcp login, or send an API key in a header', 'Message your agent from the chat app you already use, and it schedules the post'],
+      blurb: 'One command on your own Gateway',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Save the server, then sign in',
+          steps: [
+            'On the machine that runs your OpenClaw Gateway, run the command above. It saves Tadween as a Streamable HTTP server that signs in with OAuth.',
+            'With the Gateway running, run openclaw mcp login tadween. OpenClaw prints a sign-in link; open it, sign in to Tadween and approve access until the page says You’re connected.',
+            'Run openclaw mcp doctor tadween --probe to check that the server connects and lists its tools.',
+            'Send your agent a new message. No Gateway restart is needed after sign-in.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'Save the server with your key',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP) and run this on the Gateway host, with the key in place of <your-api-key>. It saves Tadween as a Streamable HTTP server with an Authorization header:',
+            'Check that the server connects and lists its tools:',
+          ],
+        },
+      },
+      connect: {
+        title: 'Save Tadween on your Gateway',
+        body: 'Run this on the machine that runs your OpenClaw Gateway. Then run openclaw mcp login tadween and open the sign-in link it prints.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write this week’s roundup for the Nile Studio LinkedIn page from my notes and schedule it for Sunday at 9:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Nile Studio on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Sunday at 09:00. It covers the three things you noted this week.',
+        posts: [{ net: 'linkedin-page', name: 'Nile Studio', text: 'This week at Nile Studio: three new…', when: 'Sun 09:00' }],
+      },
+      ask: {
+        prompt: 'What is scheduled on our channels this week? Send me the list.',
+        reply: 'Four posts this week: two on LinkedIn, one on Facebook and one on Threads. Thursday has nothing yet.',
+        nets: ['linkedin-page', 'facebook', 'threads'],
+      },
+      alsoTry: ['List my Tadween channels', 'Draft Friday’s roundup and save it as a draft', 'What goes out tomorrow?'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools. Sign-in leaves no key in your OpenClaw config; a key needs no browser at all.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you run', 'openclaw mcp set with "auth":"oauth", then openclaw mcp login tadween', 'openclaw mcp set with an Authorization header'],
+          ['Where the secret lives', 'There is no key: you approve OpenClaw in a Tadween window', 'In the header of the saved entry, or in an environment variable the Gateway reads'],
+          ['How to switch it off', 'Revoke OpenClaw under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'Keep the two methods apart: OpenClaw ignores a static Authorization header while auth is "oauth".',
+      },
+      prompts: [
+        { tag: 'Weekly digest', nets: ['linkedin-page'], title: 'A roundup every week', text: 'Every Friday, turn my notes from the week into a LinkedIn roundup for our page and schedule it for Sunday at 9:00.', lang: 'en' },
+        { tag: 'When it happens', nets: ['facebook', 'instagram'], title: 'Post when something happens', text: 'When I send you a photo from the shop, write a caption and save it as a draft for Facebook and Instagram.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page', 'threads'], title: 'See what is scheduled', text: 'What is scheduled on our channels this week? Tell me which days are empty.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['facebook'], title: 'Write in Egyptian Arabic', text: 'كل يوم خميس اكتب بوست فيسبوك بملخص الأسبوع واحفظه مسودة أراجعها.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'OpenClaw, Hermes Agent or Rakazo?',
+        sub: 'All three are open-source agents you can run on your own machine or server. This page is for OpenClaw.',
+        items: [
+          { name: 'OpenClaw', body: 'A self-hosted, always-on assistant that runs as a Gateway on your machine or server and talks to you through chat apps. One command saves Tadween.', href: 'self' },
+          { name: 'Hermes Agent', body: 'Nous Research’s self-hosted agent, run from the terminal, a desktop app or a messaging gateway. One hermes mcp add command adds Tadween.', href: 'hermes-agent' },
+          { name: 'Rakazo', body: 'An always-on bot platform, hosted or self-hosted. Add Tadween from Connect apps as a remote MCP server, with no terminal.', href: 'rakazo' },
+        ],
+      },
+      notes: [
+        'OpenClaw is self-hosted: you run the Gateway yourself, and these commands run on the Gateway host.',
+        'Keep "transport":"streamable-http" in the entry. When a URL entry has no transport, OpenClaw uses SSE.',
+        'An administrator can sign in from the Control UI instead of openclaw mcp login: Settings → MCP, then Sign in on the tadween server.',
+        'MCP tools are exposed in the coding and messaging tool profiles, not in the minimal profile.',
+      ],
+      trouble: [
+        'The server doesn’t connect: run openclaw mcp doctor tadween --probe, and check that the entry says "transport":"streamable-http".',
+        'The key seems ignored: a static Authorization header is ignored while auth is "oauth". Save the key entry without auth.',
+        'The agent has no Tadween tools: check that it uses the coding or messaging tool profile, not minimal.',
+        'OpenClaw sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to OpenClaw?',
+          content:
+            'On the Gateway host, run openclaw mcp set tadween with the address {api}/mcp-oauth-dynamic, "transport":"streamable-http" and "auth":"oauth", as shown on this page. Then run openclaw mcp login tadween, open the link it prints and sign in to Tadween.',
+        },
+        {
+          title: 'Do I have to restart the Gateway?',
+          content: 'No. OpenClaw’s docs say no Gateway restart is needed after sign-in. Send your agent a new message and it can use Tadween.',
+        },
+        {
+          title: 'Can I keep the API key out of the config?',
+          content: 'Yes. Set the header value to "Bearer ${TADWEEN_API_KEY}" and set TADWEEN_API_KEY for the Gateway process. openclaw mcp doctor warns about literal keys in headers.',
+        },
+        {
+          title: 'Can each person on my Gateway sign in with their own Tadween account?',
+          content: 'OpenClaw documents per-person accounts (oauth.identity "per-requester"). They need gateway.publicOrigin set to the Gateway’s public HTTPS address, and signing in from Settings → MCP needs an administrator connection.'
+        },
+      ],
+    },
+    'hermes-agent': {
+      title: 'Hermes Agent MCP: schedule social posts | Tadween',
+      description: 'Add Tadween to Hermes Agent with one hermes mcp add command, sign in with OAuth or paste an API key, pick the tools it may see, and ask it to schedule social posts.',
+      h1: 'Schedule social posts with Hermes Agent',
+      bullets: ['One hermes mcp add command on the machine that runs Hermes', 'Sign in in your browser, or paste an API key as a bearer token', 'Pick which Tadween tools the agent can see'],
+      blurb: 'One command, then pick the tools',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Add the server and sign in',
+          steps: [
+            'On the machine that runs Hermes, run the command above. It adds Tadween with browser OAuth, and Hermes runs the sign-in before it lists the tools.',
+            'Approve access in the browser window that opens. If the browser is on another device, open the printed authorize URL there and paste the address the browser ends on back at the prompt.',
+            'Pick which Tadween tools the agent can see from the checklist. Hermes saves the server to ~/.hermes/config.yaml.',
+            'Start a new session, or run /reload mcp in a running session, to load the server.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'Add the server, then paste your key',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP), then add the server without OAuth:',
+            'When Hermes asks whether the server needs authentication, answer yes and paste your Tadween API key as the bearer token. Hermes stores it in ~/.hermes/.env as MCP_<NAME>_API_KEY and keeps only a ${VAR} reference in config.yaml.',
+            'Start a new session, or run /reload mcp, to load the server.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween with one command',
+        body: 'Run this on the machine that runs Hermes. Your browser opens; sign in to Tadween and approve access, then pick the tools Hermes may see.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Summarize what we published on the Rakeeza page this week and schedule a recap post for Friday at 17:00.',
+        tools: [
+          { tool: 'postsListTool', label: 'Read 5 posts from this week' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Friday at 17:00. The recap links the five posts from this week.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'This week at Rakeeza: five updates…', when: 'Fri 17:00' }],
+      },
+      ask: {
+        prompt: 'Draft a Threads post about today’s release and save it as a draft.',
+        reply: 'Saved as a draft on Threads. It’s on your Tadween calendar to review.',
+        nets: ['threads'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled this week?', 'Write Friday’s recap and save it as a draft'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools. Sign-in leaves no key to store; a key suits a server where no browser can reach Hermes.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you run', 'hermes mcp add with --auth oauth, then approve in the browser', 'hermes mcp add, then paste the key when Hermes asks'],
+          ['Where the secret lives', 'There is no key: you approve Hermes in a Tadween window', 'In ~/.hermes/.env; config.yaml keeps only a ${VAR} reference'],
+          ['How to switch it off', 'Revoke Hermes under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'The sign-in listens on a local port on the machine that runs Hermes, so the browser that approves must reach that machine, or you paste the final address back at the prompt.',
+      },
+      prompts: [
+        { tag: 'Weekly recap', nets: ['linkedin-page'], title: 'Recap the week', text: 'Read what we published this week and schedule a recap for our LinkedIn page on Friday at 17:00.', lang: 'en' },
+        { tag: 'Release', nets: ['threads', 'linkedin'], title: 'Announce a release', text: 'Version 2.4 is out. Write a short post for Threads and LinkedIn and save both as drafts.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page'], title: 'See what is scheduled', text: 'What is scheduled on our LinkedIn page this week?', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست لينكدإن بملخص اللي نشرناه الأسبوع ده واحفظه مسودة.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Hermes Agent, OpenClaw or Paperclip?',
+        sub: 'All three are open source and run on your own machine or server. This page is for Hermes Agent.',
+        items: [
+          { name: 'Hermes Agent', body: 'Nous Research’s self-improving agent, run from the terminal, the Hermes Desktop app or a messaging gateway. One command adds Tadween.', href: 'self' },
+          { name: 'OpenClaw', body: 'An always-on assistant that runs as a Gateway and talks to you through chat apps. One openclaw mcp set command saves Tadween.', href: 'openclaw' },
+          { name: 'Paperclip', body: 'A control plane for a team of agents, which can run on Hermes. There, add Tadween on the Plugins page, not in Hermes’ own config.', href: 'paperclip' },
+        ],
+      },
+      notes: [
+        'Hermes is self-hosted: it runs on your machine or server, and these commands run there.',
+        'The OAuth callback listens on a local loopback port (27890 to 27894 on a first sign-in). On a remote host, use hermes mcp login over SSH port-forwarding, or the paste-back prompt.',
+        'For a headless messaging gateway, add the entry and then run hermes mcp login tadween from a terminal; the in-session auto-reload waits only 30 seconds.',
+        'Keep the key out of shared scripts and repositories. Hermes stores it in ~/.hermes/.env, not in config.yaml.',
+      ],
+      trouble: [
+        'The sign-in never finishes: the approving browser must reach the machine that runs Hermes. Open the printed authorize URL and paste the address the browser ends on back at the prompt.',
+        'The tools don’t show up: start a new session, or run /reload mcp in the running one.',
+        'With a key: check that the key has no extra spaces and wasn’t rotated.',
+        'Hermes sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Hermes Agent?',
+          content: 'Run hermes mcp add tadween --url {api}/mcp-oauth-dynamic --auth oauth on the machine that runs Hermes. Approve access in the browser, pick the tools from the checklist, then start a new session or run /reload mcp.',
+        },
+        {
+          title: 'Hermes runs on a server with no browser. How do I sign in?',
+          content: 'Open the authorize URL Hermes prints on another device and paste the address the browser ends on back at the prompt, or run hermes mcp login over SSH port-forwarding. With an API key there is no browser step at all.',
+        },
+        {
+          title: 'Can I write the server into config.yaml by hand?',
+          content:
+            'Yes. Under mcp_servers in ~/.hermes/config.yaml, add tadween with the url {api}/mcp and a headers entry Authorization: "Bearer ${TADWEEN_API_KEY}", then put TADWEEN_API_KEY=<your-api-key> in ~/.hermes/.env.',
+        },
+        {
+          title: 'Can I limit which Tadween tools Hermes sees?',
+          content: 'Yes. When you add the server, Hermes shows a checklist of Tadween’s tools and you pick the ones the agent can see.',
+        },
+      ],
+    },
+    paperclip: {
+      title: 'Paperclip MCP: let your agent team schedule posts | Tadween',
+      description: 'Add Tadween to Paperclip from the Plugins page as an MCP server URL, sign in or use an API key, and choose which agents may schedule your social posts.',
+      h1: 'Schedule social posts with Paperclip',
+      bullets: ['Add Tadween from Plugins as an MCP server URL', 'Sign in with Tadween, or send an API key as an Authorization header', 'Choose which agents can use it, and set each action to Allowed, Ask first or Off'],
+      blurb: 'An MCP server URL on the Plugins page',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A connector on the Plugins page',
+          steps: [
+            'In Paperclip, open Plugins in the sidebar, then select Add > MCP server URL.',
+            'Paste the address above, select Continue, and then select Check link. Leave sign-in on the default, Let Paperclip check (“Paperclip asks the server how to sign in.”).',
+            'Tadween advertises OAuth, so Paperclip registers a client and takes you to Tadween’s sign-in. Sign in and approve access.',
+            'On the connection’s Permissions tab, choose which agents can use it and set each action to Allowed, Ask first or Off.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'The same connector, with your key',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP). In Paperclip, open Plugins in the sidebar, then select Add > MCP server URL.',
+            'Paste this address and select Continue:',
+            'Select Change beside the sign-in line, choose Key or token (“Paperclip sends your key as an Authorization header.”), enter your key, and select Done:',
+            'Select Check link, then set agent access and action permissions on the connection’s Permissions tab.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween from Plugins',
+        body: 'In Paperclip, open Plugins, select Add > MCP server URL and paste this address. Paperclip asks Tadween how to sign in, then takes you to Tadween to approve.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write a LinkedIn post for the Rakeeza page about the tasks we closed this week and schedule it for Monday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Rakeeza on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Monday at 10:00. It covers the four tasks closed this week.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'What the Rakeeza team shipped this week…', when: 'Mon 10:00' }],
+      },
+      ask: {
+        prompt: 'Draft next week’s three posts for our Facebook page and save them as drafts for me to approve.',
+        reply: 'Three drafts are saved on your Facebook page. They’re on your Tadween calendar to review.',
+        nets: ['facebook'],
+      },
+      alsoTry: ['List our Tadween channels', 'What is scheduled this week?', 'Save it as a draft, don’t publish'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools, and both are added from the Plugins page. Sign-in leaves no key to store in Paperclip.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you choose', 'Let Paperclip check, the default', 'Change, then Key or token'],
+          ['Where the secret lives', 'There is no key: you approve Paperclip in a Tadween window', 'In the connection, sent as an Authorization header'],
+          ['How to switch it off', 'Revoke Paperclip under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'Either way, the Permissions tab decides which agents can use Tadween and which actions run without asking.',
+      },
+      prompts: [
+        { tag: 'Weekly digest', nets: ['linkedin-page'], title: 'What the team shipped', text: 'Write a LinkedIn post for our page about the tasks closed last week and schedule it for Monday at 10:00.', lang: 'en' },
+        { tag: 'Launch', nets: ['linkedin-page', 'threads'], title: 'Announce a finished task', text: 'The launch task is done. Write an announcement for our LinkedIn page and Threads and save both as drafts.', lang: 'en' },
+        { tag: 'Check the week', nets: ['facebook', 'instagram'], title: 'See what is scheduled', text: 'What is scheduled on Facebook and Instagram this week? List it by day.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['facebook'], title: 'Write in Egyptian Arabic', text: 'اكتب 3 بوستات لصفحتنا على فيسبوك للأسبوع الجاي واحفظهم مسودات أوافق عليهم.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Paperclip, Claude Code or Hermes Agent?',
+        sub: 'Paperclip runs a team of agents; Claude Code and Hermes Agent are runtimes those agents can run on. This page is for Paperclip.',
+        items: [
+          { name: 'Paperclip', body: 'An open-source, self-hosted control plane for a team of AI agents, with an org chart, a task board and budgets. Add Tadween on the Plugins page.', href: 'self' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. Used by itself, one claude mcp add command adds Tadween.', href: 'claude-code' },
+          { name: 'Hermes Agent', body: 'Nous Research’s self-hosted agent. Used by itself, one hermes mcp add command adds Tadween.', href: 'hermes-agent' },
+        ],
+      },
+      notes: [
+        'Paperclip is self-hosted: it runs locally or on a server you control.',
+        'Add Tadween on the Plugins page. A server added to a runtime’s own config (claude mcp add, ~/.hermes/config.yaml) doesn’t reach agents on Paperclip Runner.',
+        'Paperclip labels Tadween Unverified server, because it isn’t in Paperclip’s reviewed catalog. The label is about review, not about whether it works.',
+        'Active actions start as Allowed, including writes. Paperclip recommends turning writes Off and allowing them deliberately.',
+      ],
+      trouble: [
+        'An agent can’t use Tadween: open the connection’s Permissions tab and check that the agent has access and the action isn’t Off.',
+        'Paperclip reads the sign-in wrong with a key: use the Custom headers option, with Authorization: Bearer and your key.',
+        'You added Tadween with claude mcp add or in ~/.hermes/config.yaml: agents on Paperclip Runner don’t see it. Add it on the Plugins page.',
+        'Paperclip sees no channels: connect your social accounts in Tadween first, then ask an agent to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Paperclip?',
+          content: 'Open Plugins in the sidebar, select Add > MCP server URL, paste {api}/mcp-oauth-dynamic, select Continue and then Check link. Paperclip takes you to Tadween to sign in; then set who can use it on the Permissions tab.',
+        },
+        {
+          title: 'Why does Paperclip say Unverified server?',
+          content: 'Tadween isn’t in Paperclip’s reviewed catalog, so Paperclip labels it Unverified server. The label is about review, not about whether the connection works.',
+        },
+        {
+          title: 'Can I stop an agent from publishing by itself?',
+          content: 'Yes. On the connection’s Permissions tab, set each action to Allowed, Ask first or Off. Active actions start as Allowed, including writes, and Paperclip recommends turning writes Off and allowing them deliberately.',
+        },
+        {
+          title: 'Do I type “Bearer” before the key?',
+          content: 'Paperclip’s docs don’t say whether Key or token adds it. Tadween accepts the key with or without “Bearer”, so enter the key alone.',
+        },
+      ],
+    },
+    rakazo: {
+      title: 'Rakazo MCP: schedule social posts from your bot | Tadween',
+      description: 'Add Tadween to Rakazo from Connect apps as a remote MCP server, connect with OAuth or a Bearer token, choose Use in this bot, and ask your bot to schedule posts.',
+      h1: 'Schedule social posts with Rakazo',
+      bullets: ['Add Tadween from Connect apps as a remote MCP server', 'Connect with OAuth, or paste an API key as a Bearer token', 'Choose Use in this bot, then ask in the chat'],
+      blurb: 'A remote MCP server from Connect apps',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A remote MCP server in Integrations',
+          steps: [
+            'On web or desktop, choose Connect apps at the bottom of the sidebar to open Integrations.',
+            'Choose +, then MCP server, and add Tadween’s remote MCP server at the HTTPS address above.',
+            'Choose Connect OAuth for the server (it’s listed under Manage MCP servers), then sign in to Tadween and approve access. Rakazo registers itself with Tadween on the first Connect OAuth, so no client ID is needed.',
+            'To give it to the bot you’re chatting with, open the server in Integrations and choose Use in this bot. If a bot asks first, choose Approve.',
+          ],
+        },
+        key: {
+          label: 'API key (Bearer token)',
+          how: 'The same server, with a Bearer token',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP).',
+            'In Rakazo, choose Connect apps at the bottom of the sidebar to open Integrations.',
+            'Choose +, then MCP server, and enter this HTTPS address:',
+            'Choose Bearer token as the authentication method, paste your key, then choose Verify and add:',
+            'Open the server in Integrations and choose Use in this bot.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween from Connect apps',
+        body: 'In Rakazo, choose Connect apps, then + and MCP server, and add this address. Then choose Connect OAuth and sign in to Tadween.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write this week’s roundup for Nile Studio on Facebook and Instagram and schedule both for Friday at 18:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Nile Studio on Facebook and Instagram' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 2 posts' },
+        ],
+        reply: 'Both are scheduled for Friday at 18:00, one for Facebook and a shorter one for Instagram.',
+        posts: [
+          { net: 'facebook', name: 'Nile Studio', text: 'This week at Nile Studio: the new…', when: 'Fri 18:00' },
+          { net: 'instagram', name: 'Nile Studio', text: 'A week at the studio, in four photos…', when: 'Fri 18:00' },
+        ],
+      },
+      ask: {
+        prompt: 'What goes out on our channels tomorrow?',
+        reply: 'Two posts tomorrow: Facebook at 10:00 and Instagram at 18:00. Both are on your Tadween calendar.',
+        nets: ['facebook', 'instagram'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled this week?', 'Draft Sunday’s post and save it as a draft'],
+      compare: {
+        title: 'OAuth or Bearer token: which should I use?',
+        sub: 'Both reach the same Tadween tools. Rakazo’s docs give the Bearer token steps in full; the OAuth steps have one choice the docs don’t name.',
+        head: ['Method', 'Sign in (OAuth)', 'API key (Bearer token)'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you choose', 'Add the server, then Connect OAuth', 'Bearer token, then Verify and add'],
+          ['Where the secret lives', 'There is no key: you approve Rakazo in a Tadween window', 'In the server you saved in Rakazo'],
+          ['How to switch it off', 'Revoke Rakazo under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'Rakazo’s Connect apps page lists No auth, Bearer token and API key header for a new server, and doesn’t say which to pick before Connect OAuth. If that step is unclear in your version, use the Bearer token method.',
+      },
+      prompts: [
+        { tag: 'Weekly roundup', nets: ['facebook', 'instagram'], title: 'A roundup every Friday', text: 'Every Friday at 16:00, write a roundup of our week for Facebook and Instagram and schedule both for 18:00.', lang: 'en' },
+        { tag: 'Morning check', nets: ['linkedin-page', 'threads'], title: 'Tell me what goes out today', text: 'Every morning, tell me what is scheduled on our channels today and which have nothing.', lang: 'en' },
+        { tag: 'When it happens', nets: ['linkedin'], title: 'Post when something happens', text: 'When I send you a customer review, turn it into a LinkedIn post and save it as a draft.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['instagram'], title: 'Write in Egyptian Arabic', text: 'كل خميس اكتب بوست إنستغرام عن عروض الويك إند وجدوله الساعة 8 بالليل.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Rakazo, OpenClaw or Hermes Agent?',
+        sub: 'All three are open-source agents you can run yourself; Rakazo also comes hosted. This page is for Rakazo.',
+        items: [
+          { name: 'Rakazo', body: 'An always-on bot platform from Inbox Zero Inc., hosted at app.rakazo.com or self-hosted. Each bot has its own memory, routines and computer. Add Tadween from Connect apps.', href: 'self' },
+          { name: 'OpenClaw', body: 'A self-hosted assistant that runs as a Gateway and talks to you through chat apps. One command in a terminal saves Tadween.', href: 'openclaw' },
+          { name: 'Hermes Agent', body: 'Nous Research’s self-hosted agent, run from the terminal, a desktop app or a messaging gateway. One command adds Tadween.', href: 'hermes-agent' },
+        ],
+      },
+      notes: [
+        'The OAuth steps have a gap in Rakazo’s docs: they don’t say which authentication method to pick before Connect OAuth. The Bearer token method is documented end to end.',
+        'Hosted Rakazo is a paid plan with a 7-day free trial; self-hosting is free.',
+        'A custom MCP server must be at a public HTTPS address, which Tadween’s is. Custom servers work on any Rakazo server, including self-hosted ones without an app catalog.',
+        'A tool call stops after six minutes with no answer or progress from the server.',
+      ],
+      trouble: [
+        'You can’t find Connect OAuth: the server is listed under Manage MCP servers. If the OAuth route is unclear in your version, use the Bearer token method.',
+        'The bot doesn’t use Tadween: open the server in Integrations and choose Use in this bot. If the bot asks first, choose Approve.',
+        'With a Bearer token: check that the key has no extra spaces and wasn’t rotated.',
+        'Rakazo sees no channels: connect your social accounts in Tadween first, then ask the bot to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Rakazo?',
+          content:
+            'On web or desktop, choose Connect apps, then + and MCP server, and add {api}/mcp-oauth-dynamic. Choose Connect OAuth, sign in to Tadween, then choose Use in this bot. With an API key, use {api}/mcp and choose Bearer token instead.',
+        },
+        {
+          title: 'OAuth or Bearer token: which should I use?',
+          content: 'OAuth leaves no key to store, and Rakazo registers itself with Tadween on the first Connect OAuth. The Bearer token steps are the ones Rakazo’s docs give in full, so use them if the OAuth route is unclear in your version.',
+        },
+        {
+          title: 'Does it work on a self-hosted Rakazo?',
+          content: 'Yes. Custom MCP servers work on any Rakazo server, including self-hosted ones without an app catalog. Tadween is at a public HTTPS address, so MCP_ALLOW_PRIVATE_ENDPOINT, the setting that allows private addresses, isn’t needed.',
+        },
+        {
+          title: 'Do I need a paid Rakazo plan?',
+          content: 'Hosted Rakazo is a paid plan with a 7-day free trial, and self-hosting is free. On the Tadween side the MCP connection comes with every plan.',
+        },
+      ],
+    },
     cursor: {
       title: 'Cursor MCP: schedule social posts from Cursor | Tadween',
       description: 'Add Tadween to Cursor’s mcp.json, sign in or read an API key from your environment, and ask Cursor’s agent to schedule social posts about what you build.',

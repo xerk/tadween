@@ -490,6 +490,106 @@ export const AI_CLIENTS: AiClientFacts[] = [
     related: ['claude', 'cursor', 'chatgpt'],
   },
   {
+    // Self-hosted: the commands run on the machine that runs the OpenClaw Gateway. The entry
+    // names its transport, because a URL entry without one uses SSE.
+    slug: 'openclaw',
+    name: 'OpenClaw',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'oauth',
+        steps: [
+          { label: 'Terminal', code: `openclaw mcp set tadween '${JSON.stringify({ url: OAUTH_URL, transport: 'streamable-http', auth: 'oauth' })}'` },
+          { label: 'Terminal', code: 'openclaw mcp login tadween' },
+          { label: 'Terminal', code: 'openclaw mcp doctor tadween --probe' },
+          null,
+        ],
+      },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: `openclaw mcp set tadween '${JSON.stringify({ url: MCP_URL, transport: 'streamable-http', headers: { Authorization: `Bearer ${KEY}` } })}'` },
+          { label: 'Terminal', code: 'openclaw mcp doctor tadween --probe' },
+        ],
+      },
+    ],
+    docs: [
+      {
+        label: 'OpenClaw docs: Transports and OAuth',
+        url: 'https://docs.openclaw.ai/cli/mcp/transports',
+        quote: "When a server has no client registration for OpenClaw yet, OpenClaw registers itself with the server's authorization server as OpenClaw MCP",
+      },
+      { label: 'OpenClaw docs: Connect MCP servers', url: 'https://docs.openclaw.ai/tools/mcp', quote: 'Give it a unique name and pick a transport: Streamable HTTP, SSE, or Stdio.' },
+      { label: 'OpenClaw docs: Configuration (MCP, skills, and plugins)', url: 'https://docs.openclaw.ai/gateway/config-extensions', quote: 'Remote entries use transport: "streamable-http" or transport: "sse";' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['hermes-agent', 'rakazo', 'claude-code'],
+  },
+  {
+    // Self-hosted. Hermes offers a CIMD client ID first and falls back to DCR, which is what
+    // Tadween serves. A URL entry with no transport uses Streamable HTTP.
+    slug: 'hermes-agent',
+    name: 'Hermes Agent',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `hermes mcp add tadween --url ${OAUTH_URL} --auth oauth` }, null, null, null] },
+      { auth: 'key', steps: [{ label: 'Terminal', code: `hermes mcp add tadween --url ${MCP_URL}` }, null, null] },
+    ],
+    docs: [
+      { label: 'Hermes Agent docs: MCP (Model Context Protocol)', url: 'https://hermesagent.com/docs/user-guide/features/mcp', quote: 'Otherwise an HTTP server asks whether it needs authentication; yes prompts for a bearer token' },
+      {
+        label: 'Hermes Agent docs: MCP Config Reference',
+        url: 'https://hermesagent.com/docs/reference/mcp-config-reference',
+        quote: 'and otherwise registers via DCR exactly as before. DCR is deprecated in the MCP spec but still what almost every deployed server uses today.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['openclaw', 'paperclip', 'claude-code'],
+  },
+  {
+    // Self-hosted. The connector on the Plugins page is the documented path on every runner;
+    // agents never speak MCP themselves, Paperclip attaches the connector to their runs.
+    slug: 'paperclip',
+    name: 'Paperclip',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] },
+      { auth: 'key', steps: [null, { label: 'MCP server URL', code: MCP_URL }, { label: 'Key or token', code: KEY }, null] },
+    ],
+    docs: [
+      {
+        label: 'Paperclip docs: Connect a custom MCP server',
+        url: 'https://docs.paperclip.ing/connectors/custom-mcp-servers/',
+        quote: 'Select Add > MCP server URL, paste the full http or https address, select Continue, and then select Check link.',
+      },
+      { label: 'Paperclip docs: Add an MCP server to an agent’s toolkit', url: 'https://docs.paperclip.ing/how-to/add-mcp-server-to-agent/', quote: 'The supported path on every runner is a connector.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['hermes-agent', 'claude-code', 'openclaw'],
+  },
+  {
+    // Hosted at app.rakazo.com or self-hosted. The docs leave one gap in the OAuth steps (which
+    // authentication choice comes before Connect OAuth); the Bearer token steps are exact.
+    slug: 'rakazo',
+    name: 'Rakazo',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] },
+      { auth: 'key', steps: [null, null, { label: 'MCP server URL', code: MCP_URL }, { label: 'Bearer token', code: KEY }, null] },
+    ],
+    docs: [
+      { label: 'Rakazo Docs: Connect apps', url: 'https://rakazo.com/docs/integrations', quote: 'Choose an authentication method (No auth, Bearer token or API key header) and then Verify and add.' },
+      { label: 'Rakazo Docs: Tools and integrations', url: 'https://rakazo.com/docs/self-host-integrations', quote: 'Remote MCP servers that use OAuth normally register Rakazo with their provider on the first Connect OAuth.' },
+      { label: 'Rakazo Docs: Build a plugin', url: 'https://rakazo.com/docs/build-a-plugin', quote: 'streamable-http and sse are supported.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['openclaw', 'hermes-agent', 'claude'],
+  },
+  {
     // Cursor's own site now calls the app Grok Build; its config file and this page's steps
     // are unchanged, so the page keeps the name people search for.
     slug: 'cursor',
@@ -558,10 +658,6 @@ export const AI_CLIENTS: AiClientFacts[] = [
     redirect to /ai-agent#clients (lib/redirects.ts). To give one a page, move it to AI_CLIENTS
     with its methods and docs and add its copy in both languages; its redirect goes away. */
 export const MORE_AI_CLIENTS: AiClientListing[] = [
-  { slug: 'openclaw', name: 'OpenClaw', kind: 'agent', tier: 'documented' },
-  { slug: 'hermes-agent', name: 'Hermes Agent', kind: 'agent', tier: 'documented' },
-  { slug: 'paperclip', name: 'Paperclip', kind: 'agent', tier: 'documented' },
-  { slug: 'rakazo', name: 'Rakazo', kind: 'agent', tier: 'documented' },
   { slug: 'claude-duet', name: 'Claude Duet', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'vague' },
   { slug: 'nanoclaw', name: 'NanoClaw', kind: 'agent', tier: 'vague' },
   { slug: 'muse', name: 'Muse', kind: 'agent', tier: 'vague' },

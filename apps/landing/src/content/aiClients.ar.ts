@@ -1382,6 +1382,434 @@ export const aiClientsAr: AiClientsDict = {
         },
       ],
     },
+    openclaw: {
+      title: 'OpenClaw MCP: جدولة منشورات التواصل من وكيلك | تدوين',
+      description: 'أضف تدوين إلى OpenClaw Gateway الذي تستضيفه بنفسك كخادم MCP عبر Streamable HTTP، بتسجيل الدخول أو بمفتاح برمجي، ثم راسل وكيلك ليجدول منشوراتك.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع OpenClaw',
+      bullets: ['أمر واحد يحفظ تدوين على OpenClaw Gateway لديك', 'سجّل الدخول بالأمر openclaw mcp login، أو أرسل مفتاحًا برمجيًا في ترويسة', 'راسل وكيلك من تطبيق المحادثة الذي تستخدمه، فيجدول المنشور'],
+      blurb: 'أمر واحد على الـGateway لديك',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'احفظ الخادم ثم سجّل الدخول',
+          steps: [
+            'على الجهاز الذي يشغّل OpenClaw Gateway، شغّل الأمر الظاهر أعلاه. يحفظ تدوين كخادم Streamable HTTP يسجّل الدخول عبر OAuth.',
+            'والـGateway يعمل، شغّل openclaw mcp login tadween. يطبع OpenClaw رابط تسجيل الدخول؛ افتحه وسجّل الدخول إلى تدوين ووافق حتى تظهر عبارة You’re connected.',
+            'شغّل openclaw mcp doctor tadween --probe لتتأكد أن الخادم يتصل ويعرض أدواته.',
+            'أرسل إلى وكيلك رسالة جديدة. لا حاجة إلى إعادة تشغيل الـGateway بعد تسجيل الدخول.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'احفظ الخادم بمفتاحك',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين وشغّل هذا على جهاز الـGateway، مع وضع المفتاح مكان ‎<your-api-key>. يحفظ تدوين كخادم Streamable HTTP مع ترويسة Authorization:',
+            'تأكد أن الخادم يتصل ويعرض أدواته:',
+          ],
+        },
+      },
+      connect: {
+        title: 'احفظ تدوين على الـGateway',
+        body: 'شغّل هذا على الجهاز الذي يشغّل OpenClaw Gateway. ثم شغّل openclaw mcp login tadween وافتح رابط تسجيل الدخول الذي يطبعه.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب ملخص الأسبوع لصفحة Nile Studio على لينكدإن من ملاحظاتي وجدوله يوم الحد الساعة 9.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Nile Studio على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم الحد الساعة 9:00، وفيه التلات حاجات اللي كتبتها الأسبوع ده.',
+        posts: [{ net: 'linkedin-page', name: 'Nile Studio', text: 'هذا الأسبوع في Nile Studio: ثلاثة…', when: 'الأحد 09:00' }],
+      },
+      ask: {
+        prompt: 'إيه اللي متجدول على قنواتنا الأسبوع ده؟ ابعت لي القائمة.',
+        reply: 'أربع بوستات الأسبوع ده: اتنين على لينكدإن وواحد على فيسبوك وواحد على ثريدز. يوم الخميس فاضي لحد دلوقتي.',
+        nets: ['linkedin-page', 'facebook', 'threads'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'اكتب ملخص الجمعة واحفظه مسودة', 'إيه اللي هينزل بكرة؟'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول لا يترك مفتاحًا في إعدادات OpenClaw، والمفتاح لا يحتاج إلى متصفح أصلًا.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تشغّله', 'openclaw mcp set مع "auth":"oauth" ثم openclaw mcp login tadween', 'openclaw mcp set مع ترويسة Authorization'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على OpenClaw في نافذة تدوين', 'في ترويسة الإدخال المحفوظ، أو في متغير بيئة يقرؤه الـGateway'],
+          ['كيف توقفه', 'ألغِ OpenClaw من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'لا تجمع بين الطريقتين: يتجاهل OpenClaw ترويسة Authorization الثابتة ما دام auth يساوي "oauth".',
+      },
+      prompts: [
+        { tag: 'ملخص أسبوعي', nets: ['linkedin-page'], title: 'ملخص كل أسبوع', text: 'كل يوم جمعة حوّل ملاحظاتي عن الأسبوع لبوست ملخص على صفحتنا في لينكدإن وجدوله يوم الحد الساعة 9.', lang: 'ar' },
+        { tag: 'عند الحدث', nets: ['facebook', 'instagram'], title: 'انشر عندما يحدث شيء', text: 'لما أبعت لك صورة من المحل، اكتب لها كابشن واحفظها مسودة على فيسبوك وإنستغرام.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page', 'threads'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على قنواتنا الأسبوع ده؟ وقول لي أنهي أيام فاضية.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Every Thursday, write a Facebook post that sums up our week and save it as a draft for me to review.', lang: 'en' },
+      ],
+      versus: {
+        title: 'OpenClaw أم Hermes Agent أم Rakazo؟',
+        sub: 'الثلاثة وكلاء مفتوحو المصدر تستطيع تشغيلهم على جهازك أو خادمك. هذه الصفحة عن OpenClaw.',
+        items: [
+          { name: 'OpenClaw', body: 'مساعد يعمل طوال الوقت وتستضيفه بنفسك، يشتغل كـGateway على جهازك أو خادمك ويحادثك عبر تطبيقات المحادثة. أمر واحد يحفظ تدوين.', href: 'self' },
+          { name: 'Hermes Agent', body: 'وكيل من Nous Research تستضيفه بنفسك، وتشغّله من الطرفية أو من تطبيق سطح المكتب أو من بوابة مراسلة. أمر hermes mcp add واحد يضيف تدوين.', href: 'hermes-agent' },
+          { name: 'Rakazo', body: 'منصة بوتات تعمل طوال الوقت، مستضافة أو على خادمك. أضف تدوين من Connect apps كخادم MCP بعيد، دون طرفية.', href: 'rakazo' },
+        ],
+      },
+      notes: [
+        'OpenClaw تستضيفه بنفسك: أنت من يشغّل الـGateway، وهذه الأوامر تُنفَّذ على جهازه.',
+        'أبقِ "transport":"streamable-http" في الإدخال. إذا خلا إدخال الرابط من transport استخدم OpenClaw بروتوكول SSE.',
+        'يستطيع المسؤول تسجيل الدخول من واجهة التحكم (Control UI) بدل openclaw mcp login: من Settings → MCP ثم Sign in عند خادم tadween.',
+        'تظهر أدوات MCP في نمطَي الأدوات (tool profiles) coding وmessaging، لا في نمط minimal.',
+      ],
+      trouble: [
+        'الخادم لا يتصل: شغّل openclaw mcp doctor tadween --probe، وتأكد أن الإدخال يحتوي "transport":"streamable-http".',
+        'يبدو أن المفتاح مُتجاهَل: تُتجاهَل ترويسة Authorization الثابتة ما دام auth يساوي "oauth". احفظ إدخال المفتاح دون auth.',
+        'الوكيل لا يجد أدوات تدوين: تأكد أنه يستخدم نمط الأدوات coding أو messaging، لا minimal.',
+        'لا يرى OpenClaw أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـOpenClaw؟',
+          content:
+            'على جهاز الـGateway، شغّل openclaw mcp set tadween بالعنوان ‎{api}/mcp-oauth-dynamic مع "transport":"streamable-http" و"auth":"oauth" كما في هذه الصفحة. ثم شغّل openclaw mcp login tadween وافتح الرابط الذي يطبعه وسجّل الدخول إلى تدوين.',
+        },
+        {
+          title: 'هل عليّ إعادة تشغيل الـGateway؟',
+          content: 'لا. يقول توثيق OpenClaw إن إعادة تشغيل الـGateway غير لازمة بعد تسجيل الدخول. أرسل إلى وكيلك رسالة جديدة فيستخدم تدوين.',
+        },
+        {
+          title: 'هل أستطيع إبقاء المفتاح خارج ملف الإعدادات؟',
+          content: 'نعم. اجعل قيمة الترويسة "Bearer ${TADWEEN_API_KEY}" وعرّف المتغير TADWEEN_API_KEY لعملية الـGateway. والأمر openclaw mcp doctor ينبّه إلى المفاتيح المكتوبة نصًّا في الترويسات.',
+        },
+        {
+          title: 'هل يستطيع كل شخص على الـGateway أن يدخل بحسابه في تدوين؟',
+          content: 'يوثّق OpenClaw الحسابات لكل شخص (oauth.identity بقيمة "per-requester"). وهي تحتاج إلى ضبط gateway.publicOrigin على عنوان HTTPS العام للـGateway، وتسجيل الدخول من Settings → MCP يحتاج إلى اتصال بصلاحية مسؤول.',
+        },
+      ],
+    },
+    'hermes-agent': {
+      title: 'Hermes Agent MCP: جدولة منشورات التواصل | تدوين',
+      description: 'أضف تدوين إلى Hermes Agent بأمر hermes mcp add واحد، بتسجيل الدخول عبر OAuth أو بلصق مفتاح برمجي، واختر الأدوات التي يراها، ثم اطلب منه جدولة منشوراتك.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Hermes Agent',
+      bullets: ['أمر hermes mcp add واحد على الجهاز الذي يشغّل Hermes', 'سجّل الدخول من المتصفح، أو الصق مفتاحًا برمجيًا كرمز bearer', 'اختر أدوات تدوين التي يراها الوكيل'],
+      blurb: 'أمر واحد ثم اختر الأدوات',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'أضف الخادم وسجّل الدخول',
+          steps: [
+            'على الجهاز الذي يشغّل Hermes، شغّل الأمر الظاهر أعلاه. يضيف تدوين مع OAuth عبر المتصفح، ويُجري Hermes تسجيل الدخول قبل أن يعرض الأدوات.',
+            'وافق في نافذة المتصفح التي تُفتح. إن كان المتصفح على جهاز آخر، فافتح هناك رابط التفويض المطبوع، ثم الصق في الطرفية العنوان الذي ينتهي إليه المتصفح.',
+            'اختر من القائمة أدوات تدوين التي يراها الوكيل. يحفظ Hermes الخادم في ‎~/.hermes/config.yaml.',
+            'ابدأ جلسة جديدة، أو شغّل ‎/reload mcp في جلسة تعمل، ليُحمَّل الخادم.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'أضف الخادم ثم الصق مفتاحك',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين، ثم أضف الخادم دون OAuth:',
+            'حين يسألك Hermes هل يحتاج الخادم إلى مصادقة، أجب بنعم (yes) والصق مفتاح تدوين كرمز bearer. يحفظه Hermes في ‎~/.hermes/.env باسم MCP_<NAME>_API_KEY، ولا يُبقي في config.yaml إلا إشارة ‎${VAR}.',
+            'ابدأ جلسة جديدة، أو شغّل ‎/reload mcp، ليُحمَّل الخادم.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين بأمر واحد',
+        body: 'شغّل هذا على الجهاز الذي يشغّل Hermes. يُفتح المتصفح، فسجّل الدخول إلى تدوين ووافق، ثم اختر الأدوات التي يراها Hermes.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'لخّص اللي نشرناه على صفحة Rakeeza الأسبوع ده وجدول بوست ملخص يوم الجمعة الساعة 5 العصر.',
+        tools: [
+          { tool: 'postsListTool', label: 'قرأ 5 منشورات من هذا الأسبوع' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم الجمعة الساعة 17:00، والملخص فيه الخمس بوستات بتوع الأسبوع.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'هذا الأسبوع في Rakeeza: خمسة تحديثات…', when: 'الجمعة 17:00' }],
+      },
+      ask: {
+        prompt: 'اكتب بوست ثريدز عن إصدار النهارده واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على ثريدز. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['threads'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'اكتب ملخص الجمعة واحفظه مسودة'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول لا يترك مفتاحًا تحفظه، والمفتاح يناسب خادمًا لا يصل إليه متصفح.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تشغّله', 'hermes mcp add مع ‎--auth oauth ثم توافق في المتصفح', 'hermes mcp add ثم تلصق المفتاح حين يسأل Hermes'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Hermes في نافذة تدوين', 'في ‎~/.hermes/.env، وفي config.yaml إشارة ‎${VAR} فقط'],
+          ['كيف توقفه', 'ألغِ Hermes من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'يستمع تسجيل الدخول على منفذ محلي في الجهاز الذي يشغّل Hermes، فيجب أن يصل المتصفح الذي توافق منه إلى ذلك الجهاز، أو تلصق العنوان الأخير في الطرفية.',
+      },
+      prompts: [
+        { tag: 'ملخص أسبوعي', nets: ['linkedin-page'], title: 'لخّص الأسبوع', text: 'اقرا اللي نشرناه الأسبوع ده وجدول بوست ملخص على صفحتنا في لينكدإن يوم الجمعة الساعة 5.', lang: 'ar' },
+        { tag: 'إصدار', nets: ['threads', 'linkedin'], title: 'أعلن عن إصدار', text: 'إصدار 2.4 نزل. اكتب بوست قصير لثريدز ولينكدإن واحفظ الاتنين مسودة.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن الأسبوع ده؟', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Write a LinkedIn post that sums up what we published this week and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Hermes Agent أم OpenClaw أم Paperclip؟',
+        sub: 'الثلاثة مفتوحو المصدر ويعملون على جهازك أو خادمك. هذه الصفحة عن Hermes Agent.',
+        items: [
+          { name: 'Hermes Agent', body: 'وكيل من Nous Research يطوّر نفسه، تشغّله من الطرفية أو من تطبيق Hermes Desktop أو من بوابة مراسلة. أمر واحد يضيف تدوين.', href: 'self' },
+          { name: 'OpenClaw', body: 'مساعد يعمل طوال الوقت كـGateway ويحادثك عبر تطبيقات المحادثة. أمر openclaw mcp set واحد يحفظ تدوين.', href: 'openclaw' },
+          { name: 'Paperclip', body: 'لوحة تحكم لفريق من الوكلاء، وقد يعملون على Hermes. هناك أضف تدوين من صفحة Plugins، لا من إعدادات Hermes نفسه.', href: 'paperclip' },
+        ],
+      },
+      notes: [
+        'Hermes تستضيفه بنفسك: يعمل على جهازك أو خادمك، وهناك تُنفَّذ هذه الأوامر.',
+        'يستمع عنوان رجوع OAuth (callback) على منفذ loopback محلي (من 27890 إلى 27894 في أول تسجيل دخول). على خادم بعيد استخدم hermes mcp login عبر تحويل المنافذ في SSH، أو الصق العنوان في الطرفية.',
+        'مع بوابة مراسلة بلا واجهة، أضف الإدخال ثم شغّل hermes mcp login tadween من طرفية؛ فإعادة التحميل التلقائية داخل الجلسة تنتظر 30 ثانية فقط.',
+        'أبقِ المفتاح خارج السكربتات والمستودعات المشتركة. يحفظه Hermes في ‎~/.hermes/.env، لا في config.yaml.',
+      ],
+      trouble: [
+        'تسجيل الدخول لا يكتمل: يجب أن يصل المتصفح الذي توافق منه إلى الجهاز الذي يشغّل Hermes. افتح رابط التفويض المطبوع والصق في الطرفية العنوان الذي ينتهي إليه المتصفح.',
+        'الأدوات لا تظهر: ابدأ جلسة جديدة، أو شغّل ‎/reload mcp في الجلسة الحالية.',
+        'مع المفتاح: تأكد أن المفتاح بلا مسافات زائدة ولم يُجدَّد.',
+        'لا يرى Hermes أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـHermes Agent؟',
+          content: 'شغّل hermes mcp add tadween --url ‎{api}/mcp-oauth-dynamic --auth oauth على الجهاز الذي يشغّل Hermes. وافق في المتصفح، واختر الأدوات من القائمة، ثم ابدأ جلسة جديدة أو شغّل ‎/reload mcp.',
+        },
+        {
+          title: 'Hermes يعمل على خادم بلا متصفح. كيف أسجّل الدخول؟',
+          content: 'افتح على جهاز آخر رابط التفويض الذي يطبعه Hermes والصق في الطرفية العنوان الذي ينتهي إليه المتصفح، أو شغّل hermes mcp login عبر تحويل المنافذ في SSH. ومع المفتاح البرمجي لا توجد خطوة متصفح أصلًا.',
+        },
+        {
+          title: 'هل أستطيع كتابة الخادم في config.yaml يدويًا؟',
+          content:
+            'نعم. تحت mcp_servers في ‎~/.hermes/config.yaml أضف tadween بالعنوان ‎{api}/mcp مع ترويسة Authorization بقيمة "Bearer ${TADWEEN_API_KEY}"، ثم ضع TADWEEN_API_KEY=<your-api-key> في ‎~/.hermes/.env.',
+        },
+        {
+          title: 'هل أستطيع تحديد أدوات تدوين التي يراها Hermes؟',
+          content: 'نعم. عند إضافة الخادم يعرض Hermes قائمة بأدوات تدوين، فتختار منها ما يراه الوكيل.',
+        },
+      ],
+    },
+    paperclip: {
+      title: 'Paperclip MCP: دع فريق وكلائك يجدول المنشورات | تدوين',
+      description: 'أضف تدوين إلى Paperclip من صفحة Plugins كرابط خادم MCP، بتسجيل الدخول أو بمفتاح برمجي، وحدّد أي الوكلاء يجدول منشورات التواصل الاجتماعي.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Paperclip',
+      bullets: ['أضف تدوين من Plugins كرابط خادم MCP', 'سجّل الدخول بحساب تدوين، أو أرسل مفتاحًا برمجيًا في ترويسة Authorization', 'اختر الوكلاء الذين يستخدمونه، واجعل كل إجراء Allowed أو Ask first أو Off'],
+      blurb: 'رابط خادم MCP في صفحة Plugins',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'موصِّل في صفحة Plugins',
+          steps: [
+            'في Paperclip افتح Plugins من الشريط الجانبي، ثم اختر Add > MCP server URL.',
+            'الصق العنوان الظاهر أعلاه واختر Continue ثم Check link. واترك تسجيل الدخول على الخيار الافتراضي Let Paperclip check («Paperclip asks the server how to sign in»).',
+            'يعلن تدوين أنه يدعم OAuth، فيسجّل Paperclip عميلًا ويأخذك إلى صفحة الدخول في تدوين. سجّل الدخول ووافق.',
+            'في تبويب Permissions للاتصال، اختر الوكلاء الذين يستخدمونه واجعل كل إجراء Allowed أو Ask first أو Off.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'الموصِّل نفسه، بمفتاحك',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين. ثم في Paperclip افتح Plugins من الشريط الجانبي واختر Add > MCP server URL.',
+            'الصق هذا العنوان واختر Continue:',
+            'اختر Change بجانب سطر تسجيل الدخول، ثم Key or token («Paperclip sends your key as an Authorization header»)، وأدخل مفتاحك واختر Done:',
+            'اختر Check link، ثم حدّد الوكلاء وصلاحيات الإجراءات في تبويب Permissions للاتصال.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين من Plugins',
+        body: 'في Paperclip افتح Plugins واختر Add > MCP server URL والصق هذا العنوان. يسأل Paperclip تدوين عن طريقة الدخول، ثم يأخذك إلى تدوين لتوافق.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب بوست لينكدإن لصفحة Rakeeza عن المهام اللي قفلناها الأسبوع ده وجدوله يوم الاتنين الساعة 10.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Rakeeza على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول يوم الاتنين الساعة 10:00، وفيه الأربع مهام اللي اتقفلت الأسبوع ده.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'ما أنجزه فريق Rakeeza هذا الأسبوع…', when: 'الاثنين 10:00' }],
+      },
+      ask: {
+        prompt: 'جهّز 3 بوستات لصفحتنا على فيسبوك للأسبوع الجاي واحفظهم مسودات أوافق عليهم.',
+        reply: 'اتحفظت 3 مسودات على صفحتكم في فيسبوك. هتلاقيهم في تقويم تدوين تراجعهم.',
+        nets: ['facebook'],
+      },
+      alsoTry: ['اعرض قنواتنا في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'احفظه مسودة وما تنشروش'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها، وكلاهما يُضاف من صفحة Plugins. تسجيل الدخول لا يترك مفتاحًا محفوظًا في Paperclip.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تختاره', 'Let Paperclip check، وهو الافتراضي', 'Change ثم Key or token'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Paperclip في نافذة تدوين', 'في الاتصال، ويُرسَل في ترويسة Authorization'],
+          ['كيف توقفه', 'ألغِ Paperclip من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'في الحالتين، تبويب Permissions هو ما يحدّد أي الوكلاء يستخدم تدوين وأي الإجراءات تُنفَّذ دون سؤال.',
+      },
+      prompts: [
+        { tag: 'ملخص أسبوعي', nets: ['linkedin-page'], title: 'ما أنجزه الفريق', text: 'اكتب بوست لينكدإن لصفحتنا عن المهام اللي اتقفلت الأسبوع اللي فات وجدوله يوم الاتنين الساعة 10.', lang: 'ar' },
+        { tag: 'إطلاق', nets: ['linkedin-page', 'threads'], title: 'أعلن عن مهمة منجزة', text: 'مهمة الإطلاق خلصت. اكتب إعلان لصفحتنا في لينكدإن ولثريدز واحفظ الاتنين مسودة.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['facebook', 'instagram'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على فيسبوك وإنستغرام الأسبوع ده؟ رتّبه باليوم.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Draft three posts for our Facebook page for next week and save them as drafts for me to approve.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Paperclip أم Claude Code أم Hermes Agent؟',
+        sub: 'Paperclip يدير فريقًا من الوكلاء، وClaude Code وHermes Agent بيئتا تشغيل قد يعمل عليهما هؤلاء الوكلاء. هذه الصفحة عن Paperclip.',
+        items: [
+          { name: 'Paperclip', body: 'لوحة تحكم مفتوحة المصدر تستضيفها بنفسك لفريق من وكلاء الذكاء الاصطناعي، فيها هيكل تنظيمي ولوحة مهام وميزانيات. أضف تدوين من صفحة Plugins.', href: 'self' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. إن استخدمته وحده، فأمر claude mcp add واحد يضيف تدوين.', href: 'claude-code' },
+          { name: 'Hermes Agent', body: 'وكيل من Nous Research تستضيفه بنفسك. إن استخدمته وحده، فأمر hermes mcp add واحد يضيف تدوين.', href: 'hermes-agent' },
+        ],
+      },
+      notes: [
+        'Paperclip تستضيفه بنفسك: يعمل على جهازك أو على خادم تتحكم فيه.',
+        'أضف تدوين من صفحة Plugins. الخادم المضاف إلى إعدادات بيئة التشغيل نفسها (claude mcp add أو ‎~/.hermes/config.yaml) لا يصل إلى الوكلاء على Paperclip Runner.',
+        'يضع Paperclip على تدوين وسم Unverified server لأنه ليس في كتالوجه المُراجَع. الوسم يخص المراجعة، ولا يعني أن الاتصال لا يعمل.',
+        'تبدأ الإجراءات النشطة بوضع Allowed، ومنها إجراءات الكتابة. ويوصي Paperclip بجعل الكتابة Off ثم السماح بها عن قصد.',
+      ],
+      trouble: [
+        'وكيل لا يستطيع استخدام تدوين: افتح تبويب Permissions للاتصال وتأكد أن الوكيل مسموح له وأن الإجراء ليس Off.',
+        'أخطأ Paperclip في تحديد طريقة الدخول مع المفتاح: استخدم خيار Custom headers، بترويسة Authorization قيمتها Bearer ثم مفتاحك.',
+        'أضفت تدوين بالأمر claude mcp add أو في ‎~/.hermes/config.yaml: الوكلاء على Paperclip Runner لا يرونه. أضفه من صفحة Plugins.',
+        'لا يرى Paperclip أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب من أحد الوكلاء عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـPaperclip؟',
+          content: 'افتح Plugins من الشريط الجانبي واختر Add > MCP server URL والصق ‎{api}/mcp-oauth-dynamic، ثم اختر Continue ثم Check link. يأخذك Paperclip إلى تدوين لتسجّل الدخول، ثم حدّد من يستخدمه في تبويب Permissions.',
+        },
+        {
+          title: 'لماذا يكتب Paperclip عبارة Unverified server؟',
+          content: 'تدوين ليس في كتالوج Paperclip المُراجَع، فيضع عليه وسم Unverified server. الوسم يخص المراجعة، ولا يعني أن الاتصال لا يعمل.',
+        },
+        {
+          title: 'هل أستطيع منع وكيل من النشر وحده؟',
+          content: 'نعم. في تبويب Permissions للاتصال اجعل كل إجراء Allowed أو Ask first أو Off. تبدأ الإجراءات النشطة بوضع Allowed، ومنها الكتابة، ويوصي Paperclip بجعل الكتابة Off ثم السماح بها عن قصد.',
+        },
+        {
+          title: 'هل أكتب كلمة Bearer قبل المفتاح؟',
+          content: 'لا يذكر توثيق Paperclip هل يضيفها خيار Key or token. وتدوين يقبل المفتاح بكلمة Bearer أو دونها، فأدخل المفتاح وحده.',
+        },
+      ],
+    },
+    rakazo: {
+      title: 'Rakazo MCP: جدولة منشورات التواصل من بوتك | تدوين',
+      description: 'أضف تدوين إلى Rakazo من Connect apps كخادم MCP بعيد، عبر OAuth أو برمز Bearer، ثم اختر Use in this bot واطلب من بوتك جدولة منشوراتك.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Rakazo',
+      bullets: ['أضف تدوين من Connect apps كخادم MCP بعيد', 'اتصل عبر OAuth، أو الصق مفتاحًا برمجيًا كرمز Bearer', 'اختر Use in this bot ثم اطلب في المحادثة'],
+      blurb: 'خادم MCP بعيد من Connect apps',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'خادم MCP بعيد في Integrations',
+          steps: [
+            'على الويب أو تطبيق سطح المكتب، اختر Connect apps أسفل الشريط الجانبي لتفتح Integrations.',
+            'اختر + ثم MCP server، وأضف خادم MCP البعيد لتدوين بعنوان HTTPS الظاهر أعلاه.',
+            'اختر Connect OAuth عند الخادم (تجده تحت Manage MCP servers)، ثم سجّل الدخول إلى تدوين ووافق. يسجّل Rakazo نفسه لدى تدوين عند أول Connect OAuth، فلا حاجة إلى معرّف عميل.',
+            'لتمنحه للبوت الذي تحادثه، افتح الخادم في Integrations واختر Use in this bot. وإذا طلب البوت الإذن أولًا فاختر Approve.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي (Bearer token)',
+          how: 'الخادم نفسه، برمز Bearer',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين.',
+            'في Rakazo اختر Connect apps أسفل الشريط الجانبي لتفتح Integrations.',
+            'اختر + ثم MCP server، وأدخل عنوان HTTPS هذا:',
+            'اختر Bearer token طريقةً للمصادقة والصق مفتاحك، ثم اختر Verify and add:',
+            'افتح الخادم في Integrations واختر Use in this bot.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين من Connect apps',
+        body: 'في Rakazo اختر Connect apps ثم + ثم MCP server وأضف هذا العنوان. ثم اختر Connect OAuth وسجّل الدخول إلى تدوين.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب ملخص الأسبوع لـNile Studio على فيسبوك وإنستغرام وجدول الاتنين يوم الجمعة الساعة 6 المغرب.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Nile Studio على فيسبوك وإنستغرام' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورين' },
+        ],
+        reply: 'الاتنين متجدولين يوم الجمعة الساعة 18:00، واحد لفيسبوك وواحد أقصر لإنستغرام.',
+        posts: [
+          { net: 'facebook', name: 'Nile Studio', text: 'هذا الأسبوع في Nile Studio: الجديد…', when: 'الجمعة 18:00' },
+          { net: 'instagram', name: 'Nile Studio', text: 'أسبوع في الاستوديو، في أربع صور…', when: 'الجمعة 18:00' },
+        ],
+      },
+      ask: {
+        prompt: 'إيه اللي هينزل على قنواتنا بكرة؟',
+        reply: 'بوستين بكرة: فيسبوك الساعة 10:00 وإنستغرام الساعة 18:00. الاتنين في تقويم تدوين.',
+        nets: ['facebook', 'instagram'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'اكتب بوست الأحد واحفظه مسودة'],
+      compare: {
+        title: 'OAuth أم رمز Bearer: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. توثيق Rakazo يذكر خطوات رمز Bearer كاملة، أما خطوات OAuth ففيها اختيار واحد لا يسمّيه التوثيق.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي (Bearer token)'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تختاره', 'أضف الخادم ثم Connect OAuth', 'Bearer token ثم Verify and add'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Rakazo في نافذة تدوين', 'في الخادم الذي حفظته في Rakazo'],
+          ['كيف توقفه', 'ألغِ Rakazo من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'صفحة Connect apps في توثيق Rakazo تذكر للخادم الجديد الخيارات No auth وBearer token وAPI key header، ولا تحدّد أيها تختار قبل Connect OAuth. إن لم تتضح الخطوة في نسختك، فاستخدم طريقة رمز Bearer.',
+      },
+      prompts: [
+        { tag: 'ملخص أسبوعي', nets: ['facebook', 'instagram'], title: 'ملخص كل جمعة', text: 'كل يوم جمعة الساعة 4 اكتب ملخص أسبوعنا لفيسبوك وإنستغرام وجدول الاتنين الساعة 6.', lang: 'ar' },
+        { tag: 'مراجعة الصباح', nets: ['linkedin-page', 'threads'], title: 'أخبرني بما ينزل اليوم', text: 'كل يوم الصبح قول لي إيه اللي متجدول على قنواتنا النهارده وأنهي قنوات فاضية.', lang: 'ar' },
+        { tag: 'عند الحدث', nets: ['linkedin'], title: 'انشر عندما يحدث شيء', text: 'لما أبعت لك تقييم من عميل، حوّله لبوست لينكدإن واحفظه مسودة.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['instagram'], title: 'اكتب بالإنجليزية', text: 'Every Thursday, write an Instagram post about our weekend offers and schedule it for 8 pm.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Rakazo أم OpenClaw أم Hermes Agent؟',
+        sub: 'الثلاثة وكلاء مفتوحو المصدر تستطيع تشغيلهم بنفسك، وRakazo متاح مستضافًا أيضًا. هذه الصفحة عن Rakazo.',
+        items: [
+          { name: 'Rakazo', body: 'منصة بوتات تعمل طوال الوقت من Inbox Zero Inc.، مستضافة على app.rakazo.com أو على خادمك. لكل بوت ذاكرته ومهامه الدورية (routines) وحاسوبه. أضف تدوين من Connect apps.', href: 'self' },
+          { name: 'OpenClaw', body: 'مساعد تستضيفه بنفسك، يعمل كـGateway ويحادثك عبر تطبيقات المحادثة. أمر واحد في الطرفية يحفظ تدوين.', href: 'openclaw' },
+          { name: 'Hermes Agent', body: 'وكيل من Nous Research تستضيفه بنفسك، وتشغّله من الطرفية أو من تطبيق سطح المكتب أو من بوابة مراسلة. أمر واحد يضيف تدوين.', href: 'hermes-agent' },
+        ],
+      },
+      notes: [
+        'في خطوات OAuth فجوة في توثيق Rakazo: لا يذكر أي طريقة مصادقة تختارها قبل Connect OAuth. أما طريقة رمز Bearer فموثّقة من أولها إلى آخرها.',
+        'Rakazo المستضاف خطة مدفوعة مع تجربة مجانية 7 أيام، والاستضافة الذاتية مجانية.',
+        'يجب أن يكون خادم MCP المخصّص على عنوان HTTPS عام، وعنوان تدوين كذلك. والخوادم المخصّصة تعمل على أي خادم Rakazo، ومنها المستضاف ذاتيًا بلا كتالوج تطبيقات.',
+        'يتوقف استدعاء الأداة بعد ست دقائق إذا لم يصل من الخادم رد أو تقدّم.',
+      ],
+      trouble: [
+        'لا تجد Connect OAuth: الخادم مدرج تحت Manage MCP servers. وإن لم يتضح مسار OAuth في نسختك، فاستخدم طريقة رمز Bearer.',
+        'البوت لا يستخدم تدوين: افتح الخادم في Integrations واختر Use in this bot. وإذا طلب البوت الإذن أولًا فاختر Approve.',
+        'مع رمز Bearer: تأكد أن المفتاح بلا مسافات زائدة ولم يُجدَّد.',
+        'لا يرى Rakazo أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب من البوت عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـRakazo؟',
+          content:
+            'على الويب أو تطبيق سطح المكتب، اختر Connect apps ثم + ثم MCP server وأضف ‎{api}/mcp-oauth-dynamic. اختر Connect OAuth وسجّل الدخول إلى تدوين، ثم اختر Use in this bot. ومع المفتاح البرمجي استخدم ‎{api}/mcp واختر Bearer token.',
+        },
+        {
+          title: 'OAuth أم رمز Bearer: أيهما أستخدم؟',
+          content: 'مع OAuth لا مفتاح تحفظه، ويسجّل Rakazo نفسه لدى تدوين عند أول Connect OAuth. وخطوات رمز Bearer هي التي يذكرها توثيق Rakazo كاملة، فاستخدمها إن لم يتضح مسار OAuth في نسختك.',
+        },
+        {
+          title: 'هل يعمل مع Rakazo المستضاف ذاتيًا؟',
+          content: 'نعم. الخوادم المخصّصة تعمل على أي خادم Rakazo، ومنها المستضاف ذاتيًا بلا كتالوج تطبيقات. وعنوان تدوين HTTPS عام، فلا حاجة إلى الإعداد MCP_ALLOW_PRIVATE_ENDPOINT الذي يسمح بالعناوين الخاصة.',
+        },
+        {
+          title: 'هل أحتاج إلى خطة Rakazo مدفوعة؟',
+          content: 'Rakazo المستضاف خطة مدفوعة مع تجربة مجانية 7 أيام، والاستضافة الذاتية مجانية. ومن جهة تدوين، اتصال MCP متاح في كل الخطط.',
+        },
+      ],
+    },
     cursor: {
       title: 'Cursor MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
       description: 'أضف تدوين إلى ملف mcp.json في Cursor، بتسجيل الدخول أو بمفتاح برمجي يُقرأ من بيئتك، واطلب من وكيل Cursor جدولة منشورات عمّا تبنيه.',

@@ -83,6 +83,22 @@ export function faqPage(items: Faq[]) {
   };
 }
 
+/** A page about one subject, with the day its facts were last checked. `path` is the page's
+    own URL path (already prefixed with /ar for Arabic). */
+export function webPage({ path, name, description, lang, updated }: { path: string; name: string; description: string; lang: string; updated: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name,
+    description,
+    inLanguage: lang,
+    url: siteUrl(path),
+    dateModified: updated,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
 /** A guide: written and published by the organization, in one language. `path` is the page's
     own URL path; `image` its Open Graph card. */
 export function article({ path, headline, description, lang, published, updated, image }: { path: string; headline: string; description: string; lang: string; published: string; updated: string; image: string }) {

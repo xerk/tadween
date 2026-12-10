@@ -1,6 +1,6 @@
 import type { AiClientsDict } from './types';
 
-// Arabic copy for the AI client pages (/ar/chatgpt, /ar/claude, /ar/cursor). Same structure and the
+// Arabic copy for the AI client pages (/ar/chatgpt, /ar/claude-code, /ar/cue and the rest). Same structure and the
 // same facts as aiClients.en.ts; each method's `steps` has one line per step in
 // lib/aiClients.ts. Menu and setting names stay in English, as the clients show them.
 export const aiClientsAr: AiClientsDict = {
@@ -70,7 +70,7 @@ export const aiClientsAr: AiClientsDict = {
     relatedTitle: 'أدوات ذكاء اصطناعي أخرى لتدوين',
     allClients: 'اعرض كل الأدوات',
     relatedLabel: 'صفحات ذات صلة:',
-    updated: 'آخر مراجعة للخطوات على توثيق الشركات المطوّرة في 10 أكتوبر 2026.',
+    updated: 'آخر مراجعة للخطوات على توثيق الشركات المطوّرة في {date}.',
     ctaTitle: 'دع {name} يخطط أسبوعك على مواقع التواصل',
     ctaBody: 'ابدأ مجانًا، اربط حساباتك، ثم اربط {name} واطلب.',
     sharedFaq: [
@@ -100,29 +100,55 @@ export const aiClientsAr: AiClientsDict = {
       },
     ],
   },
-  kinds: { assistant: 'مساعدات المحادثة', coding: 'وكلاء البرمجة والمحررات' },
+  statusPage: {
+    eyebrow: '{name} وتدوين',
+    start: 'ابدأ مجانًا',
+    standLink: 'اعرف الوضع الحالي',
+    smallPrint: 'تدوين أداة لجدولة منشورات الشبكات الاجتماعية على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب، ولها خادم MCP لأدوات الذكاء الاصطناعي. هذه الصفحة لا تذكر إلا ما يقوله توثيق {name} الرسمي، كما قرأناه في {date}.',
+    tiers: { vague: 'الخطوات غير موثّقة', none: 'لا طريقة موثّقة' },
+    standTitle: 'الوضع الحالي',
+    standSub: 'ما يقوله توثيق {name} الرسمي عن إضافة تدوين، وما لا يذكره، كما قرأناه في {date}.',
+    documentedTitle: 'ما هو موثّق',
+    missingTitle: 'ما ليس موثّقًا',
+    quotesTitle: 'بنصّ الشركة المطوّرة',
+    checked: 'قرأنا توثيق الشركة المطوّرة في {date}.',
+    todayTitle: 'ما يمكنك فعله اليوم',
+    methodTitle: 'الطريقة الموثّقة',
+    siblingTitle: 'أقرب أداة موثّقة',
+    siblingLink: 'خطوات {name}',
+    addressTitle: 'عنوان خادم MCP في تدوين',
+    addressBody: 'أي أداة توثّق شركتها إضافة خادم MCP بعيد عبر HTTP تستطيع استخدام هذا العنوان وتسجيل الدخول إلى تدوين. وفي صفحة الوكيل الذكي الخطوات العامة.',
+    addressLabel: 'عنوان خادم MCP',
+    addressLink: 'طريقة الربط',
+    ctaTitle: 'خطّط أسبوعك على مواقع التواصل في تدوين',
+    ctaBody: 'ابدأ مجانًا، واربط حساباتك، وجدول منشوراتك بالوكيل داخل تدوين أو بأداة ذكاء اصطناعي لها طريقة ربط موثّقة.',
+  },
+  kinds: { assistant: 'مساعدات المحادثة', coding: 'وكلاء البرمجة والمحررات', agent: 'الوكلاء' },
   items: {
     chatgpt: {
       title: 'ChatGPT MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
-      description: 'أضف تدوين إلى ChatGPT كتطبيق MCP مخصّص، وسجّل الدخول، واطلب من ChatGPT كتابة منشوراتك وجدولتها. الخطوات والخطط وأمثلة الطلبات.',
+      description: 'أضف تدوين إلى ChatGPT كخادم MCP مخصّص من Plugins، وسجّل الدخول، واطلب من ChatGPT كتابة منشوراتك وجدولتها. الخطوات والخطط وأمثلة الطلبات.',
       h1: 'جدولة منشورات التواصل الاجتماعي مع ChatGPT',
-      bullets: ['تطبيق MCP مخصّص في ChatGPT على الويب', 'اكتب منشوراتك وراجعها وجدولها بطلب بسيط', 'الجدولة تحتاج ChatGPT Business أو Enterprise أو Edu'],
-      blurb: 'تطبيق MCP مخصّص، بتسجيل الدخول',
+      bullets: ['خادم MCP مخصّص تضيفه من Plugins في ChatGPT على الويب', 'اكتب منشوراتك وراجعها وجدولها بطلب بسيط', 'توثّقه OpenAI لخطط ChatGPT Business وEnterprise وEdu'],
+      blurb: 'خادم MCP مخصّص من Plugins، بتسجيل الدخول',
       methods: {
         oauth: {
           label: 'تسجيل الدخول (OAuth)',
-          how: 'تطبيق مخصّص في ChatGPT على الويب',
+          how: 'خادم MCP مخصّص في ChatGPT على الويب',
           steps: [
-            'في ChatGPT على الويب افتح Settings → Apps → Advanced settings وفعّل Developer mode. في Business يستطيع ذلك المسؤول أو المالك فقط، وفي Enterprise وEdu يمكن للمسؤول أن يمنحك الصلاحية.',
-            'من Settings → Apps اضغط Create. سمّه Tadween، واختر OAuth للمصادقة، والصق عنوان خادم MCP الظاهر أعلاه.',
-            'اضغط Scan Tools، وسجّل الدخول إلى تدوين في النافذة التي تُفتح ووافق، ثم اضغط Create.',
-            'في محادثة جديدة اختر Tadween من قائمة الأدوات، أو اذكره بعلامة @.',
+            'في ChatGPT على الويب افتح Plugins (chatgpt.com/plugins).',
+            'اضغط زر علامة الجمع (+)، ثم Add custom MCP server.',
+            'اكتب اسمًا، مثل Tadween، ووصفًا إن أردت. وتحت Connection أدخل العنوان الظاهر أعلاه في خانة Server URL.',
+            'للمصادقة اختر OAuth. يسجّل ChatGPT نفسه لدى تدوين تلقائيًا (التسجيل الديناميكي للعملاء).',
+            'راجع تحذير المخاطر واختر I understand and want to continue.',
+            'اختر Create as a plugin، ثم راجع الأدوات التي اكتشفها ChatGPT.',
+            'ثبّت الإضافة. وفي محادثة جديدة اكتب @ واختر الإضافة، ثم سجّل الدخول إلى تدوين حين يطلب ChatGPT.',
           ],
         },
       },
       connect: {
-        title: 'أنشئ تطبيقًا لتدوين في ChatGPT',
-        body: 'فعّل Developer mode، وأنشئ تطبيقًا في إعدادات ChatGPT بهذا العنوان وبمصادقة OAuth، ثم سجّل الدخول إلى تدوين حين يطلب ChatGPT.',
+        title: 'أضف تدوين من Plugins في ChatGPT',
+        body: 'من Plugins أضف خادم MCP مخصّصًا بهذا العنوان وبمصادقة OAuth، وأنشئه كإضافة، ثم سجّل الدخول إلى تدوين حين يطلب ChatGPT.',
       },
       demo: {
         lang: 'ar',
@@ -141,14 +167,13 @@ export const aiClientsAr: AiClientsDict = {
       },
       alsoTry: ['اعرض قنواتي في تدوين', 'احفظ مسودة ليوم الخميس', 'حوّل المقال ده لبوست'],
       compare: {
-        title: 'أي خطط ChatGPT تستطيع الجدولة مع تدوين؟',
-        sub: 'عرض قنواتك ومنشوراتك قراءة فقط. أما الجدولة فإجراء كتابة، ولا تسمح به OpenAI في تطبيقات MCP المخصّصة إلا في بعض الخطط.',
-        head: ['خطة ChatGPT', 'تطبيقات MCP المخصّصة', 'جدولة المنشورات (إجراءات الكتابة)'],
+        title: 'أي خطط ChatGPT تستطيع إضافة تدوين؟',
+        sub: 'يذكر مركز مساعدة OpenAI الخطط التي تتاح فيها خوادم MCP المخصّصة، ومن يستطيع إضافتها في مساحة العمل.',
+        head: ['خطة ChatGPT', 'خوادم MCP المخصّصة', 'من يضيف تدوين'],
         rows: [
-          ['Business', 'نعم. يفعّل Developer mode المسؤول أو المالك فقط', 'نعم، تجريبيًا'],
-          ['Enterprise وEdu', 'نعم. يمكن للمسؤول أن يمنحك الصلاحية', 'نعم، تجريبيًا'],
-          ['Pro', 'نعم', 'ليس بعد: قراءة فقط، فيعرض القنوات والمنشورات'],
-          ['الخطط الأخرى', 'غير مذكورة لتطبيقات MCP المخصّصة', 'لا'],
+          ['Business', 'نعم، في ChatGPT على الويب', 'مسؤولو مساحة العمل ومالكوها'],
+          ['Enterprise وEdu', 'نعم، في ChatGPT على الويب', 'المسؤولون والمالكون، ومن يمنحه المسؤول صلاحية «Create plugins with MCPs» (معطّلة افتراضيًا في Enterprise)'],
+          ['Free وGo وPlus وPro', 'لا يذكرها مركز مساعدة OpenAI', 'غير موثّق'],
         ],
         note: 'من مركز مساعدة OpenAI المرتبط أعلاه. الخطط تتغير، فراجعه للقائمة الحالية.',
       },
@@ -159,39 +184,40 @@ export const aiClientsAr: AiClientsDict = {
         { tag: 'بالإنجليزية', nets: ['facebook'], title: 'اكتب بالإنجليزية', text: 'Write a Facebook post about our webinar and schedule it for Sunday at 10:00.', lang: 'en' },
       ],
       versus: {
-        title: 'ChatGPT أم Codex: لأيهما هذه الصفحة؟',
-        sub: 'لا. كلاهما من OpenAI وكلاهما يتصل بتدوين. هذه الصفحة عن ChatGPT، مساعد المحادثة.',
+        title: 'ChatGPT أم Codex أم dot: لأيها هذه الصفحة؟',
+        sub: 'الثلاثة من OpenAI. هذه الصفحة عن ChatGPT، مساعد المحادثة.',
         items: [
-          { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI على chatgpt.com. أضف تدوين كتطبيق MCP مخصّص بتسجيل الدخول، واطلب في المحادثة.', href: 'self' },
+          { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI على chatgpt.com. أضف تدوين كخادم MCP مخصّص من Plugins، وسجّل الدخول، واطلب في المحادثة.', href: 'self' },
           { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل بتدوين كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح برمجي.', href: 'agent' },
-          { name: 'Claude', body: 'مساعد المحادثة من Anthropic. يتصل به تدوين كموصِّل مخصّص، في خطط Free وPro وMax وTeam وEnterprise.', href: 'claude' },
+          { name: 'OpenAI dots', body: 'وكيل OpenAI الدائم العمل داخل ChatGPT. يستخدم الـdot الإضافات المثبّتة في حسابك، لكن OpenAI لا تذكر هل تشمل إضافات MCP المخصّصة.', href: 'openai-dots' },
         ],
       },
       notes: [
-        'الجدولة إجراء كتابة. يذكر مركز مساعدة OpenAI أن دعم MCP الكامل، بما فيه إجراءات الكتابة، تجريبي على خطط ChatGPT Business وEnterprise وEdu. أما على Pro فتطبيقات MCP المخصّصة للقراءة فقط حاليًا: يعرض ChatGPT قنواتك ومنشوراتك لكنه لا يجدول. ولا تذكر OpenAI خططًا أخرى لتطبيقات MCP المخصّصة.',
-        'تطبيقات MCP المخصّصة تعمل في ChatGPT على الويب، لا في تطبيقات الجوال. وقد يطلب ChatGPT تأكيدك قبل الجدولة.',
+        'يذكر مركز مساعدة OpenAI أن ربط خوادم MCP المخصّصة متاح لخطط ChatGPT Business وEnterprise/Edu، في ChatGPT على الويب. ولا يذكر هل تستطيع حسابات Free وGo وPlus وPro إضافتها.',
+        'في Business لا ينشئ إضافة MCP مخصّصة إلا مسؤولو مساحة العمل ومالكوها. وفي Enterprise وEdu يستطيع المسؤول أيضًا منح الأعضاء صلاحية «Create plugins with MCPs».',
+        'إضافة الخادم متاحة على الويب فقط. ويطلب ChatGPT افتراضيًا تأكيدك قبل إجراءات الكتابة، مثل الجدولة.',
       ],
       trouble: [
-        'يعرض ChatGPT منشوراتك لكنه لا يجدول: قد تكون خطتك للقراءة فقط. إجراءات الكتابة تحتاج Business أو Enterprise أو Edu.',
-        'تدوين لا يظهر في المحادثة: اختره من قائمة الأدوات، أو اذكره بعلامة @.',
-        'التطبيق لا يُحفظ: تأكد أن Developer mode مفعّل، وأنك اخترت OAuth وسجّلت الدخول إلى تدوين.',
+        'لا يظهر خيار Add custom MCP server: قد لا تسمح به خطتك أو دورك في مساحة العمل. توثّقه OpenAI لخطط Business وEnterprise وEdu، على الويب.',
+        'تدوين لا يظهر في المحادثة: اكتب @ واختر الإضافة.',
+        'الإضافة لا تتصل: تأكد أنك اخترت OAuth واستخدمت العنوان المنتهي بـ‎/mcp-oauth-dynamic. لا يستطيع ChatGPT إرسال مفتاح برمجي.',
       ],
       faq: [
         {
           title: 'كيف أربط تدوين بـChatGPT؟',
-          content: 'في ChatGPT على الويب فعّل Developer mode من Settings → Apps → Advanced settings. ثم اضغط Create في Settings → Apps، وسمّه Tadween، واختر OAuth، والصق ‎{api}/mcp-oauth-dynamic، واضغط Scan Tools وسجّل الدخول إلى تدوين.',
+          content: 'في ChatGPT على الويب افتح Plugins، واضغط زر علامة الجمع (+) ثم Add custom MCP server. سمّه Tadween، وأدخل ‎{api}/mcp-oauth-dynamic في خانة Server URL، واختر OAuth، ثم اختر Create as a plugin. ثبّت الإضافة، وسجّل الدخول إلى تدوين حين يطلب ChatGPT.',
         },
         {
-          title: 'أي خطة في ChatGPT تستطيع الجدولة في تدوين؟',
-          content: 'تذكر OpenAI أن دعم MCP الكامل، مع إجراءات الكتابة مثل الجدولة، متاح تجريبيًا على Business وEnterprise وEdu. أما Pro فيربط تطبيقات MCP المخصّصة للقراءة فقط، فيعرض ChatGPT تقويمك دون أن يضيف إليه. راجع مركز مساعدة OpenAI المرتبط أعلاه للقائمة الحالية.',
+          title: 'أي خطط ChatGPT تستطيع إضافة تدوين؟',
+          content: 'يذكر مركز مساعدة OpenAI أن ربط خوادم MCP المخصّصة متاح لخطط ChatGPT Business وEnterprise/Edu، في ChatGPT على الويب. ولا يذكر هل تستطيع Free وGo وPlus وPro إضافتها، فراجع مركز المساعدة المرتبط أعلاه للقائمة الحالية.',
         },
         {
           title: 'هل أحتاج مفتاحًا برمجيًا مع ChatGPT؟',
-          content: 'لا. إعداد تدوين في ChatGPT يسجّل الدخول عبر OAuth: تسجّل الدخول إلى تدوين في نافذة وتوافق، ولا مفتاح تلصقه.',
+          content: 'لا. خيارات ChatGPT هي OAuth أو بلا مصادقة، وتذكر OpenAI أنه لا يستطيع تقديم مفاتيح برمجية مخصّصة. تسجّل الدخول إلى تدوين في نافذة وتوافق.',
         },
         {
           title: 'ما الفرق بين ChatGPT وCodex؟',
-          content: 'لا. ChatGPT مساعد المحادثة، وCodex وكيل البرمجة من OpenAI في الطرفية والمحرر. كلاهما يتصل بتدوين، ويستطيع Codex أيضًا استخدام مفتاح برمجي.',
+          content: 'ChatGPT مساعد المحادثة، وCodex وكيل البرمجة من OpenAI في الطرفية والمحرر. كلاهما يتصل بتدوين، ويستطيع Codex أيضًا استخدام مفتاح برمجي.',
         },
       ],
     },
@@ -199,24 +225,42 @@ export const aiClientsAr: AiClientsDict = {
       title: 'موصِّل Claude MCP: جدولة منشورات التواصل الاجتماعي | تدوين',
       description: 'أضف تدوين إلى Claude كموصِّل مخصّص على الويب أو سطح المكتب، وسجّل الدخول، واطلب من Claude كتابة منشوراتك وجدولتها. الخطوات وأمثلة الطلبات.',
       h1: 'جدولة منشورات التواصل الاجتماعي مع Claude',
-      bullets: ['موصِّل مخصّص على claude.ai وClaude Desktop', 'خطّط منشوراتك واكتبها وجدولها بطلب بسيط', 'تسجيل دخول بتدوين: لا مفتاح تلصقه'],
+      bullets: ['موصِّل مخصّص على claude.ai وClaude Desktop', 'خطّط منشوراتك واكتبها وجدولها بطلب بسيط', 'تسجيل دخول بتدوين، أو مفتاح برمجي'],
       blurb: 'موصِّل مخصّص على الويب وسطح المكتب',
       methods: {
         oauth: {
           label: 'تسجيل الدخول (OAuth)',
           how: 'موصِّل مخصّص، على الويب أو سطح المكتب',
           steps: [
-            'في Claude افتح Customize → Connectors. في خطط Team وEnterprise يضيفه المالك مرة واحدة من Organization settings → Connectors، ثم يضغط كل عضو Connect.',
-            'اضغط ‎+ Add ثم Add custom connector. سمّه Tadween، والصق عنوان خادم MCP الظاهر أعلاه واضغط Continue.',
-            'راجع إعدادات المصادقة التي اكتشفها Claude واضغط Continue.',
-            'اترك Sign in now، واختر Register automatically كعميل OAuth، واضغط Add. سجّل الدخول إلى تدوين في النافذة التي تُفتح ووافق على مساحة عملك.',
-            'في المحادثة اضغط + → Connectors وفعّل Tadween.',
+            'افتح Customize → Connectors (claude.ai/customize/connectors) على الويب أو في Claude Desktop.',
+            'اضغط ‎+ Add ثم Add custom connector.',
+            'أدخل عنوان خادم MCP الظاهر أعلاه، ثم اضغط Continue.',
+            'راجع الاسم الذي ملأه Claude، مثل Tadween.',
+            'تحت Sign-in method اختر OAuth.',
+            'في طريقة تعريف Claude بنفسه اختر Automatic registration (DCR)، ويظهر في بعض النوافذ باسم Register automatically.',
+            'اضغط Add.',
+            'إن ظهر على الموصِّل زر Connect فاضغطه وسجّل الدخول إلى تدوين.',
+            'في المحادثة اضغط + ثم Connectors، وفعّل Tadween لهذه المحادثة.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'الموصِّل نفسه، بمفتاحك',
+          steps: [
+            'افتح Customize → Connectors (claude.ai/customize/connectors) على الويب أو في Claude Desktop.',
+            'اضغط ‎+ Add ثم Add custom connector.',
+            'أدخل عنوان خادم MCP التالي، ثم اضغط Continue:',
+            'راجع الاسم الذي ملأه Claude، مثل Tadween.',
+            'تحت Sign-in method اختر API key.',
+            'الصق مفتاحك البرمجي من صفحة API وMCP في إعدادات تدوين. وتحت Send as اختر Authorization: Bearer. يضيف Claude كلمة Bearer بنفسه، فأدخل المفتاح وحده:',
+            'اضغط Add.',
+            'في المحادثة اضغط + ثم Connectors، وفعّل Tadween لهذه المحادثة.',
           ],
         },
       },
       connect: {
         title: 'الصق عنوانًا واحدًا في Claude',
-        body: 'الصق هذا العنوان في Claude من Customize → Connectors → Add custom connector، ثم سجّل الدخول إلى تدوين حين يطلب Claude.',
+        body: 'الصق هذا العنوان في Claude من Customize → Connectors → Add custom connector، واختر OAuth، ثم سجّل الدخول إلى تدوين حين يطلب Claude.',
       },
       demo: {
         lang: 'ar',
@@ -240,14 +284,15 @@ export const aiClientsAr: AiClientsDict = {
       alsoTry: ['اعرض قنواتي في تدوين', 'خطّط الأسبوع الجاي على إنستغرام', 'احفظه مسودة بدل الجدولة'],
       compare: {
         title: 'أي خطط Claude تستطيع إضافة تدوين؟',
-        sub: 'يتصل تدوين بـClaude كموصِّل مخصّص. خطط Free وPro وMax وTeam وEnterprise كلها تستطيع إضافته، ومن يضيفه يختلف حسب الخطة.',
+        sub: 'يتصل تدوين بـClaude كموصِّل مخصّص. خطط Free وPro وMax وUltra وTeam وEnterprise كلها تستطيع إضافته، ومن يضيفه يختلف حسب الخطة.',
         head: ['خطة Claude', 'الموصِّلات المخصّصة', 'من يضيف تدوين'],
         rows: [
           ['Free', 'نعم، موصِّل مخصّص واحد', 'أنت، من Customize → Connectors'],
-          ['Pro وMax', 'نعم', 'أنت، من Customize → Connectors'],
-          ['Team وEnterprise', 'نعم', 'المالك، من Organization settings → Connectors؛ ثم يضغط كل عضو Connect'],
+          ['Pro وMax وUltra', 'نعم', 'أنت، من Customize → Connectors'],
+          ['Team', 'نعم', 'المالك أو المالك الأساسي، من Organization settings → Connectors؛ ثم يضغط كل عضو Connect'],
+          ['Enterprise', 'نعم', 'المالك أو المالك الأساسي أو دور مخصّص يدير Libraries، من Organization settings → Connectors؛ ثم يضغط كل عضو Connect'],
         ],
-        note: 'يتصل Claude من خوادم Anthropic، لذلك يعمل الموصِّل الذي تضيفه على claude.ai وClaude Desktop، وفي Cowork إن كانت خطتك تشمله. مركز مساعدة Claude المرتبط أعلاه فيه الخطط الحالية.',
+        note: 'يتصل Claude من خوادم Anthropic لا من جهازك، لذلك يعمل الموصِّل الذي تضيفه على claude.ai وClaude Desktop، وفي Cowork إن كانت خطتك تشمله. مركز مساعدة Claude المرتبط أعلاه فيه الخطط الحالية.',
       },
       prompts: [
         { tag: 'خطة الأسبوع', nets: ['facebook', 'instagram', 'linkedin'], title: 'خطّط أسبوعك على مواقع التواصل', text: 'خطّط لي 3 بوستات للأسبوع الجاي، واحد على فيسبوك وواحد على إنستغرام وواحد على لينكدإن، وجدولهم الاتنين والأربع والجمعة الساعة 8:30.', lang: 'ar' },
@@ -260,35 +305,139 @@ export const aiClientsAr: AiClientsDict = {
         sub: 'هي ثلاثة منتجات من Anthropic، وكلٌّ منها يتصل بتدوين. هذه الصفحة عن Claude، مساعد المحادثة.',
         items: [
           { name: 'Claude', body: 'مساعد المحادثة على claude.ai وClaude Desktop. أضف تدوين كموصِّل مخصّص واطلب في المحادثة. بلا طرفية ولا مفتاح.', href: 'self' },
-          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'agent' },
-          { name: 'Cowork', body: 'Claude Desktop حين ينجز مهام على ملفاتك. بعد إضافة تدوين في Claude يصبح الموصِّل نفسه متاحًا في Cowork.', href: 'agent' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+          { name: 'Cowork', body: 'مساحة Claude لإنجاز المهام المتعددة الخطوات، على الويب وسطح المكتب والجوال. بعد إضافة تدوين في Claude يصبح الموصِّل نفسه متاحًا في Cowork.', href: 'agent' },
         ],
       },
       notes: [
-        'الموصِّلات المخصّصة متاحة في خطط Claude المجانية وPro وMax وTeam وEnterprise. الخطة المجانية تسمح بموصِّل مخصّص واحد.',
+        'الموصِّلات المخصّصة متاحة في خطط Claude المجانية وPro وMax وUltra وTeam وEnterprise. الخطة المجانية تسمح بموصِّل مخصّص واحد.',
         'يتصل Claude من خوادم Anthropic، لذلك يعمل الموصِّل نفسه على claude.ai وClaude Desktop، وفي Cowork إن كانت خطتك تشمله.',
+        'لا يمكن تعديل عنوان الموصِّل المخصّص ولا بيانات اعتماده. لتغييرها احذفه وأضفه من جديد.',
       ],
       trouble: [
         'لا يرى Claude أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب من Claude عرض قنواتك.',
         'تدوين لا يظهر في المحادثة: اضغط + → Connectors وفعّل Tadween لهذه المحادثة.',
-        'يطلب Claude تسجيل الدخول مجددًا: اربطه من Customize → Connectors ووافق على مساحة عملك مرة أخرى.',
+        'يطلب Claude تسجيل الدخول مجددًا: افتح Customize → Connectors، واضغط Connect على Tadween ووافق على مساحة عملك مرة أخرى.',
       ],
       faq: [
         {
           title: 'كيف أربط تدوين بـClaude؟',
-          content: 'في Claude افتح Customize → Connectors، واضغط ‎+ Add ثم Add custom connector. سمّه Tadween، والصق ‎{api}/mcp-oauth-dynamic، واختر Register automatically كعميل OAuth، ثم سجّل الدخول إلى تدوين ووافق على مساحة عملك.',
+          content: 'في Claude افتح Customize → Connectors، واضغط ‎+ Add ثم Add custom connector. أدخل ‎{api}/mcp-oauth-dynamic واضغط Continue، واختر OAuth طريقةً لتسجيل الدخول ثم Automatic registration (DCR)، واضغط Add، وسجّل الدخول إلى تدوين ووافق على مساحة عملك.',
         },
         {
           title: 'هل أحتاج مفتاحًا برمجيًا مع Claude؟',
-          content: 'لا. يتصل Claude عبر OAuth: تسجّل الدخول إلى تدوين في نافذة وتوافق. لا شيء تلصقه سوى العنوان.',
+          content: 'ليس مع تسجيل الدخول: تسجّل الدخول إلى تدوين في نافذة وتوافق. وتقبل الموصِّلات المخصّصة في Claude مفتاحًا برمجيًا أيضًا، بالعنوان ‎{api}/mcp وبإرساله في Authorization: Bearer. لكن في خطط Team وEnterprise يتشارك كل من يستخدم الموصِّل المفتاح نفسه، فتسجيل الدخول أفضل هناك.',
         },
         {
           title: 'أي خيار أختار لعميل OAuth؟',
-          content: 'اختر Register automatically. يدعم تدوين التسجيل الديناميكي للعملاء، فيسجّل Claude نفسه في أول اتصال.',
+          content: 'اختر Automatic registration (DCR)، ويظهر في بعض النوافذ باسم Register automatically. يدعم تدوين التسجيل الديناميكي للعملاء، فيسجّل Claude نفسه في أول اتصال.',
         },
         {
           title: 'ما الفرق بين Claude وClaude Code وCowork؟',
-          content: 'Claude هو مساعد المحادثة على الويب وسطح المكتب. وCowork هو Claude Desktop حين ينجز مهام على ملفاتك، ويمكنه استخدام الموصِّل نفسه. أما Claude Code فوكيل البرمجة في الطرفية، وله أمر إعداد خاص من سطر واحد.',
+          content: 'Claude هو مساعد المحادثة على الويب وسطح المكتب والجوال. وCowork مساحة Claude لإنجاز المهام المتعددة الخطوات، ويمكنه استخدام الموصِّل نفسه. أما Claude Code فوكيل البرمجة في الطرفية، وله أمر إعداد خاص من سطر واحد.',
+        },
+      ],
+    },
+    'claude-code': {
+      title: 'Claude Code MCP: جدولة منشورات لينكدإن | تدوين',
+      description: 'اربط تدوين بـClaude Code بأمر واحد، بتسجيل الدخول أو بمفتاح برمجي، وجدول منشورات لينكدإن من الطرفية: سجل التغييرات والإطلاقات وملاحظات الإصدار.',
+      h1: 'جدولة منشورات لينكدإن والشبكات الاجتماعية مع Claude Code',
+      bullets: ['أمر واحد يضيف تدوين إلى Claude Code', 'سجّل الدخول من ‎/mcp، أو مرّر مفتاحًا برمجيًا في ترويسة', 'حوّل سجل التغييرات أو ملف README أو إصدارًا جديدًا إلى منشورات دون أن تغادر الطرفية'],
+      blurb: 'أمر واحد في الطرفية',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'أضف الخادم ثم سجّل الدخول',
+          steps: [
+            'شغّل الأمر الظاهر أعلاه في الطرفية. أضف ‎--scope user لاستخدام تدوين في كل مشروع.',
+            'شغّل Claude Code واكتب ‎/mcp لفتح لوحة MCP.',
+            'اختر tadween من القائمة واضغط Enter ثم اختر Authenticate. يُفتح المتصفح، فسجّل الدخول إلى تدوين ووافق.',
+            'أو سجّل الدخول من الطرفية بدل لوحة ‎/mcp بالأمر claude mcp login tadween.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'أضف الخادم بمفتاحك',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين وشغّل هذا في الطرفية، مع وضع المفتاح مكان ‎<your-api-key>:',
+            'شغّل Claude Code واكتب ‎/mcp لتتأكد أن tadween متصل.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين بأمر واحد',
+        body: 'شغّل هذا في الطرفية. ثم شغّل Claude Code واكتب ‎/mcp واختر Authenticate لتسجّل الدخول إلى تدوين.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اقرا CHANGELOG.md واكتب بوست لينكدإن عن إصدار 2.4 لصفحة Rakeeza وجدوله بكرة الساعة 9.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Rakeeza على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول بكرة الساعة 9:00، وفيه أهم 3 تغييرات في 2.4.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'نزل إصدار 2.4: تصدير بلغتين…', when: 'السبت 09:00' }],
+      },
+      ask: {
+        prompt: 'اكتب بوست لينكدإن من آخر خمس commits واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على صفحتكم في لينكدإن. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'حوّل README.md لبوست إطلاق'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول لا يترك مفتاحًا تحفظه، والمفتاح يناسب السكربتات وCI حيث لا يمكن فتح متصفح.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تشغّله', 'claude mcp add ثم Authenticate من ‎/mcp، أو claude mcp login tadween', 'claude mcp add مع ترويسة Authorization'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Claude Code في نافذة تدوين', 'في الترويسة التي تمرّرها في سطر الأوامر'],
+          ['كيف توقفه', 'ألغِ Claude Code من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'عند التشغيل بالأمر claude -p لا توجد لوحة ‎/mcp، فسجّل الدخول أولًا في جلسة تفاعلية أو بالأمر claude mcp login tadween.',
+      },
+      prompts: [
+        { tag: 'من الـcommits', nets: ['linkedin'], title: 'حوّل الـcommits إلى منشور', text: 'اكتب بوست لينكدإن من آخر خمس commits واحفظه مسودة.', lang: 'ar' },
+        { tag: 'إطلاق', nets: ['linkedin-page', 'threads'], title: 'حوّل README إلى منشور إطلاق', text: 'حوّل README.md لبوست إطلاق على صفحتنا في لينكدإن وبوست قصير على ثريدز، الاتنين بكرة الساعة 9.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن الأسبوع ده؟', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Read CHANGELOG.md and write a LinkedIn post about the new release.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Claude Code أم Claude أم Cursor؟',
+        sub: 'Claude Code وClaude كلاهما من Anthropic. هذه الصفحة عن Claude Code، وكيل البرمجة في الطرفية.',
+        items: [
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic الذي يعمل في الطرفية. أمر واحد يضيف تدوين، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
+          { name: 'Claude', body: 'مساعد المحادثة على claude.ai وClaude Desktop. أضف تدوين هناك كموصِّل مخصّص واطلب في المحادثة.', href: 'claude' },
+          { name: 'Cursor', body: 'محرر كود بالذكاء الاصطناعي. أضف تدوين إلى mcp.json واطلب من وكيله داخل المحرر، بتسجيل الدخول أو بمفتاح برمجي.', href: 'cursor' },
+        ],
+      },
+      notes: [
+        'يحتاج Claude Code حساب Pro أو Max أو Ultra أو Team أو Enterprise أو Console. خطة claude.ai المجانية لا تشمله.',
+        'يحفظ claude mcp add الخادم افتراضيًا لك وحدك في المشروع الحالي. أضف ‎--scope user لاستخدام تدوين في كل مشروع.',
+        'قد تمنع سياسة MCP التي تديرها مؤسستك خادمًا تضيفه.',
+        'أبقِ المفتاح خارج السكربتات والمستودعات المشتركة. واستخدم تسجيل الدخول على الأجهزة المشتركة.',
+      ],
+      trouble: [
+        'tadween غير متصل: اكتب ‎/mcp واختر tadween ثم Authenticate، أو شغّل claude mcp login tadween.',
+        'مع المفتاح: تأكد أن المفتاح بلا مسافات زائدة ولم يُجدَّد.',
+        'لا يرى Claude Code أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـClaude Code؟',
+          content: 'شغّل claude mcp add --transport http tadween ‎{api}/mcp-oauth-dynamic في الطرفية. ثم شغّل Claude Code واكتب ‎/mcp واختر tadween ثم Authenticate، وسجّل الدخول إلى تدوين في المتصفح.',
+        },
+        {
+          title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+          content: 'تسجيل الدخول أبسط ولا مفتاح تحفظه. استخدم المفتاح في السكربتات وCI حيث لا يمكن فتح متصفح، واحفظه كسرّ، لا في رابط.',
+        },
+        {
+          title: 'هل أستطيع استخدامه في كل المشاريع؟',
+          content: 'نعم. أضف ‎--scope user إلى أمر claude mcp add فيصبح تدوين متاحًا في كل مشاريعك.',
+        },
+        {
+          title: 'الأدوات لا تظهر. ماذا أراجع؟',
+          content: 'اكتب ‎/mcp في Claude Code وتأكد أن tadween متصل. إن لم يكن، فاختر Authenticate من جديد، أو تأكد أن المفتاح بلا مسافات زائدة ولم يُجدَّد.',
         },
       ],
     },
@@ -303,24 +452,25 @@ export const aiClientsAr: AiClientsDict = {
           label: 'تسجيل الدخول (OAuth)',
           how: 'أضف الخادم ثم سجّل الدخول',
           steps: [
-            'أضف الكتلة الظاهرة أعلاه إلى الملف ‎~/.cursor/mcp.json، أو إلى ‎.cursor/mcp.json داخل مشروع واحد، واحفظ.',
-            'افتح Customize في الشريط الجانبي لـCursor وتأكد أن tadween مفعّل. وحين يطلب Cursor تسجيل الدخول، سجّل الدخول إلى تدوين في المتصفح ووافق.',
-            'في محادثة الوكيل اطلب «اعرض قنواتي في تدوين» لتتأكد من الاتصال.',
+            'افتح الملف ‎~/.cursor/mcp.json في مجلدك الرئيسي (أنشئه إن لم يكن موجودًا) وأضف الكتلة الظاهرة أعلاه. ولمشروع واحد فقط استخدم ‎.cursor/mcp.json داخل ذلك المشروع.',
+            'احفظ الملف وأعد تشغيل التطبيق.',
+            'يسجّل التطبيق الدخول عبر OAuth. أكمل تسجيل الدخول إلى تدوين في المتصفح حين يطلب.',
+            'راجع الخادم من Customize → MCPs في الشريط الجانبي، ومن هناك تستطيع تفعيله أو إيقافه.',
           ],
         },
         key: {
           label: 'مفتاح برمجي',
           how: 'مفتاح يُقرأ من بيئتك',
           steps: [
-            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين وضعه في متغيّر بيئة، في ملف إعدادات الطرفية:',
-            'أضف هذا إلى ‎~/.cursor/mcp.json واحفظ. يقرأ Cursor المفتاح من المتغيّر، فلا يُكتب في الملف أبدًا:',
-            'أعد تشغيل Cursor، ثم افتح Customize في الشريط الجانبي وتأكد أن tadween مفعّل.',
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين واضبط TADWEEN_API_KEY في ملف إعدادات الطرفية، ليقرأه التطبيق:',
+            'أضف هذا إلى ‎~/.cursor/mcp.json. يقرأ Cursor المفتاح من المتغيّر، فلا يُكتب في الملف أبدًا:',
+            'احفظ الملف وأعد تشغيل التطبيق، ثم راجع الخادم من Customize → MCPs.',
           ],
         },
       },
       connect: {
         title: 'أضف تدوين إلى mcp.json',
-        body: 'الصق هذا في ملف mcp.json في Cursor واحفظ. يطلب منك Cursor تسجيل الدخول إلى تدوين في أول اتصال.',
+        body: 'الصق هذا في ‎~/.cursor/mcp.json واحفظ وأعد تشغيل التطبيق. يطلب منك تسجيل الدخول إلى تدوين في المتصفح.',
       },
       demo: {
         lang: 'ar',
@@ -361,20 +511,24 @@ export const aiClientsAr: AiClientsDict = {
         sub: 'الثلاثة وكلاء برمجة يستطيعون النشر على تدوين وأنت تعمل. هذه الصفحة عن Cursor، المحرر.',
         items: [
           { name: 'Cursor', body: 'محرر كود بالذكاء الاصطناعي. أضف تدوين إلى mcp.json واطلب من وكيله داخل المحرر، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
-          { name: 'Claude Code', body: 'وكيل Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'agent' },
+          { name: 'Claude Code', body: 'وكيل Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
           { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح.', href: 'agent' },
         ],
       },
-      notes: ['في Enterprise قد يحدّد المسؤول خوادم MCP المسموح بها في Cursor.'],
+      notes: [
+        'موقع Cursor نفسه يسمّي التطبيق الآن Grok Build. الخطوات هنا لم تتغير، والملف ما زال ‎~/.cursor/mcp.json.',
+        'في Enterprise يستطيع المسؤول حصر خوادم MCP المسموح بتشغيلها في قائمة.',
+        'الوكلاء السحابيون لا يقرؤون ‎~/.cursor/mcp.json، بل يستخدمون الخوادم المضبوطة في تطبيق الويب ولفريقك.',
+      ],
       trouble: [
-        'الأدوات لا تظهر: افتح لوحة Output واختر MCP Logs، وتأكد أن العنوان مكتوب بدقة.',
-        'مع المفتاح: تأكد أن TADWEEN_API_KEY مضبوط حيث يبدأ Cursor وأن المفتاح لم يُجدَّد، ثم أعد تشغيل Cursor.',
-        'تدوين غير مفعّل: افتح Customize في الشريط الجانبي وفعّل tadween.',
+        'الخادم لا يظهر: احفظ الملف وأعد تشغيل التطبيق وانظر في Customize → MCPs.',
+        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا حيث يبدأ التطبيق. أعد تشغيل التطبيق بعد تعديل ملف إعدادات الطرفية، وتأكد أن المفتاح لم يُجدَّد.',
+        'تدوين غير مفعّل: افتح Customize → MCPs في الشريط الجانبي وفعّل tadween.',
       ],
       faq: [
         {
           title: 'كيف أربط تدوين بـCursor؟',
-          content: 'أضف خادمًا باسم tadween وعنوانه ‎{api}/mcp-oauth-dynamic إلى ‎~/.cursor/mcp.json واحفظ. افتح Customize في الشريط الجانبي لـCursor، وتأكد أن tadween مفعّل، وسجّل الدخول إلى تدوين حين يطلب Cursor.',
+          content: 'أضف خادمًا باسم tadween وعنوانه ‎{api}/mcp-oauth-dynamic إلى ‎~/.cursor/mcp.json واحفظ وأعد تشغيل التطبيق. أكمل تسجيل الدخول إلى تدوين في المتصفح حين يطلب، ثم راجع الخادم من Customize → MCPs.',
         },
         {
           title: 'إعداد عام أم لكل مشروع؟',
@@ -386,7 +540,102 @@ export const aiClientsAr: AiClientsDict = {
         },
         {
           title: 'الأدوات لا تظهر. ماذا أراجع؟',
-          content: 'افتح لوحة Output واختر MCP Logs. تأكد من العنوان، وأن TADWEEN_API_KEY مضبوط حيث يبدأ Cursor، وأن المفتاح لم يُجدَّد. ثم أعد تشغيل Cursor.',
+          content: 'تأكد أن العنوان مكتوب بدقة، واحفظ الملف وأعد تشغيل التطبيق، ثم انظر في Customize → MCPs. ومع المفتاح يجب أن يكون TADWEEN_API_KEY مضبوطًا حيث يبدأ التطبيق، وألا يكون المفتاح قد جُدِّد.',
+        },
+      ],
+    },
+  },
+  status: {
+    'openai-dots': {
+      title: 'OpenAI dots وتدوين: ما توثّقه OpenAI اليوم | تدوين',
+      description: 'هل يستطيع dot من OpenAI جدولة منشوراتك عبر تدوين؟ توثّق OpenAI خوادم MCP المخصّصة في ChatGPT لا في dots. ما يقوله توثيقها، وما يعمل اليوم.',
+      h1: 'OpenAI dots وتدوين',
+      bullets: ['يستخدم الـdot الإضافات المثبّتة في حسابك على ChatGPT', 'لا تذكر OpenAI هل تشمل إضافات MCP المخصّصة', 'ولـChatGPT نفسه خطوات موثّقة لربط تدوين'],
+      blurb: 'ما توثّقه OpenAI وما لا توثّقه',
+      stand: {
+        summary: 'توثّق OpenAI إضافة خادم MCP خاص بك إلى ChatGPT، فيصبح إضافة (plugin). لكنها لا تذكر هل يستطيع الـdot استخدام إضافة أُنشئت بهذه الطريقة، ولذلك لا تستطيع هذه الصفحة أن تقول إن تدوين يعمل داخل dot.',
+        documented: [
+          'تستطيع إضافة خادم MCP مخصّص في ChatGPT، فيصبح إضافة ضمن إضافاتك الشخصية أو في مساحة عملك.',
+          'يستطيع الـdot استخدام الإضافات المدعومة المثبّتة والمفعّلة في حسابك.',
+          'شاشة Plugins في الـdot تستخدم إعدادات ChatGPT المشتركة.',
+        ],
+        missing: [
+          'هل تُعدّ إضافة MCP المخصّصة، غير المدرجة في دليل OpenAI، إضافة مدعومة للـdot.',
+          'أي التطبيقات يستطيع الـdot استخدامها: تقول OpenAI إن التطبيقات المتاحة قد تختلف.',
+          'أي خطوات لإضافة خادم MCP إلى الـdot نفسه.',
+        ],
+      },
+      today: {
+        body: 'لا شيء هنا ادعاء عن dots. هذه هي الطرق الموثّقة اليوم.',
+        points: [
+          'استخدم ChatGPT. إضافة تدوين إليه كخادم MCP مخصّص موثّقة، وخطواتها في صفحة ChatGPT. وتوثّقها OpenAI لخطط Business وEnterprise وEdu، على الويب.',
+          'استخدم الوكيل داخل تدوين. يكتب منشوراتك ويجدولها ويعرضها، دون أي ربط.',
+          'استخدم أداة ذكاء اصطناعي أخرى توثّق شركتها إضافة خادم MCP بعيد، بالعنوان أدناه.',
+        ],
+      },
+      methods: {},
+      faq: [
+        {
+          title: 'هل يستطيع dot من OpenAI جدولة منشورات في تدوين؟',
+          content: 'لا يذكر توثيق OpenAI ذلك. يستطيع الـdot استخدام الإضافات المدعومة المثبّتة في حسابك على ChatGPT، لكن لا توجد صفحة لدى OpenAI تقول هل تشمل إضافات MCP المخصّصة، وهي الطريقة التي يُضاف بها تدوين إلى ChatGPT. لذلك لا يذكر تدوين dots ضمن طرق الربط.',
+        },
+        {
+          title: 'ما الذي يعمل اليوم؟',
+          content: 'ChatGPT. توثّق OpenAI إضافة خادم MCP مخصّص من Plugins في ChatGPT على الويب، لخطط Business وEnterprise وEdu، وخطواتها في صفحة ChatGPT. أما الوكيل داخل تدوين فلا يحتاج أي إعداد.',
+        },
+        {
+          title: 'هل لتدوين إضافة في دليل OpenAI؟',
+          content: 'لا. تدوين غير مُدرج في أي متجر لتطبيقات الذكاء الاصطناعي. وحيث توثّق الأداة إضافة خادم MCP بعيد خاص بك، تضيف تدوين بنفسك.',
+        },
+        {
+          title: 'أي الخطط تستطيع استخدام dot مع خادم MCP مخصّص؟',
+          content: 'تقول OpenAI إن الوصول إلى dots يعتمد على خطتك ومنطقتك وإعدادات مساحة عملك. وإضافة خادم MCP مخصّص في ChatGPT موثّقة لخطط Business وEnterprise وEdu فقط، فقد لا يجد صاحب dot على خطة أخرى طريقة لإضافة تدوين أصلًا.',
+        },
+      ],
+    },
+    cue: {
+      title: 'Cue وتدوين: ما يوثّقه Cue اليوم | تدوين',
+      description: 'يتصل Cue بالتطبيقات الموجودة في دليله فقط، وتدوين ليس منها. ما يقوله مركز مساعدة Cue، وكيف تجدول منشوراتك بالذكاء الاصطناعي في تدوين اليوم.',
+      h1: 'Cue وتدوين',
+      bullets: ['يتصل Cue بالتطبيقات الموجودة في دليله', 'تدوين غير مُدرج فيه', 'لا يوثّق مركز مساعدة Cue طريقة لإضافة خادم MCP خاص بك'],
+      blurb: 'تطبيقات دليل Cue فقط',
+      stand: {
+        summary: 'يتصل Cue بالتطبيقات الموجودة في دليله فقط. وتدوين غير مُدرج فيه، ولا يوثّق مركز مساعدة Cue طريقة لإضافة خادم MCP أو مفتاح برمجي خاص بك. لذلك لا توجد طريقة موثّقة لاستخدام تدوين من Cue.',
+        documented: [
+          'تربط التطبيق من Apps في Cue، أو من Explore apps في Cue Desktop، وتكمل خطوات التفويض الخاصة به.',
+          'Cue تطبيق وكيل ذكاء اصطناعي شخصي من Manus، ويستخدم حساب Manus نفسه.',
+        ],
+        missing: [
+          'إضافة خادم MCP خاص بك بعنوانه.',
+          'حفظ مفتاح برمجي مخصّص، أو إنشاء موصِّل مخصّص.',
+          'هل الموصِّلات المخصّصة التي توثّقها Manus متاحة داخل Cue.',
+        ],
+      },
+      today: {
+        body: 'لا توجد خطوات لـCue نقدّمها. هذه هي الطرق الموثّقة اليوم.',
+        points: [
+          'استخدم الوكيل داخل تدوين. يكتب منشوراتك ويجدولها ويعرضها، دون أي ربط.',
+          'استخدم أداة توثّق شركتها إضافة خادم MCP بعيد، مثل ChatGPT أو Claude أو Claude Code. لكل منها صفحة بالخطوات الدقيقة.',
+          'من شيفرتك، استدعِ الواجهة البرمجية العامة لتدوين بالمفتاح من الإعدادات، API وMCP.',
+        ],
+      },
+      methods: {},
+      faq: [
+        {
+          title: 'هل يستطيع Cue جدولة منشورات في تدوين؟',
+          content: 'ليس بطريقة موثّقة. مركز مساعدة Cue يشرح ربط التطبيقات من دليله فقط، وتدوين ليس في ذلك الدليل.',
+        },
+        {
+          title: 'هل أستطيع إضافة خادم MCP في تدوين إلى Cue بنفسي؟',
+          content: 'لا يوجد في مركز مساعدة Cue مقال عن إضافة خادم MCP خاص بك أو مفتاح برمجي مخصّص أو موصِّل مخصّص. ومن دونه لا توجد خطوات نقدّمها.',
+        },
+        {
+          title: 'هل Cue هو Manus؟',
+          content: 'Cue تطبيق وكيل ذكاء اصطناعي شخصي من Manus، ويستخدمان الحساب نفسه. توثّق Manus الموصِّلات المخصّصة، لكن مركز مساعدة Cue لا يذكر أنها متاحة في Cue.',
+        },
+        {
+          title: 'كيف أجدول بالذكاء الاصطناعي في تدوين اليوم؟',
+          content: 'استخدم الوكيل داخل تدوين، أو اربط أداة توثّق شركتها إضافة خادم MCP بعيد. لكل من ChatGPT وClaude وClaude Code صفحة بالخطوات.',
         },
       ],
     },

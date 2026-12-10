@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/icons';
-import type { ClientAuth, ClientKind, McpTool } from '@/lib/aiClients';
+import type { ClientAuth, ClientKind, ClientTier, McpTool } from '@/lib/aiClients';
 import type { FeatureKey } from '@/lib/plans';
 import type { FeatureSlug } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
@@ -229,6 +229,27 @@ export interface AiClientCopy {
   faq: Faq[];
 }
 
+/** The page of a client whose vendor doesn't document adding your own MCP server (tier `vague`
+    or `none` in lib/aiClients.ts): what the vendor's pages say and don't say, and what works
+    today. It claims no connection. The vendor's quoted lines and links are in lib/aiClients.ts. */
+export interface AiClientStatusCopy {
+  title: string;
+  description: string;
+  h1: string;
+  /** Three short lines under the H1, each true today. */
+  bullets: string[];
+  /** Where the client stands, in a few words, for cards. */
+  blurb: string;
+  /** "Where things stand": the verdict in a sentence or two, then what the vendor documents
+      and what it doesn't. */
+  stand: { summary: string; documented: string[]; missing: string[] };
+  /** "What you can do today": the lead-in, then the options, the documented ones first. */
+  today: { body: string; points: string[] };
+  /** The text of each step of each route the vendor does document (lib/aiClients.ts), if any. */
+  methods: Partial<Record<ClientAuth, { label: string; how: string; steps: string[] }>>;
+  faq: Faq[];
+}
+
 export interface AiClientsDict {
   /** Labels shared by every client page; "{name}" is the client's name, "{n}" the number of steps. */
   page: {
@@ -286,7 +307,8 @@ export interface AiClientsDict {
     faqTitle: string;
     relatedTitle: string;
     allClients: string;
-    /** The related line: its label, and when the steps were last checked. */
+    /** The related line: its label, and when the steps were last checked ("{date}" is the
+        client's `checked` date). */
     relatedLabel: string;
     updated: string;
     ctaTitle: string;
@@ -294,9 +316,43 @@ export interface AiClientsDict {
     /** Questions every client page answers, after its own. */
     sharedFaq: Faq[];
   };
+  /** Labels shared by the status pages; "{name}" is the client's name, "{date}" the day its
+      vendor's docs were read. None of them says the client connects. */
+  statusPage: {
+    /** "{name} and Tadween": the hero chip, and the eyebrow on the Open Graph card. */
+    eyebrow: string;
+    start: string;
+    standLink: string;
+    smallPrint: string;
+    /** The tier, as a chip on the status card. */
+    tiers: Record<Exclude<ClientTier, 'documented'>, string>;
+    standTitle: string;
+    standSub: string;
+    documentedTitle: string;
+    missingTitle: string;
+    /** Above the vendor's quoted lines, and the date under them. */
+    quotesTitle: string;
+    checked: string;
+    todayTitle: string;
+    /** Above the steps of a route the vendor documents. */
+    methodTitle: string;
+    /** The card that links to the closest client with documented steps. */
+    siblingTitle: string;
+    siblingLink: string;
+    /** The card with Tadween's MCP address, for any tool that documents adding one. */
+    addressTitle: string;
+    addressBody: string;
+    addressLabel: string;
+    addressLink: string;
+    ctaTitle: string;
+    ctaBody: string;
+  };
   /** Group titles of the "Works with" grid on the AI agent page. */
   kinds: Record<ClientKind, string>;
+  /** The documented clients' pages. */
   items: Record<string, AiClientCopy>;
+  /** The status pages. */
+  status: Record<string, AiClientStatusCopy>;
 }
 
 /** The words of the home page's calendar demo (components/CalendarDemo.tsx). The demo week is
@@ -563,7 +619,7 @@ export interface Dict {
   arabic: Head & { eyebrow: string; bullets: string[]; more?: { href: string; label: string } };
   agentTeaser: Head & { link: string };
   /** The home page's grid of ways to schedule from outside the app. The tools, their marks,
-      brand colours and pages are in lib/aiClients.ts (WORKS_WITH); this is the words and what
+      brand colours and pages are in lib/aiClients.ts (POWER_CLIENTS); this is the words and what
       each tool's window shows. Tool names in the windows are MCP tools from MCP_TOOLS. */
   power: Head & {
     /** Before the clients that have no card of their own. */
@@ -575,8 +631,9 @@ export interface Dict {
       claudeCode: PowerCard & { label: string; prompt: string; calls: { tool: string; label: string }[]; reply: string };
       /** An editor: the open file's name and lines, then its agent's chat. */
       cursor: PowerCard & { file: string; lines: string[]; demo: ChatDemo };
-      /** A workflow: the trigger, the agent and its two sub-nodes, then what the run did. */
-      n8n: PowerCard & { nodes: { trigger: PowerNode; agent: PowerNode; model: PowerNode; tool: PowerNode }; done: { tool: string; label: string } };
+      /** A workflow: the trigger and the HTTP Request node that calls the public API, then
+          what the run did. */
+      n8n: PowerCard & { nodes: { trigger: PowerNode; request: PowerNode }; done: string };
       /** The request panel's post text, and the post it puts on the calendar. */
       api: PowerCard & { content: string; post: ChatDemo['posts'][number] };
     };
@@ -601,10 +658,13 @@ export interface Dict {
     /** The "Works with" grid; the clients come from lib/aiClients.ts. */
     works: Head & {
       note: string;
-      /** Clients without a page, named as text (lib/aiClients.ts MORE_AI_CLIENTS). */
+      /** Documented clients without a page yet, by name (lib/aiClients.ts MORE_AI_CLIENTS). */
       also: string;
       alsoNote: string;
       alsoLink: string;
+      /** The clients whose vendors don't document a way in, by name; no "works with" here. */
+      unclear: string;
+      unclearNote: string;
     };
     /** Connect and ask: the address to copy, a first question, four short steps, then a
         card per client. "{api}" in code is replaced with the API address. */

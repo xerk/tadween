@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
-import { AI_CLIENTS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientKind } from '@/lib/aiClients';
+import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
-import { article, breadcrumbs, faqPage, organization, softwareApplication, website } from '@/lib/jsonld';
+import { article, breadcrumbs, faqPage, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView } from '@/lib/plans';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
@@ -18,7 +18,7 @@ import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
 import { PricingTable } from './PricingTable';
-import { AgentChat, AllFeatures, ArabicSection, CheckList, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons, networkName } from './sections';
+import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons, networkName } from './sections';
 import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
@@ -288,7 +288,9 @@ export function AgentPage({ t }: { t: Dict }) {
           <div className="pz-also" data-reveal>
             <h3 className="t-h3">{a.works.also}</h3>
             <p lang="en" dir="ltr">
-              {MORE_AI_CLIENTS.map((c) => c.name).join(' · ')}
+              {MORE_AI_CLIENTS.filter((c) => c.tier === 'documented')
+                .map((c) => c.name)
+                .join(' · ')}
             </p>
             <p className="t-body">
               {a.works.alsoNote}{' '}
@@ -297,6 +299,19 @@ export function AgentPage({ t }: { t: Dict }) {
                 <Icon name="arrow-right" className="pz-flip-rtl" />
               </a>
             </p>
+          </div>
+          {/* Named apart from the tools that work: their vendors document no way to add Tadween. */}
+          <div className="pz-also" data-reveal>
+            <h3 className="t-h3">{a.works.unclear}</h3>
+            <p lang="en" dir="ltr">
+              {ALL_AI_CLIENTS.filter((c) => c.tier !== 'documented').map((c, i) => (
+                <span key={c.slug}>
+                  {i ? ' · ' : null}
+                  {clientBySlug(c.slug) ? <a href={localePath(t.lang, clientPath(c.slug))}>{c.name}</a> : c.name}
+                </span>
+              ))}
+            </p>
+            <p className="t-body">{a.works.unclearNote}</p>
           </div>
           <p className="pz-fine pz-center-text">{a.works.note}</p>
         </div>
@@ -647,32 +662,33 @@ function ClientCard({ t, c }: { t: Dict; c: AiClientFacts }) {
   return (
     <a className="pz-chcard" href={localePath(t.lang, clientPath(c.slug))}>
       <span className="pz-tile-ic is-logo">
-        <img src={c.logo} width={20} height={20} alt="" />
+        <ClientMark c={c} size={20} />
       </span>
       <span>
         <strong lang="en" dir="ltr">
           {c.name}
         </strong>
-        <span>{t.aiClients.items[c.slug].blurb}</span>
+        <span>{(t.aiClients.items[c.slug] ?? t.aiClients.status[c.slug]).blurb}</span>
       </span>
       <Icon name="chevron-right" className="pz-flip-rtl pz-muted" />
     </a>
   );
 }
 
-const CLIENT_KINDS: ClientKind[] = ['assistant', 'coding'];
-
-/** Every client page, grouped by kind: the "Works with" grid on the AI agent page. */
+/** Every documented client's page, grouped by kind: the "Works with" grid on the AI agent page. */
 function ClientsGrid({ t }: { t: Dict }) {
+  const pages = AI_CLIENTS.filter((c) => c.tier === 'documented');
   return (
     <div className="pz-chgroups">
-      {CLIENT_KINDS.map((kind) => (
+      {CLIENT_KINDS.filter((kind) => pages.some((c) => c.kind === kind)).map((kind) => (
         <div key={kind}>
           <h3 id={`k-${kind}`} className="t-h3 pz-group-title">
             {t.aiClients.kinds[kind]}
           </h3>
           <ul className="pz-chcards" data-stagger aria-labelledby={`k-${kind}`}>
-            {AI_CLIENTS.filter((c) => c.kind === kind).map((c) => (
+            {pages
+              .filter((c) => c.kind === kind)
+              .map((c) => (
               <li key={c.slug}>
                 <ClientCard t={t} c={c} />
               </li>
@@ -778,6 +794,201 @@ function LinkCard({ href, title, body, lang }: { href: string; title: string; bo
   );
 }
 
+/** The steps of one way to connect, each with its snippet, under the method's label. */
+function MethodPanel({ t, auth, steps, words, title }: { t: Dict; auth: ClientAuth; steps: (ClientCode | null)[]; words: { label: string; steps: string[] }; title: string }) {
+  return (
+    <div className="pz-panel pz-method-panel" data-reveal>
+      <span className={cx('pz-method', auth !== 'oauth' && 'is-key')}>
+        <Icon name={auth === 'key' ? 'key' : auth === 'api' ? 'globe' : 'shield-check'} size={14} />
+        {words.label}
+      </span>
+      <h3 className="t-h3">{title}</h3>
+      <ol className="pz-mini-steps is-code">
+        {steps.map((code, i) => (
+          <li key={i}>
+            <div>
+              <p>{words.steps[i]}</p>
+              {code ? <Code t={t} label={code.label} code={code.code} /> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The foot of every client page: its related clients, then the links to the lists and the
+    line that says when the vendor's docs were last read. */
+function ClientRelated({ t, facts, updated }: { t: Dict; facts: AiClientFacts; updated: string }) {
+  const p = t.aiClients.page;
+  return (
+    <section className="pz-sec is-tight" aria-labelledby="related-title">
+      <div className="pz-container">
+        <h2 id="related-title" className="t-h3 pz-group-title">
+          {p.relatedTitle}
+        </h2>
+        <ul className="pz-chcards">
+          {facts.related.map((r) => (
+            <li key={r}>
+              <ClientCard t={t} c={clientBySlug(r)!} />
+            </li>
+          ))}
+        </ul>
+        <p className="pz-fine pz-aifine">
+          {p.relatedLabel} <a href={`${localePath(t.lang, PATHS.agent)}#clients`}>{p.allClients}</a>, <a href={localePath(t.lang, PATHS.channels)}>{t.nav.allChannels}</a>,{' '}
+          <a href={localePath(t.lang, PATHS.pricing)}>{t.nav.pricing}</a>. {updated} {t.agentPage.works.note}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** The day a client's vendor docs were last read, written out in the page's language. */
+const checkedDate = (t: Dict, facts: AiClientFacts) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(facts.checked));
+
+/** The page of a client whose vendor documents no way to add Tadween (tier `vague` or `none`):
+    where things stand, with the vendor's own lines quoted, linked and dated, then what works
+    today (a route the vendor does document, the closest documented client, and the MCP
+    address), questions (FAQPage data), related pages and the call to action. It says nothing
+    connects, so it shares none of the full page's "{name} works with" lines. */
+function AiClientStatusPage({ t, facts }: { t: Dict; facts: AiClientFacts }) {
+  const copy = t.aiClients.status[facts.slug];
+  const p = t.aiClients.page;
+  const s = t.aiClients.statusPage;
+  const fill = (text: string) => text.replaceAll('{name}', facts.name).replaceAll('{date}', checkedDate(t, facts));
+  const path = clientPath(facts.slug);
+  const agentPath = localePath(t.lang, PATHS.agent);
+  const crumbs = trail(t, { name: t.agentPage.eyebrow, href: agentPath }, { name: facts.name, href: localePath(t.lang, path) });
+  const faq = copy.faq.map((f) => ({ title: f.title, content: withApi(f.content) }));
+  const sibling = facts.sibling ? clientBySlug(facts.sibling) : undefined;
+  return (
+    <Shell t={t} path={path} jsonLd={[webPage({ path: localePath(t.lang, path), name: copy.h1, description: copy.description, lang: t.lang, updated: facts.checked }), faqPage(faq), trailLd(crumbs)]}>
+      <div className="pz-aipage">
+        <section className="pz-aihero" aria-labelledby="client-title">
+          <div className="pz-container pz-hero-grid">
+            <div className="pz-hero-copy">
+              <nav className="pz-crumbs is-start" aria-label={t.nav.breadcrumb}>
+                <ol>
+                  {crumbs.map((c, i) => (
+                    <li key={c.href}>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+                  ))}
+                </ol>
+              </nav>
+              <span className="pz-aichip" data-hero-in>
+                <span className="pz-aichip-ic is-logo">
+                  <ClientMark c={facts} size={16} />
+                </span>
+                {fill(s.eyebrow)}
+              </span>
+              <h1 id="client-title" className="display" data-hero-in="rise">
+                {copy.h1}
+              </h1>
+              <ul className="pz-aibullets" data-hero-in="rise">
+                {copy.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <div data-hero-in>
+                <TrialButtons t={t} primary={s.start} secondaryHref="#status" secondary={s.standLink} />
+              </div>
+              <p className="pz-aismall" data-hero-in="rise">
+                {fill(s.smallPrint)} <a href={`${agentPath}#clients`}>{p.smallPrintLink}</a>.
+              </p>
+            </div>
+            <div className="pz-aihero-art" data-hero-in>
+              <div className="pz-panel pz-status-card">
+                <span className="pz-tile-ic is-logo">
+                  <ClientMark c={facts} size={28} />
+                </span>
+                <span className="pz-method is-key">
+                  <Icon name="circle-help" size={14} />
+                  {s.tiers[facts.tier === 'none' ? 'none' : 'vague']}
+                </span>
+                <p className="t-body">{copy.stand.summary}</p>
+                <p className="pz-fine">{fill(s.checked)}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="pz-sec" id="status" aria-labelledby="status-title">
+          <div className="pz-container">
+            <SectionHead id="status-title" start title={s.standTitle} sub={fill(s.standSub)} />
+            <div className="pz-pair" data-stagger>
+              <div className="pz-panel">
+                <h3 className="t-h3">{fill(s.documentedTitle)}</h3>
+                <CheckList items={copy.stand.documented} />
+              </div>
+              <div className="pz-panel">
+                <h3 className="t-h3">{fill(s.missingTitle)}</h3>
+                <ul className="pz-client-notes">
+                  {copy.stand.missing.map((m) => (
+                    <li key={m}>
+                      <Icon name="circle-help" size={16} />
+                      <span>{m}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="pz-panel pz-quotes" data-reveal>
+              <h3 className="t-h3">{fill(s.quotesTitle)}</h3>
+              <ul lang="en" dir="ltr">
+                {facts.docs.map((d) => (
+                  <li key={d.url}>
+                    <blockquote cite={d.url}>“{d.quote}”</blockquote>
+                    <a href={d.url} rel="noopener nofollow" target="_blank">
+                      {d.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="pz-fine">{fill(s.checked)}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="pz-sec is-ruled" id="today" aria-labelledby="today-title">
+          <div className="pz-container">
+            <SectionHead id="today-title" start title={s.todayTitle} sub={copy.today.body} />
+            <div className="pz-panel" data-reveal>
+              <CheckList items={copy.today.points} />
+            </div>
+            {facts.methods.map((m) => (
+              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={s.methodTitle} />
+            ))}
+            <div className="pz-pair pz-status-next" data-stagger>
+              {sibling ? (
+                <div className="pz-panel">
+                  <h3 className="t-h3">{s.siblingTitle}</h3>
+                  <ClientCard t={t} c={sibling} />
+                  <a className="pz-more-link" href={localePath(t.lang, clientPath(sibling.slug))}>
+                    {fillAll(s.siblingLink, { name: sibling.name })}
+                    <Icon name="arrow-right" className="pz-flip-rtl" />
+                  </a>
+                </div>
+              ) : null}
+              <div className="pz-panel">
+                <h3 className="t-h3">{s.addressTitle}</h3>
+                <p className="t-body">{s.addressBody}</p>
+                <Code t={t} label={s.addressLabel} code={MCP_ENDPOINTS.oauth} />
+                <a className="pz-more-link" href={`${agentPath}#connect`}>
+                  {s.addressLink}
+                  <Icon name="arrow-right" className="pz-flip-rtl" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <FaqSection id="faq" title={fill(p.faqTitle)} items={faq} wide className="is-ruled" />
+        <ClientRelated t={t} facts={facts} updated={fill(s.checked)} />
+        <CTA t={t} title={s.ctaTitle} body={s.ctaBody} visual={<Shot t={t} id="calendar-preview" />} />
+      </div>
+    </Shell>
+  );
+}
+
 const CompareCell = ({ text }: { text: string }) =>
   text.startsWith('{api}') ? (
     <code dir="ltr" className="pz-inline-code">
@@ -795,8 +1006,11 @@ const CompareCell = ({ text }: { text: string }) =>
     to action. Each client shows its own mark next to its name. */
 export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
   const facts = clientBySlug(slug)!;
+  // A client whose vendor documents no way in gets the status page, which claims no connection.
+  if (facts.tier !== 'documented') return <AiClientStatusPage t={t} facts={facts} />;
   const copy = t.aiClients.items[slug];
   const p = t.aiClients.page;
+  const updated = p.updated.replace('{date}', checkedDate(t, facts));
   const lead = facts.methods[0];
   const fill = (s: string) => s.replaceAll('{name}', facts.name).replaceAll('{n}', new Intl.NumberFormat(t.numberLocale).format(lead.steps.length));
   const path = clientPath(slug);
@@ -807,7 +1021,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
   const leadWords = copy.methods[lead.auth]!;
   const versusHref = (href: string) => (href === 'self' ? null : href === 'agent' ? agentHref : localePath(t.lang, clientPath(href)));
   return (
-    <Shell t={t} path={path} jsonLd={[faqPage(faq), trailLd(crumbs)]}>
+    <Shell t={t} path={path} jsonLd={[webPage({ path: localePath(t.lang, path), name: copy.h1, description: copy.description, lang: t.lang, updated: facts.checked }), faqPage(faq), trailLd(crumbs)]}>
       <div className="pz-aipage">
         <section className="pz-aihero" aria-labelledby="client-title">
           <div className="pz-container pz-hero-grid">
@@ -821,7 +1035,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
               </nav>
               <span className="pz-aichip" data-hero-in>
                 <span className="pz-aichip-ic is-logo">
-                  <img src={facts.logo} width={16} height={16} alt="" />
+                  <ClientMark c={facts} size={16} />
                 </span>
                 {fill(p.eyebrow)}
               </span>
@@ -838,7 +1052,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
                 <TrialButtons t={t} primary={p.start} secondaryHref="#connect" secondary={fill(p.stepsLink)} />
               </div>
               <p className="pz-aismall" data-hero-in="rise">
-                {fill(p.smallPrint).replace('{updated}', p.updated)} <a href={agentHref}>{p.smallPrintLink}</a>.
+                {fill(p.smallPrint).replace('{updated}', updated)} <a href={agentHref}>{p.smallPrintLink}</a>.
               </p>
             </div>
             <div className="pz-aihero-art" data-hero-in>
@@ -896,7 +1110,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
                   </p>
                   <div className="pz-askchat-reply" data-step style={{ ['--d' as string]: '300ms' }}>
                     <span className="pz-tile-ic is-logo" aria-hidden="true">
-                      <img src={facts.logo} width={16} height={16} alt="" />
+                      <ClientMark c={facts} size={16} />
                     </span>
                     <div>
                       <p dir="auto">{copy.ask.reply}</p>
@@ -952,28 +1166,9 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
             <SectionHead id="compare-title" start title={copy.compare.title} sub={copy.compare.sub} />
             <CompareTable head={copy.compare.head} rows={copy.compare.rows.map(([label, ...cells]) => ({ label, cells: cells.map((c) => <CompareCell text={c} />) }))} />
             <p className="pz-fine pz-aifine">{copy.compare.note}</p>
-            {facts.methods.slice(1).map((m) => {
-              const words = copy.methods[m.auth]!;
-              return (
-                <div key={m.auth} className="pz-panel pz-method-panel" data-reveal>
-                  <span className={cx('pz-method', m.auth === 'key' && 'is-key')}>
-                    <Icon name={m.auth === 'key' ? 'key' : 'shield-check'} size={14} />
-                    {words.label}
-                  </span>
-                  <h3 className="t-h3">{p.otherMethod}</h3>
-                  <ol className="pz-mini-steps is-code">
-                    {m.steps.map((code, i) => (
-                      <li key={i}>
-                        <div>
-                          <p>{words.steps[i]}</p>
-                          {code ? <Code t={t} label={code.label} code={code.code} /> : null}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              );
-            })}
+            {facts.methods.slice(1).map((m) => (
+              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={p.otherMethod} />
+            ))}
           </div>
         </section>
 
@@ -1017,12 +1212,14 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
                   <span>{p.mcpCodeLabel}</span>
                 </figcaption>
                 <dl>
-                  {facts.methods.map((m) => (
-                    <div key={m.auth} className="is-endpoint">
-                      <dt dir="ltr">{withApi(MCP_ENDPOINTS[m.auth])}</dt>
-                      <dd>{copy.methods[m.auth]!.label}</dd>
-                    </div>
-                  ))}
+                  {facts.methods.map((m) =>
+                    m.auth === 'api' ? null : (
+                      <div key={m.auth} className="is-endpoint">
+                        <dt dir="ltr">{withApi(MCP_ENDPOINTS[m.auth])}</dt>
+                        <dd>{copy.methods[m.auth]!.label}</dd>
+                      </div>
+                    )
+                  )}
                   {MCP_TOOLS.map((tool) => (
                     <div key={tool}>
                       <dt dir="ltr">{tool}</dt>
@@ -1132,24 +1329,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
 
         <FaqSection id="faq" title={fill(p.faqTitle)} items={faq} wide className="is-ruled" />
 
-        <section className="pz-sec is-tight" aria-labelledby="related-title">
-          <div className="pz-container">
-            <h2 id="related-title" className="t-h3 pz-group-title">
-              {p.relatedTitle}
-            </h2>
-            <ul className="pz-chcards">
-              {facts.related.map((r) => (
-                <li key={r}>
-                  <ClientCard t={t} c={clientBySlug(r)!} />
-                </li>
-              ))}
-            </ul>
-            <p className="pz-fine pz-aifine">
-              {p.relatedLabel} <a href={agentHref}>{p.allClients}</a>, <a href={localePath(t.lang, PATHS.channels)}>{t.nav.allChannels}</a>,{' '}
-              <a href={localePath(t.lang, PATHS.pricing)}>{t.nav.pricing}</a>. {p.updated} {t.agentPage.works.note}
-            </p>
-          </div>
-        </section>
+        <ClientRelated t={t} facts={facts} updated={updated} />
         <CTA t={t} title={fill(p.ctaTitle)} body={fill(p.ctaBody)} visual={<Shot t={t} id="calendar-preview" />} />
       </div>
     </Shell>

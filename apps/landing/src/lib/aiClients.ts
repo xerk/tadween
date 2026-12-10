@@ -1,22 +1,30 @@
 import type { IconName } from '@/components/icons';
 
-// The AI clients that can connect to Tadween's MCP server, as facts that don't change with
-// the language: how each one connects, the exact snippets, and the vendor's own docs that
-// back every step. Steps follow the vendor's current docs (checked 2026-10-10) and the same
+// The AI tools the site names, as facts that don't change with the language: how each one
+// connects, the exact snippets, and the vendor's own docs (with the line that backs each
+// claim). Steps follow the vendor's current docs, checked on CLIENTS_CHECKED, and the same
 // snippets as Settings → API & MCP in the app; where the app's wording is older, the notes
 // file lists the differences. The words for each step live in content/aiClients.en.ts and
 // content/aiClients.ar.ts, in the same order.
 //
-// A client is listed only when its vendor documents adding your own remote MCP server
-// (OAuth sign-in or a URL with a header). Tadween has no app in any vendor's directory, so
-// clients that only take listed apps are left out. docs/tadween/ai-client-pages-notes.md
-// has the doc checks and the clients that were skipped, with the reasons.
+// Every tool is listed, in one of three tiers, and a page may claim only what the tool's
+// vendor documents today:
+//   documented  the vendor documents adding your own remote MCP server (OAuth sign-in or a
+//               URL with a header): the full page, with the steps;
+//   vague       the vendor says custom servers are supported but not how, exactly: a status
+//               page that says so and gives the nearest documented route;
+//   none        only apps in the vendor's own catalog, where Tadween isn't listed: a status
+//               page that says so.
+// AI_CLIENTS have a page; MORE_AI_CLIENTS are named in the menu, the footer and on /ai-agent
+// until their copy is written. docs/tadween/ai-client-pages-notes.md has the doc checks.
 //
 // In code, {api} is the MCP base (NEXT_PUBLIC_MCP_URL or NEXT_PUBLIC_API_URL, else a placeholder) and the key is
 // always a placeholder in a header or an environment variable, never in a URL.
 
-export type ClientKind = 'assistant' | 'coding';
-export type ClientAuth = 'oauth' | 'key';
+export type ClientKind = 'assistant' | 'coding' | 'agent';
+export type ClientTier = 'documented' | 'vague' | 'none';
+/** `api` is Tadween's public REST API, for tools whose documented route is an HTTP request. */
+export type ClientAuth = 'oauth' | 'key' | 'api';
 
 /** A snippet a step shows under its text, with the label on its window. */
 export interface ClientCode {
@@ -30,20 +38,47 @@ export interface ClientMethod {
   steps: (ClientCode | null)[];
 }
 
-export interface AiClientFacts {
+/** A page of the vendor's documentation, and the line on it (25 words or fewer, verbatim)
+    that backs what the client's page says. */
+export interface ClientDoc {
+  label: string;
+  url: string;
+  quote: string;
+}
+
+/** What the menu, the footer and the lists need of every tool, page or not. */
+export interface AiClientListing {
   slug: string;
   /** The product's own name, always shown as text in its own spelling. */
   name: string;
   /** The product's mark (Simple Icons, CC0 SVG, unmodified, in the brand's colour) in
-      public/logos. Used to say "works with"; the footer carries the trademark notice. */
-  logo: string;
+      public/logos. Used to say "works with"; the footer carries the trademark notice.
+      Without one (no openly licensed mark), the tool shows its initial on a tile. */
+  logo?: string;
+  /** The brand's colour, where a mark drawn as a mask takes it on hover. Near-black brands
+      leave it out and keep the text colour. */
+  brand?: string;
+  /** Always-on, self-hosted and desktop agents are `agent`. */
   kind: ClientKind;
-  /** The first method is the one the page leads with ("Connect in N steps"). */
-  methods: ClientMethod[];
-  /** The vendor's documentation for adding a remote MCP server. */
-  docs: { label: string; url: string }[];
-  related: string[];
+  tier: ClientTier;
 }
+
+export interface AiClientFacts extends AiClientListing {
+  /** The first method is the one a documented client's page leads with ("Connect in N
+      steps"). A status page shows the methods the vendor does document, if any. */
+  methods: ClientMethod[];
+  /** The vendor's documentation, the first being the page the steps or the status rest on. */
+  docs: ClientDoc[];
+  /** The day the docs were last read (ISO), shown on the page and in the sitemap. */
+  checked: string;
+  /** Slugs of other clients with a page. */
+  related: string[];
+  /** On a status page: the slug of the closest client with documented steps. */
+  sibling?: string;
+}
+
+/** The day every vendor's documentation below was last read. */
+export const CLIENTS_CHECKED = '2026-12-10';
 
 const OAUTH_URL = '{api}/mcp-oauth-dynamic';
 const MCP_URL = '{api}/mcp';
@@ -51,10 +86,10 @@ const KEY = '<your-api-key>';
 
 const json = (value: object) => JSON.stringify(value, null, 2);
 /** Puts the key in an environment variable, in the shell profile, for clients that read it. */
-const EXPORT_KEY = { label: 'Terminal', code: `export TADWEEN_API_KEY="${KEY}"` };
+const EXPORT_KEY = { label: 'Shell profile', code: `export TADWEEN_API_KEY="${KEY}"` };
 
-/** A neutral glyph per kind of client, for places that list clients without a page. */
-export const KIND_ICON: Record<ClientKind, IconName> = { assistant: 'message-circle', coding: 'terminal' };
+/** A neutral glyph per kind of client, for places that draw a client's window. */
+export const KIND_ICON: Record<ClientKind, IconName> = { assistant: 'message-circle', coding: 'terminal', agent: 'bot' };
 
 /** The MCP tools a client sees on {api}/mcp-oauth-dynamic and {api}/mcp, as the backend names
     them (libraries/nestjs-libraries/src/chat/tools): the ones a reader needs to know, not the
@@ -74,92 +109,192 @@ export const MCP_TOOLS = [
 ] as const;
 export type McpTool = (typeof MCP_TOOLS)[number];
 
-/** The addresses the code window lists: sign-in for every client, a key in a header for
+/** The MCP addresses the code window lists: sign-in for every client, a key in a header for
     clients that take one. */
-export const MCP_ENDPOINTS: Record<ClientAuth, string> = { oauth: OAUTH_URL, key: MCP_URL };
+export const MCP_ENDPOINTS: Record<Exclude<ClientAuth, 'api'>, string> = { oauth: OAUTH_URL, key: MCP_URL };
 
-const CLAUDE_DOCS = [
-  { label: 'Claude Help Center: custom connectors using remote MCP', url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp' },
-];
+/** The command that adds Tadween to Claude Code: on its page, and in the power grid's terminal. */
+export const CLAUDE_CODE_ADD = `claude mcp add --transport http tadween ${OAUTH_URL}`;
 
+/** The clients with a page, each with its copy in both languages (lib/clientRoutes.ts fails the
+    build otherwise): `items` for a documented client, `status` for the others. */
 export const AI_CLIENTS: AiClientFacts[] = [
   {
     slug: 'chatgpt',
     logo: '/logos/chatgpt.svg',
+    brand: '#10a37f',
     name: 'ChatGPT',
     kind: 'assistant',
-    methods: [{ auth: 'oauth', steps: [null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] }],
+    tier: 'documented',
+    methods: [{ auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null, null] }],
     docs: [
-      { label: 'OpenAI Help Center: developer mode and MCP apps', url: 'https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt' },
-      { label: 'OpenAI: connect an MCP server to ChatGPT', url: 'https://developers.openai.com/plugins/deploy/connect-chatgpt' },
+      { label: 'OpenAI Developers: Add custom MCP server', url: 'https://developers.openai.com/api/docs/guides/custom-mcp-server', quote: 'Select the plus button, then Add custom MCP server.' },
+      { label: 'OpenAI Developers: Authenticate users', url: 'https://developers.openai.com/plugins/build/auth', quote: 'If you include registration_endpoint, ChatGPT can register dynamically when the plugin builder chooses DCR or CIMD is not available.' },
+      {
+        label: 'OpenAI Help Center: Connecting custom MCP servers in ChatGPT',
+        url: 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
+        quote: 'Custom MCP server connections and full MCP support are available for ChatGPT Business and Enterprise/Edu customers on ChatGPT web.',
+      },
+      { label: 'OpenAI Help Center: Plugins in ChatGPT', url: 'https://help.openai.com/en/articles/20001256-plugins-in-chatgpt', quote: 'Create plugins with MCPs: Allows members to create plugins that use MCP servers. Off by default for Enterprise.' },
     ],
-    related: ['claude', 'cursor'],
+    checked: CLIENTS_CHECKED,
+    related: ['claude', 'claude-code', 'openai-dots'],
   },
   {
     slug: 'claude',
     logo: '/logos/claude.svg',
+    brand: '#d97757',
     name: 'Claude',
     kind: 'assistant',
-    methods: [{ auth: 'oauth', steps: [null, { label: 'Remote MCP server URL', code: OAUTH_URL }, null, null, null] }],
-    docs: CLAUDE_DOCS,
-    related: ['chatgpt', 'cursor'],
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null, null, null, null] },
+      { auth: 'key', steps: [null, null, { label: 'Server URL', code: MCP_URL }, null, null, { label: 'API key', code: KEY }, null, null] },
+    ],
+    docs: [
+      {
+        label: 'Claude Help Center: Get started with custom connectors using remote MCP',
+        url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+        quote: 'Custom connectors using remote MCP are available on Claude, Cowork, and Claude Desktop for users on Free, Pro, Max, Ultra, Team, and Enterprise plans.',
+      },
+      {
+        label: 'Claude Docs: Add a connector that isn’t in the directory',
+        url: 'https://claude.com/docs/connectors/custom/add-unlisted',
+        quote: 'Automatic registration (DCR) or Register automatically: Claude registers OAuth clients with the server as users connect, using Dynamic Client Registration.',
+      },
+      { label: 'Claude Docs: Build an MCP server for Claude', url: 'https://claude.com/docs/connectors/building', quote: 'Use Streamable HTTP, which the MCP specification defines for remote servers.' },
+      {
+        label: 'Claude Help Center: Use connectors to extend Claude’s capabilities',
+        url: 'https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities',
+        quote: 'Installing connectors on mobile is currently in beta—Claude Desktop and web remain the primary path for custom connectors.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude-code', 'cursor'],
   },
   {
+    slug: 'claude-code',
+    logo: '/logos/claude-code.svg',
+    brand: '#d97757',
+    name: 'Claude Code',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: CLAUDE_CODE_ADD }, { label: 'Claude Code', code: '/mcp' }, null, { label: 'Terminal', code: 'claude mcp login tadween' }] },
+      { auth: 'key', steps: [{ label: 'Terminal', code: `claude mcp add --transport http tadween ${MCP_URL} \\\n  --header "Authorization: Bearer ${KEY}"` }, null] },
+    ],
+    docs: [
+      { label: 'Claude Code docs: Connect Claude Code to tools via MCP', url: 'https://code.claude.com/docs/en/mcp', quote: "Some MCP servers don't support automatic OAuth setup via Dynamic Client Registration." },
+      { label: 'Claude Code docs: MCP quickstart', url: 'https://code.claude.com/docs/en/mcp-quickstart', quote: 'Select sentry from the list, press Enter, and choose Authenticate.' },
+      { label: 'Claude Code docs: Set up Claude Code', url: 'https://code.claude.com/docs/en/setup', quote: 'Claude Code requires a Pro, Max, Ultra, Team, Enterprise, or Console account.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude', 'cursor', 'chatgpt'],
+  },
+  {
+    // Cursor's own site now calls the app Grok Build; its config file and this page's steps
+    // are unchanged, so the page keeps the name people search for.
     slug: 'cursor',
     logo: '/logos/cursor.svg',
     name: 'Cursor',
     kind: 'coding',
+    tier: 'documented',
     methods: [
-      { auth: 'oauth', steps: [{ label: '~/.cursor/mcp.json', code: json({ mcpServers: { tadween: { url: OAUTH_URL } } }) }, null, null] },
+      { auth: 'oauth', steps: [{ label: '~/.cursor/mcp.json', code: json({ mcpServers: { tadween: { url: OAUTH_URL } } }) }, null, null, null] },
       {
         auth: 'key',
         steps: [EXPORT_KEY, { label: '~/.cursor/mcp.json', code: json({ mcpServers: { tadween: { url: MCP_URL, headers: { Authorization: 'Bearer ${env:TADWEEN_API_KEY}' } } } }) }, null],
       },
     ],
-    docs: [{ label: 'Cursor docs: Model Context Protocol', url: 'https://cursor.com/docs/mcp' }],
-    related: ['claude', 'chatgpt'],
+    docs: [
+      { label: 'Grok Build docs: Model context protocol (MCP), Agents Window', url: 'https://docs.grok.com/build/agents-window/mcp', quote: 'With dynamic client registration, Grok Build registers as a public client with no client secret.' },
+      { label: 'Grok Build help: MCP integrations', url: 'https://docs.grok.com/build/agents-window/help/customization/mcp', quote: 'Global (personal, all projects): ~/.cursor/mcp.json in your home directory' },
+      { label: 'cursor.com homepage', url: 'https://cursor.com/', quote: 'Cursor is now Grok Build.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude-code', 'claude', 'chatgpt'],
+  },
+  {
+    slug: 'openai-dots',
+    logo: '/logos/chatgpt.svg',
+    brand: '#10a37f',
+    name: 'OpenAI dots',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [],
+    docs: [
+      { label: 'ChatGPT docs: Connect computers and apps to your dot', url: 'https://learn.chatgpt.com/docs/dots/computers-and-apps', quote: 'Your dot can use supported plugins installed and enabled for your account.' },
+      { label: 'OpenAI Help Center: Getting started with your dot', url: 'https://help.openai.com/en/articles/20001530-getting-started-with-your-dot', quote: 'The Plugins screen uses shared ChatGPT settings. Available apps may differ.' },
+      {
+        label: 'OpenAI Help Center: Managing dots in ChatGPT workspaces',
+        url: 'https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces',
+        quote: 'Supported app connections that a member already uses in ChatGPT may be available to their dot.',
+      },
+      { label: 'ChatGPT docs: Meet dots', url: 'https://learn.chatgpt.com/docs/dots', quote: 'Access depends on your plan, region, and workspace settings.' },
+      { label: 'OpenAI Developers: Add custom MCP server', url: 'https://developers.openai.com/api/docs/guides/custom-mcp-server', quote: 'Find the resulting plugin in your personal plugins or the workspace where you created it.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'claude-code'],
+    sibling: 'chatgpt',
+  },
+  {
+    slug: 'cue',
+    name: 'Cue',
+    kind: 'agent',
+    tier: 'none',
+    methods: [],
+    docs: [
+      {
+        label: 'Cue Help Center: How can I connect and manage apps in Cue?',
+        url: 'https://help.cue.im/en/articles/18457320-how-can-i-connect-and-manage-apps-in-cue',
+        quote: 'Choose the app you need and complete its connection and authorization flow.',
+      },
+      { label: 'Cue home page', url: 'https://cue.im', quote: 'Cue AI is a personal AI agent app from Manus.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'claude-code'],
   },
 ];
 
-/** Clients that also connect (any remote MCP client does) but have no page of their own:
-    the AI agent page names them under "Also works with", and their old pages redirect there
-    (lib/redirects.ts). */
-export const MORE_AI_CLIENTS: { slug: string; name: string }[] = [
-  { slug: 'claude-cowork', name: 'Claude Cowork' },
-  { slug: 'perplexity', name: 'Perplexity' },
-  { slug: 'claude-code', name: 'Claude Code' },
-  { slug: 'codex', name: 'Codex' },
-  { slug: 'vscode', name: 'VS Code' },
-  { slug: 'grok-build', name: 'Grok Build' },
+/** The tools without a page yet: the menu, the footer and /ai-agent name them, and their URLs
+    redirect to /ai-agent#clients (lib/redirects.ts). To give one a page, move it to AI_CLIENTS
+    with its methods and docs and add its copy in both languages; its redirect goes away. */
+export const MORE_AI_CLIENTS: AiClientListing[] = [
+  { slug: 'gemini', name: 'Gemini', logo: '/logos/gemini.svg', brand: '#8e75b2', kind: 'assistant', tier: 'documented' },
+  { slug: 'perplexity', name: 'Perplexity', logo: '/logos/perplexity.svg', brand: '#1fb8cd', kind: 'assistant', tier: 'documented' },
+  { slug: 'codex', name: 'Codex', logo: '/logos/chatgpt.svg', brand: '#10a37f', kind: 'coding', tier: 'documented' },
+  // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
+  { slug: 'vscode', name: 'GitHub Copilot in VS Code', logo: '/logos/github-copilot.svg', kind: 'coding', tier: 'documented' },
+  { slug: 'grok-build', name: 'Grok Build', kind: 'coding', tier: 'documented' },
+  { slug: 'kimi-code', name: 'Kimi Code', logo: '/logos/kimi.svg', kind: 'coding', tier: 'documented' },
+  { slug: 'claude-cowork', name: 'Claude Cowork', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'documented' },
+  { slug: 'grok-bot', name: 'Grok Bot', kind: 'agent', tier: 'documented' },
+  { slug: 'openclaw', name: 'OpenClaw', kind: 'agent', tier: 'documented' },
+  { slug: 'hermes-agent', name: 'Hermes Agent', kind: 'agent', tier: 'documented' },
+  { slug: 'paperclip', name: 'Paperclip', kind: 'agent', tier: 'documented' },
+  { slug: 'deepseek-harness', name: 'DeepSeek Harness', logo: '/logos/deepseek.svg', brand: '#5786fe', kind: 'agent', tier: 'documented' },
+  { slug: 'rakazo', name: 'Rakazo', kind: 'agent', tier: 'documented' },
+  { slug: 'claude-duet', name: 'Claude Duet', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'vague' },
+  { slug: 'nanoclaw', name: 'NanoClaw', kind: 'agent', tier: 'vague' },
+  { slug: 'muse', name: 'Muse', kind: 'agent', tier: 'vague' },
+  // Manus and n8n document a route to the public REST API (an `api` method, once they have a
+  // page); it is their MCP route that is unclear.
+  { slug: 'manus', name: 'Manus', kind: 'agent', tier: 'vague' },
+  { slug: 'n8n', name: 'n8n', logo: '/logos/n8n.svg', brand: '#ea4b71', kind: 'agent', tier: 'vague' },
 ];
 
-/** The row of marks under the home page's agent section: clients the app's Settings → API & MCP
-    guide covers. `page` is the slug of the client's own page; the others link to the agent
-    page's connect steps (any remote MCP client follows them). `logo` is a single-colour mark in
-    public/logos (Simple Icons, CC0; GitHub Copilot is Octicons, MIT, notice in the file) drawn as
-    a CSS mask, so it takes the text colour and `brand` on hover. Hermes Agent has no openly
-    licensed mark, so it shows its initial. Near-black brands keep the text colour on hover. */
-export const WORKS_WITH: { name: string; logo?: string; brand?: string; page?: string }[] = [
-  { name: 'ChatGPT', logo: '/logos/chatgpt.svg', brand: '#10a37f', page: 'chatgpt' },
-  { name: 'Claude', logo: '/logos/claude.svg', brand: '#d97757', page: 'claude' },
-  { name: 'Claude Code', logo: '/logos/claude.svg', brand: '#d97757' },
-  { name: 'Cursor', logo: '/logos/cursor.svg', page: 'cursor' },
-  { name: 'GitHub Copilot', logo: '/logos/github-copilot.svg' },
-  { name: 'Windsurf', logo: '/logos/windsurf.svg' },
-  { name: 'Gemini CLI', logo: '/logos/gemini.svg', brand: '#8e75b2' },
-  { name: 'n8n', logo: '/logos/n8n.svg', brand: '#ea4b71' },
-  { name: 'Hermes Agent' },
-];
+/** The order lists take: chat assistants, coding tools, then agents. */
+export const CLIENT_KINDS: ClientKind[] = ['assistant', 'coding', 'agent'];
+const CLIENT_TIERS: ClientTier[] = ['documented', 'vague', 'none'];
 
-/** The cards of the home page's power grid, in order: the name of a WORKS_WITH client, which
-    gives the card its mark, brand colour and page. Their words are in content (power.cards). */
-export const POWER_CLIENTS = { chatgpt: 'ChatGPT', claude: 'Claude', claudeCode: 'Claude Code', cursor: 'Cursor', n8n: 'n8n' } as const;
+/** Every tool, for the menu and the footer: by kind, the documented ones first. */
+export const ALL_AI_CLIENTS: AiClientListing[] = CLIENT_KINDS.flatMap((kind) => CLIENT_TIERS.flatMap((tier) => [...AI_CLIENTS, ...MORE_AI_CLIENTS].filter((c) => c.kind === kind && c.tier === tier)));
 
-/** The command the power grid's Claude Code terminal runs, the same one as the agent page's
-    connect steps. */
-export const CLAUDE_CODE_ADD = `claude mcp add --transport http tadween "${OAUTH_URL}"`;
+/** The cards of the home page's power grid, in order: the slug of the tool that gives the
+    card its mark, brand colour and link. Their words are in content (power.cards). */
+export const POWER_CLIENTS = { chatgpt: 'chatgpt', claude: 'claude', claudeCode: 'claude-code', cursor: 'cursor', n8n: 'n8n' } as const;
 
-/** The request the power grid's API card shows: the public API's create-post route
+/** The request the power grid's API and n8n cards show: the public API's create-post route
     (apps/backend public.integrations.controller.ts) with the body of CreatePostDto, one post
     to one channel. The key is a placeholder in a header, like every snippet here. */
 export const API_POST_REQUEST = {
@@ -183,3 +318,5 @@ export const API_POST_REQUEST = {
 };
 
 export const clientBySlug = (slug: string) => AI_CLIENTS.find((c) => c.slug === slug);
+/** Any listed tool, page or not. */
+export const listedClient = (slug: string) => ALL_AI_CLIENTS.find((c) => c.slug === slug);

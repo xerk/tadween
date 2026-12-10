@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq, PowerCard as PowerCopy, PowerNode } from '@/content/types';
-import { AI_CLIENTS, API_POST_REQUEST, CLAUDE_CODE_ADD, POWER_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
+import { ALL_AI_CLIENTS, API_POST_REQUEST, CLAUDE_CODE_ADD, POWER_CLIENTS, listedClient, type AiClientListing } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
 import { BRAND_PROFILES, DOCS_API_URL, DOCS_PUBLIC_API_URL, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
-import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
+import { PATHS, channelPath, clientHref, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
 import { Accordion } from './Accordion';
 import { CalendarDemo } from './CalendarDemo';
@@ -311,20 +311,45 @@ export function AgentChat({ t, demo, compact, frame }: { t: Dict; demo: ChatDemo
   );
 }
 
+/** An AI tool's mark inside a tile: its logo, or its initial when it has no openly licensed
+    mark. */
+export function ClientMark({ c, size }: { c: Pick<AiClientListing, 'name' | 'logo'>; size: number }) {
+  return c.logo ? (
+    <img src={c.logo} width={size} height={size} alt="" />
+  ) : (
+    <span className="pz-mark-initial" style={{ fontSize: Math.round(size * 0.8) }} aria-hidden="true">
+      {c.name[0]}
+    </span>
+  );
+}
+
+/** An AI tool's mark in one colour, drawn as a mask so it takes the text colour and the tool's
+    brand colour on hover; its initial in a ring when it has no mark. */
+function WorksMark({ c }: { c: AiClientListing }) {
+  return c.logo ? (
+    <span className="pz-works-mark" style={{ ['--logo' as string]: `url(${c.logo})` }} aria-hidden="true" />
+  ) : (
+    <span className="pz-works-mark is-initial" aria-hidden="true">
+      {c.name[0]}
+    </span>
+  );
+}
+
 /** One card of the power grid: the tool's mark, "Via <tool>", a line of copy and the tool's
-    window on a soft tint of its brand colour. `client` is a name in WORKS_WITH, which gives
-    the mark, the colour and where the card links: the client's own page, or the agent page's
-    connect steps. Without one it is Tadween's own card and links nowhere. */
+    window on a soft tint of its brand colour. `client` is the slug of a tool in
+    lib/aiClients.ts, which gives the mark, the colour and where the card links: the tool's
+    own page, or the agent page's list until it has one. Without one it is Tadween's own
+    card and links nowhere. */
 function PowerCard({ t, copy, client, wide, children }: { t: Dict; copy: PowerCopy; client?: string; wide?: boolean; children: ReactNode }) {
-  const w = WORKS_WITH.find((c) => c.name === client);
-  const href = w ? localePath(t.lang, w.page ? clientPath(w.page) : `${PATHS.agent}#connect`) : undefined;
+  const w = client ? listedClient(client) : undefined;
+  const href = w ? localePath(t.lang, clientHref(w.slug)) : undefined;
   return (
     <li className={cx(wide && 'is-wide')}>
       <article className={cx('pz-pw', href && 'is-link', !w && 'is-own')} style={w?.brand ? { ['--brand' as string]: w.brand } : undefined}>
         <div className="pz-pw-head">
-          {w?.logo ? (
+          {w ? (
             <span className="pz-pw-mark" aria-hidden="true">
-              <span className="pz-works-mark" style={{ ['--logo' as string]: `url(${w.logo})` }} />
+              <WorksMark c={w} />
             </span>
           ) : (
             <BrandMark size={44} />
@@ -371,12 +396,14 @@ export function PowerSection({ t }: { t: Dict }) {
   const p = t.power;
   const c = p.cards;
   const delay = (i: number) => ({ ['--d' as string]: `${250 + i * 500}ms` });
-  const frame = (name: string) => {
-    const w = WORKS_WITH.find((x) => x.name === name)!;
+  const frame = (slug: string) => {
+    const w = listedClient(slug)!;
     const fill = (s: string) => s.replaceAll('{name}', w.name);
     return { title: w.name, online: fill(t.aiClients.page.frameOnline), icon: 'message-circle' as IconName, logo: w.logo, input: fill(t.aiClients.page.frameInput) };
   };
+  // Under the grid: the other tools whose vendors document the connection.
   const carded: string[] = Object.values(POWER_CLIENTS);
+  const also = ALL_AI_CLIENTS.filter((c) => c.tier === 'documented' && !carded.includes(c.slug));
   const node = (n: PowerNode, icon: IconName, step: number, kind?: string) => (
     <div className={cx('pz-flow-node', kind)} data-step style={delay(step)}>
       <span className="pz-tile-ic">
@@ -444,19 +471,15 @@ export function PowerSection({ t }: { t: Dict }) {
               <div className="pz-flow-canvas" dir="ltr" lang="en">
                 {node(c.n8n.nodes.trigger, 'clock', 0)}
                 <i className="pz-flow-wire" data-step style={delay(1)} />
-                <div className="pz-flow-agent">
-                  {node(c.n8n.nodes.agent, 'bot', 1)}
-                  <div className="pz-flow-subs">
-                    {node(c.n8n.nodes.model, 'sparkles', 2, 'is-sub')}
-                    {node(c.n8n.nodes.tool, 'plug', 2, 'is-sub is-tool')}
-                  </div>
-                </div>
+                {node(c.n8n.nodes.request, 'globe', 1, 'is-tool')}
               </div>
-              <div className="pz-chat-tool" data-step style={delay(3)}>
+              <div className="pz-chat-tool" data-step style={delay(2)}>
                 <Icon name="circle-check" size={16} />
                 <span>
-                  <span>{c.n8n.done.label}</span>
-                  <code dir="ltr">{c.n8n.done.tool}</code>
+                  <span>{c.n8n.done}</span>
+                  <code dir="ltr">
+                    {API_POST_REQUEST.method} {API_POST_REQUEST.path}
+                  </code>
                 </span>
               </div>
             </div>
@@ -495,10 +518,10 @@ export function PowerSection({ t }: { t: Dict }) {
           <div className="pz-works">
             <span>{p.also}</span>
             <ul lang="en">
-              {WORKS_WITH.filter((w) => !carded.includes(w.name)).map((w) => (
-                <li key={w.name}>
-                  <a href={localePath(t.lang, `${PATHS.agent}#connect`)} style={w.brand ? { ['--brand' as string]: w.brand } : undefined}>
-                    {w.logo ? <span className="pz-works-mark" style={{ ['--logo' as string]: `url(${w.logo})` }} aria-hidden="true" /> : <span className="pz-works-mark is-initial" aria-hidden="true">{w.name[0]}</span>}
+              {also.map((w) => (
+                <li key={w.slug}>
+                  <a href={localePath(t.lang, clientHref(w.slug))} style={w.brand ? { ['--brand' as string]: w.brand } : undefined}>
+                    <WorksMark c={w} />
                     {w.name}
                   </a>
                 </li>
@@ -715,8 +738,9 @@ export function Footer({ t }: { t: Dict }) {
   // Channel and AI tool links carry their mark: a network's own icon, or a tool's logo on a
   // white tile (dark logos such as Cursor's stay visible in the dark theme).
   const channels = { title: t.footer.channelsTitle, links: CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), label: networkName(t, c.slug), icon: c.icon })) };
-  const aiTools = { title: t.nav.aiClients, links: AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), label: c.name, icon: c.logo, logo: true })) };
-  const columns: { title: string; links: (Dict['footer']['columns'][number]['links'][number] & { icon?: string; logo?: boolean })[] }[] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
+  // Every AI tool, each to its own page or to the agent page's list until it has one.
+  const aiTools = { title: t.nav.aiClients, links: ALL_AI_CLIENTS.map((c) => ({ id: c.slug, href: lp(clientHref(c.slug)), label: c.name, client: c })) };
+  const columns: { title: string; links: (Dict['footer']['columns'][number]['links'][number] & { id?: string; icon?: string; client?: AiClientListing })[] }[] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
   return (
     <footer className="pz-foot">
       <div className="pz-container is-wide">
@@ -766,13 +790,23 @@ export function Footer({ t }: { t: Dict }) {
             <nav key={c.title} className="pz-foot-col" aria-label={c.title}>
               <span>{c.title}</span>
               {c.links.map((l) => (
-                <a key={l.href} href={l.href} className={l.icon ? 'has-icon' : undefined} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
-                  {l.icon ? (
-                    <span className={cx('pz-foot-ic', l.logo && 'is-logo')} aria-hidden="true">
+                <a key={l.id ?? l.href} href={l.href} className={l.icon || l.client ? 'has-icon' : undefined} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
+                  {l.client ? (
+                    <span className="pz-foot-ic is-logo" aria-hidden="true">
+                      <ClientMark c={l.client} size={13} />
+                    </span>
+                  ) : l.icon ? (
+                    <span className="pz-foot-ic" aria-hidden="true">
                       <img src={l.icon} alt="" width={20} height={20} loading="lazy" />
                     </span>
                   ) : null}
-                  {l.label}
+                  {l.client ? (
+                    <span lang="en" dir="ltr">
+                      {l.label}
+                    </span>
+                  ) : (
+                    l.label
+                  )}
                 </a>
               ))}
             </nav>

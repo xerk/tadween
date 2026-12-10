@@ -145,7 +145,7 @@ export const en: Dict = {
     cards: {
       chatgpt: {
         title: 'Via ChatGPT',
-        body: 'Add Tadween as a custom connector, sign in, and ask ChatGPT to write and schedule your posts.',
+        body: 'Add Tadween as a custom MCP server from Plugins, sign in, and ask ChatGPT to write and schedule your posts.',
         demo: {
           lang: 'en',
           prompt: 'Write a Ramadan offer post for Instagram and LinkedIn, and schedule both for Thursday at 21:00.',
@@ -200,14 +200,12 @@ export const en: Dict = {
       },
       n8n: {
         title: 'Via n8n',
-        body: 'Give an AI Agent node Tadween’s MCP server as a tool, and a workflow drafts and schedules posts on its own trigger.',
+        body: 'An HTTP Request node calls Tadween’s public API with your key, so a workflow schedules posts on its own trigger.',
         nodes: {
           trigger: { name: 'Schedule Trigger', note: 'Sundays at 08:00' },
-          agent: { name: 'AI Agent', note: 'Plan this week’s posts' },
-          model: { name: 'Chat Model', note: 'Your model' },
-          tool: { name: 'MCP Client Tool', note: 'Tadween' },
+          request: { name: 'HTTP Request', note: 'Tadween public API' },
         },
-        done: { tool: 'integrationSchedulePostTool', label: 'Scheduled 3 posts' },
+        done: 'Scheduled 1 post',
       },
       api: {
         title: 'Automate everything',
@@ -279,6 +277,8 @@ export const en: Dict = {
       also: 'Also works with',
       alsoNote: 'Connect them with the steps below, or copy the settings for your workspace from Settings, API & MCP in Tadween.',
       alsoLink: 'How to connect',
+      unclear: 'Not documented by their vendors',
+      unclearNote: 'These tools’ own documentation gives no exact steps for adding your own MCP server, or lists only apps from its own catalog, so Tadween doesn’t say they connect. The ones with a link have a page on what their vendor documents today.',
     },
     connect: {
       title: 'Connect your AI tool in a minute',
@@ -313,17 +313,17 @@ export const en: Dict = {
           name: 'Claude and ChatGPT',
           guides: ['claude', 'chatgpt'],
           how: 'A custom connector, signed in with OAuth',
-          steps: ['Open your connectors and add a custom one', 'Paste the Tadween MCP address', 'Sign in to Tadween and approve it'],
+          steps: ['Add a custom connector in Claude, or a custom MCP server from Plugins in ChatGPT', 'Paste the Tadween MCP address', 'Sign in to Tadween and approve it'],
           codeLabel: 'Connector address',
           code: '{api}/mcp-oauth-dynamic',
         },
         {
           name: 'Claude Code',
-          guides: [],
+          guides: ['claude-code'],
           how: 'One command in your terminal',
           steps: ['Run the command below', 'Start Claude Code, type /mcp, pick tadween and choose Authenticate'],
           codeLabel: 'Terminal',
-          code: 'claude mcp add --transport http tadween "{api}/mcp-oauth-dynamic"',
+          code: 'claude mcp add --transport http tadween {api}/mcp-oauth-dynamic',
         },
         {
           name: 'Cursor',

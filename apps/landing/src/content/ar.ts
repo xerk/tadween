@@ -145,7 +145,7 @@ export const ar: Dict = {
     cards: {
       chatgpt: {
         title: 'عبر ChatGPT',
-        body: 'أضف تدوين موصِّلًا مخصّصًا وسجّل دخولك، ثم اطلب من ChatGPT أن يكتب منشوراتك ويجدولها.',
+        body: 'أضف تدوين خادم MCP مخصّصًا من Plugins وسجّل دخولك، ثم اطلب من ChatGPT أن يكتب منشوراتك ويجدولها.',
         demo: {
           lang: 'ar',
           prompt: 'اكتب منشورًا عن عرض رمضان لإنستغرام ولينكدإن، وجدولهما يوم الخميس الساعة 9 مساءً.',
@@ -200,14 +200,12 @@ export const ar: Dict = {
       },
       n8n: {
         title: 'عبر n8n',
-        body: 'أضف خادم MCP في تدوين أداةً لعقدة AI Agent، فيكتب سير العمل منشوراتك ويجدولها في الموعد الذي تحدده.',
+        body: 'عقدة HTTP Request تستدعي الواجهة البرمجية العامة لتدوين بمفتاحك، فيجدول سير العمل منشوراتك في الموعد الذي تحدده.',
         nodes: {
           trigger: { name: 'Schedule Trigger', note: 'Sundays at 08:00' },
-          agent: { name: 'AI Agent', note: 'Plan this week’s posts' },
-          model: { name: 'Chat Model', note: 'Your model' },
-          tool: { name: 'MCP Client Tool', note: 'Tadween' },
+          request: { name: 'HTTP Request', note: 'Tadween public API' },
         },
-        done: { tool: 'integrationSchedulePostTool', label: 'جدول 3 منشورات' },
+        done: 'جدول منشورًا واحدًا',
       },
       api: {
         title: 'أتمت كل شيء',
@@ -279,6 +277,8 @@ export const ar: Dict = {
       also: 'ويعمل أيضًا مع',
       alsoNote: 'اربطها بالخطوات أدناه، أو انسخ إعدادات مساحة عملك من الإعدادات، API وMCP، في تدوين.',
       alsoLink: 'طريقة الربط',
+      unclear: 'لم توثّقها شركاتها',
+      unclearNote: 'توثيق هذه الأدوات لا يذكر خطوات دقيقة لإضافة خادم MCP خاص بك، أو يكتفي بتطبيقات دليله، لذلك لا يقول تدوين إنها تتصل. وللأدوات التي عليها رابط صفحة تشرح ما توثّقه شركتها اليوم.',
     },
     connect: {
       title: 'اربط أداتك في دقيقة',
@@ -313,17 +313,17 @@ export const ar: Dict = {
           name: 'Claude وChatGPT',
           guides: ['claude', 'chatgpt'],
           how: 'موصِّل مخصّص، بتسجيل الدخول عبر OAuth',
-          steps: ['افتح الموصِّلات وأضف موصِّلًا مخصّصًا', 'الصق عنوان MCP الخاص بتدوين', 'سجّل الدخول إلى تدوين ووافق'],
+          steps: ['أضف موصِّلًا مخصّصًا في Claude، أو خادم MCP مخصّصًا من Plugins في ChatGPT', 'الصق عنوان MCP الخاص بتدوين', 'سجّل الدخول إلى تدوين ووافق'],
           codeLabel: 'عنوان الموصِّل',
           code: '{api}/mcp-oauth-dynamic',
         },
         {
           name: 'Claude Code',
-          guides: [],
+          guides: ['claude-code'],
           how: 'أمر واحد في الطرفية',
           steps: ['شغّل الأمر التالي', 'شغّل Claude Code واكتب ‎/mcp، واختر tadween ثم Authenticate'],
           codeLabel: 'الطرفية',
-          code: 'claude mcp add --transport http tadween "{api}/mcp-oauth-dynamic"',
+          code: 'claude mcp add --transport http tadween {api}/mcp-oauth-dynamic',
         },
         {
           name: 'Cursor',

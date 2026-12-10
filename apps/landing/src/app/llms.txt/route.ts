@@ -47,7 +47,7 @@ export function GET() {
     '',
     '## Connect an AI tool',
     '',
-    ...AI_CLIENTS.map((c) => link(name(en.aiClients.items[c.slug].title), url(en, clientPath(c.slug)))),
+    ...AI_CLIENTS.map((c) => link(name((en.aiClients.items[c.slug] ?? en.aiClients.status[c.slug]).title), url(en, clientPath(c.slug)))),
     '',
     '## Networks',
     '',

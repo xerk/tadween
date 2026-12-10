@@ -97,7 +97,7 @@ export function article({ path, headline, description, lang, published, updated,
     url: siteUrl(path),
     mainEntityOfPage: siteUrl(path),
     image: siteUrl(image),
-    // Named inline: the Organization node is only on the home page.
+    // The page's Organization node has the full details; these name it by @id.
     author: { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
     publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
   };

@@ -547,9 +547,11 @@ export function CTA({ t, title, body, visual, primary, secondary }: { t: Dict; t
 
 export function Footer({ t }: { t: Dict }) {
   const lp = (path: string) => localePath(t.lang, path);
-  const channels = { title: t.footer.channelsTitle, links: CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), label: networkName(t, c.slug) })) };
-  const aiTools = { title: t.nav.aiClients, links: AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), label: c.name })) };
-  const columns: Dict['footer']['columns'] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
+  // Channel and AI tool links carry their mark: a network's own icon, or a tool's logo on a
+  // white tile (dark logos such as Cursor's stay visible in the dark theme).
+  const channels = { title: t.footer.channelsTitle, links: CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), label: networkName(t, c.slug), icon: c.icon })) };
+  const aiTools = { title: t.nav.aiClients, links: AI_CLIENTS.map((c) => ({ href: lp(clientPath(c.slug)), label: c.name, icon: c.logo, logo: true })) };
+  const columns: { title: string; links: (Dict['footer']['columns'][number]['links'][number] & { icon?: string; logo?: boolean })[] }[] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
   return (
     <footer className="pz-foot">
       <div className="pz-container is-wide">
@@ -599,7 +601,12 @@ export function Footer({ t }: { t: Dict }) {
             <nav key={c.title} className="pz-foot-col" aria-label={c.title}>
               <span>{c.title}</span>
               {c.links.map((l) => (
-                <a key={l.href} href={l.href} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
+                <a key={l.href} href={l.href} className={l.icon ? 'has-icon' : undefined} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
+                  {l.icon ? (
+                    <span className={cx('pz-foot-ic', l.logo && 'is-logo')} aria-hidden="true">
+                      <img src={l.icon} alt="" width={20} height={20} loading="lazy" />
+                    </span>
+                  ) : null}
                   {l.label}
                 </a>
               ))}

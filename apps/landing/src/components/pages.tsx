@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
-import { COMPARE_SIZES, COMPETITORS, competitorBySlug } from '@/lib/compare';
+import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
-import { article, breadcrumbs, faqPage, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
-import { loadPricing, type PlanView } from '@/lib/plans';
+import { article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
+import { loadPricing, type PlanView, type Pricing } from '@/lib/plans';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
@@ -1416,19 +1416,141 @@ export function LegalPage({ t, page }: { t: Dict; page: LegalPageKey }) {
   );
 }
 
-/** The /compare index: a card per tool in lib/compare.ts. */
-export function CompareIndexPage({ t }: { t: Dict }) {
-  const c = t.compare;
-  const crumbs = trail(t, { name: c.page.crumb, href: localePath(t.lang, PATHS.compare) });
+/** A tool's icon on a white tile (lib/compare.ts `logo`), like an AI client's card. */
+function CompetitorMark({ c }: { c: CompetitorFacts }) {
   return (
-    <Shell t={t} path={PATHS.compare} jsonLd={[trailLd(crumbs)]}>
+    <span className="pz-tile-ic is-logo" aria-hidden="true">
+      <img src={c.logo} width={20} height={20} alt="" />
+    </span>
+  );
+}
+
+/** The price cells every comparison and the index share: Tadween's cheapest plan for a size
+    (its founder price while the offer is open) and the other tool's total at that size. */
+function comparePrices(t: Dict, pricing: Pricing) {
+  const p = t.compare.page;
+  const fmt = new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 });
+  // To the cent when a price isn't whole (Tadween's $9.99), like the pricing cards.
+  const fmtCents = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (n: number) => (
+    <bdi dir="ltr" className="pz-usd">
+      ${Number.isInteger(n) ? fmt.format(n) : fmtCents.format(n)}
+    </bdi>
+  );
+  const founderOpen = pricing.founder.open && pricing.founder.cap > 0 && pricing.plans.some((plan) => plan.founderPrice);
+  const limit = (plan: PlanView, key: 'channels' | 'team') => plan.featureItems.find((f) => f.key === key)?.value ?? 0;
+  // The cheapest Tadween plan with enough channels and people (team 0 = just you, -1 = unlimited).
+  const tadweenPlan = (size: CompareSize) =>
+    [...pricing.plans]
+      .sort((a, b) => a.usd.monthly - b.usd.monthly)
+      .find((plan) => {
+        const channels = limit(plan, 'channels');
+        const seats = limit(plan, 'team');
+        return (channels < 0 || channels >= size.channels) && (size.people < 0 ? seats < 0 : seats < 0 || Math.max(seats, 1) >= size.people);
+      });
+  const tadween = (size: CompareSize) => {
+    const plan = tadweenPlan(size);
+    return !plan
+      ? '—'
+      : plan.founderPrice && founderOpen
+        ? fillAll(p.tadweenCell, { price: usd(plan.usd.monthly), plan: plan.name, regular: usd(plan.list.monthly), cap: fmt.format(pricing.founder.cap) })
+        : fillAll(p.tadweenCellRegular, { price: usd(plan.usd.monthly), plan: plan.name });
+  };
+  const them = (facts: CompetitorFacts, size: CompareSize) => {
+    const plan = theirPlan(facts, size);
+    const total = plan?.monthlyTotals[size.channels];
+    return !plan || total === undefined ? '—' : fillAll(p.themCell, { price: usd(total), plan: plan.name });
+  };
+  return { founderOpen, tadween, them };
+}
+
+/** The /compare index: every tool in one table, Tadween first, with its free plan, trial,
+    Arabic interface, AI assistants, approvals and price at the comparisons' middle size; then
+    a card per comparison (lib/compare.ts), listed for search engines as an ItemList. */
+export async function CompareIndexPage({ t }: { t: Dict }) {
+  const c = t.compare;
+  const g = c.index.table;
+  const pricing = await loadPricing();
+  const prices = comparePrices(t, pricing);
+  const crumbs = trail(t, { name: c.page.crumb, href: localePath(t.lang, PATHS.compare) });
+  const fmt = new Intl.NumberFormat(t.numberLocale);
+  const plural = new Intl.PluralRules(t.numberLocale);
+  const days = (n: number | null) => (n === null ? g.notStated : n > 0 ? (g.days[plural.select(n)] ?? g.days.other).replace('{n}', fmt.format(n)) : g.noTrial);
+  const freeChannels = pricing.free?.featureItems.find((f) => f.key === 'channels')?.value;
+  // Tadween's trial is its cheapest paid plan's (the plans come in the order Admin → Plans sets).
+  const ourTrial = [...pricing.plans].sort((a, b) => a.usd.monthly - b.usd.monthly)[0]?.trialDays ?? 0;
+  const size = COMPARE_SIZES[1];
+  const pages = COMPETITORS.map((x) => ({ x, href: localePath(t.lang, comparePath(x.slug)), copy: c.items[x.slug] }));
+  return (
+    <Shell t={t} path={PATHS.compare} jsonLd={[itemList(pages.map((page) => ({ name: page.copy.h1, path: page.href }))), trailLd(crumbs)]}>
       <PageHead t={t} crumbs={crumbs} title={c.index.title} sub={c.index.sub} />
-      <section className="pz-sec" aria-label={c.index.title}>
+      <section className="pz-sec" aria-labelledby="glance-title">
         <div className="pz-container">
+          <SectionHead id="glance-title" start title={g.title} sub={g.sub} />
+          <div className="pz-compare-scroll" data-reveal>
+            <table className="pz-compare-table is-text is-glance">
+              <thead>
+                <tr>
+                  {g.head.map((h) => (
+                    <th key={h} scope="col">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="is-us">
+                  <th scope="row">
+                    <a className="pz-glance-tool" href={localePath(t.lang, PATHS.pricing)}>
+                      <img src="/logo.svg" width={28} height={28} alt="" />
+                      {g.us.name}
+                    </a>
+                  </th>
+                  <td>{freeChannels ? g.us.free.replace('{n}', fmt.format(freeChannels)) : g.us.freeNo}</td>
+                  <td>{days(ourTrial)}</td>
+                  <td>{g.us.arabic}</td>
+                  <td>{g.us.mcp}</td>
+                  <td>{g.us.approvals}</td>
+                  <td>{prices.tadween(size)}</td>
+                </tr>
+                {pages.map(({ x, href, copy }) => (
+                  <tr key={x.slug}>
+                    <th scope="row">
+                      <a className="pz-glance-tool" href={href}>
+                        <CompetitorMark c={x} />
+                        <span lang="en" dir="ltr">
+                          {x.name}
+                        </span>
+                      </a>
+                    </th>
+                    <td>{copy.glance.free.replace('{freeChannels}', fmt.format(x.free?.channels ?? 0))}</td>
+                    <td>{copy.glance.trial ?? days(x.trialDays)}</td>
+                    <td>{copy.glance.arabic}</td>
+                    <td>{copy.glance.mcp}</td>
+                    <td>{copy.glance.approvals}</td>
+                    <td>{prices.them(x, size)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="pz-fine pz-aifine">{g.note}</p>
+        </div>
+      </section>
+      <section className="pz-sec" aria-labelledby="cards-title">
+        <div className="pz-container">
+          <SectionHead id="cards-title" start title={c.index.cards.title} sub={c.index.cards.sub} />
           <ul className="pz-chcards" data-stagger>
-            {COMPETITORS.map((x) => (
+            {pages.map(({ x, href, copy }) => (
               <li key={x.slug}>
-                <LinkCard href={localePath(t.lang, comparePath(x.slug))} title={c.items[x.slug].h1} body={c.items[x.slug].blurb} />
+                <a className="pz-chcard" href={href}>
+                  <CompetitorMark c={x} />
+                  <span>
+                    <strong>{copy.h1}</strong>
+                    <span>{copy.blurb}</span>
+                  </span>
+                  <Icon name="chevron-right" className="pz-flip-rtl pz-muted" />
+                </a>
               </li>
             ))}
           </ul>
@@ -1461,42 +1583,31 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
   const fill = (s: string) =>
     Object.entries({
       name: facts.name,
-      trial: facts.trialDays,
+      trial: facts.trialDays ?? 0,
       freeChannels: facts.free?.channels ?? 0,
       freePosts: facts.free?.scheduledPerChannel ?? 0,
-      essentials: cheapest.perChannelMonthly,
-      essentialsYearly: cheapest.perChannelYearly,
-      teamYearly: team.perChannelYearly,
+      // per-channel prices, for a tool that charges per channel
+      essentials: cheapest.perChannelMonthly ?? 0,
+      essentialsYearly: cheapest.perChannelYearly ?? 0,
+      teamYearly: team.perChannelYearly ?? 0,
+      // per-user prices, for a tool that charges per user (seat)
+      entryPerUser: cheapest.perUserMonthly ?? 0,
+      teamPerUser: team.perUserMonthly ?? 0,
+      teamPerUserYearly: team.perUserYearly ?? 0,
+      extraChannel: cheapest.perExtraChannelMonthly ?? 0,
+      // whole-plan prices, for a tool that prices whole plans or workspaces
+      entryPlan: cheapest.perPlanMonthly ?? 0,
+      teamPlan: team.perPlanMonthly ?? 0,
+      // the first monthly total of the cheapest and of the team plan, for a tool that prices
+      // tiers or bundles
+      entryPrice: Object.values(cheapest.monthlyTotals)[0] ?? 0,
+      teamPrice: Object.values(team.monthlyTotals)[0] ?? 0,
       discountAbove: facts.discountAbove ?? 0,
       // Tadween's own free plan, from the live settings like its prices
       ourFree: freeChannels ? ourFree(p.freeYes) : p.freeNo,
       ourFreeAnswer: freeChannels ? ourFree(p.freeAnswerYes) : p.freeAnswerNo,
     }).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, typeof v === 'number' ? fmt.format(v) : v), s);
-  // To the cent when a price isn't whole (Tadween's $9.99), like the pricing cards.
-  const fmtCents = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const usd = (n: number) => (
-    <bdi dir="ltr" className="pz-usd">
-      ${Number.isInteger(n) ? fmt.format(n) : fmtCents.format(n)}
-    </bdi>
-  );
-  const founderOpen = pricing.founder.open && pricing.founder.cap > 0 && pricing.plans.some((plan) => plan.founderPrice);
-  const limit = (plan: PlanView, key: 'channels' | 'team') => plan.featureItems.find((f) => f.key === key)?.value ?? 0;
-  // The cheapest Tadween plan with enough channels and people (team 0 = just you, -1 = unlimited).
-  const tadweenPlan = (size: (typeof COMPARE_SIZES)[number]) =>
-    [...pricing.plans]
-      .sort((a, b) => a.usd.monthly - b.usd.monthly)
-      .find((plan) => {
-        const channels = limit(plan, 'channels');
-        const seats = limit(plan, 'team');
-        return (channels < 0 || channels >= size.channels) && (size.people < 0 ? seats < 0 : seats < 0 || Math.max(seats, 1) >= size.people);
-      });
-  const theirPlan = (size: (typeof COMPARE_SIZES)[number]) => facts.plans.find((plan) => plan.users < 0 || (size.people > 0 && plan.users >= size.people))!;
-  const tadweenCell = (plan: PlanView | undefined) =>
-    !plan
-      ? '—'
-      : plan.founderPrice && founderOpen
-        ? fillAll(p.tadweenCell, { price: usd(plan.usd.monthly), plan: plan.name, regular: usd(plan.list.monthly), cap: fmt.format(pricing.founder.cap) })
-        : fillAll(p.tadweenCellRegular, { price: usd(plan.usd.monthly), plan: plan.name });
+  const prices = comparePrices(t, pricing);
   const faq = copy.faq.map((f) => ({ title: fill(f.title), content: fill(f.content) }));
   const date = new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(facts.source.checked));
   return (
@@ -1528,19 +1639,12 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
           <SectionHead id="prices-title" start title={copy.pricing.title} sub={fill(copy.pricing.sub)} />
           <CompareTable
             head={p.pricingHead.map(fill)}
-            rows={COMPARE_SIZES.map((size, i) => {
-              const theirs = theirPlan(size);
-              const total = theirs.monthlyTotals[size.channels];
-              return {
-                label: copy.pricing.sizes[i],
-                cells: [tadweenCell(tadweenPlan(size)), total === undefined ? '—' : fillAll(p.themCell, { price: usd(total), plan: theirs.name })],
-              };
-            })}
+            rows={COMPARE_SIZES.map((size, i) => ({ label: copy.pricing.sizes[i], cells: [prices.tadween(size), prices.them(facts, size)] }))}
           />
           <p className="pz-fine pz-aifine">
             {fill(copy.pricing.note)}
             {pricing.yearlyDiscountPercent > 0 ? ` ${p.yearlyNote.replace('{pct}', fmt.format(pricing.yearlyDiscountPercent))}` : null}
-            {founderOpen ? ` ${p.founderNote.replace('{cap}', fmt.format(pricing.founder.cap))}` : null}
+            {prices.founderOpen ? ` ${p.founderNote.replace('{cap}', fmt.format(pricing.founder.cap))}` : null}
           </p>
         </div>
       </section>
@@ -1550,8 +1654,8 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
             <h2 id={`compare-s${i}`} className="t-h3">
               {section.title}
             </h2>
-            {section.body.map((para) => (
-              <p key={para} className="t-body">
+            {section.body.map((para, j) => (
+              <p key={j} className="t-body">
                 {fill(para)}
               </p>
             ))}

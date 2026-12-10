@@ -361,6 +361,11 @@ export interface CompareCopy {
   intro: string;
   /** One line for the /compare index card. */
   blurb: string;
+  /** The tool's row in the /compare index table, in a few words each, saying the same as
+      `compare.rows`: its free plan, Arabic interface, connection to AI assistants (MCP) and the
+      plans with approval workflows. `free` can use "{freeChannels}" (lib/compare.ts); `trial`
+      replaces the trial in days for a tool whose trial isn't counted in days. */
+  glance: { free: string; trial?: string; arabic: string; mcp: string; approvals: string };
   /** Who should pick which, the other tool first. */
   chooseThem: { title: string; items: string[] };
   chooseUs: { title: string; items: string[] };
@@ -377,9 +382,32 @@ export interface CompareCopy {
 export interface CompareDict {
   /** The /compare index. */
   meta: PageMeta;
-  index: Head;
+  index: Head & {
+    /** Every tool in one table, Tadween first. `head` names the columns: the tool, free plan,
+        free trial, Arabic interface, AI assistants, approvals and the price at
+        `pricing.sizes[1]` of each comparison. `days` is the trial by plural form ("{n}"),
+        `noTrial` stands in for a trial of 0 days, and `notStated` for one the tool's pages don't
+        mention. `us` is Tadween's row; `us.free` takes
+        "{n}" channels from the live free plan, `freeNo` when there is none. */
+    table: {
+      title: string;
+      sub: string;
+      head: string[];
+      days: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+      noTrial: string;
+      notStated: string;
+      us: { name: string; free: string; freeNo: string; arabic: string; mcp: string; approvals: string };
+      note: string;
+    };
+    /** The cards linking to each comparison. */
+    cards: Head;
+  };
   /** Labels every comparison page shares. In every comparison's copy, "{trial}", "{freeChannels}",
-      "{freePosts}", "{essentials}", "{essentialsYearly}" and "{teamYearly}" are filled from
+      "{freePosts}", "{essentials}", "{essentialsYearly}" and "{teamYearly}" (per channel), and
+      "{entryPerUser}", "{teamPerUser}" and "{teamPerUserYearly}" (per user), "{extraChannel}"
+      (an extra channel on the cheapest plan), "{entryPlan}" and "{teamPlan}" (whole-plan prices),
+      and "{entryPrice}" and "{teamPrice}" (the first monthly total of the cheapest and the team
+      plan) are filled from
       lib/compare.ts, so each number about the other tool is typed once. */
   page: {
     /** The /compare index's name in the breadcrumb. */

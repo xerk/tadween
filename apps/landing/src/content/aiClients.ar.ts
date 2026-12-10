@@ -118,7 +118,7 @@ export const aiClientsAr: AiClientsDict = {
     siblingTitle: 'أقرب أداة موثّقة: {name}',
     addressTitle: 'عنوان خادم MCP في تدوين',
     addressBody: 'أي أداة توثّق شركتها إضافة خادم MCP بعيد عبر HTTP تستطيع استخدام هذا العنوان وتسجيل الدخول إلى تدوين. وفي صفحة الوكيل الذكي الخطوات العامة.',
-    addressLabel: 'عنوان خادم MCP',
+    addressLabel: 'MCP server URL',
     addressLink: 'طريقة الربط',
     ctaTitle: 'خطّط أسبوعك على مواقع التواصل في تدوين',
     ctaBody: 'ابدأ مجانًا، واربط حساباتك، وجدول منشوراتك بالوكيل داخل تدوين أو بأداة ذكاء اصطناعي لها طريقة ربط موثّقة.',

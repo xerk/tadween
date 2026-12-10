@@ -174,7 +174,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     // The Gemini app (gemini.google.com), not Gemini CLI: Google's help page documents custom
-    // apps for it, in the US only for now (see the page's notes).
+    // apps for it, in the US only (see the page's notes).
     slug: 'gemini',
     logo: '/logos/gemini.svg',
     brand: '#8e75b2',
@@ -214,7 +214,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     docs: [
       { label: 'Grok Bot docs: Use the computer and apps', url: 'https://docs.grok.com/grok-bot/computer-and-apps', quote: 'To add one yourself in the desktop app, choose Add a custom connector at the bottom of Connect apps.' },
       { label: 'Grok Bot docs: MCP support', url: 'https://docs.grok.com/grok-bot/mcp', quote: 'Supports both pre-registered OAuth clients (Client ID / Client Secret) and Dynamic Client Registration (DCR).' },
-      { label: 'Grok Bot on The X Subscription', url: 'https://docs.grok.com/x-subscription/grok-bot', quote: 'The Plus plan doesn’t include Grok Bot.' },
+      { label: 'Grok Bot on The X Subscription', url: 'https://docs.grok.com/x-subscription/grok-bot', quote: "The Plus plan doesn't include Grok Bot." },
     ],
     checked: CLIENTS_CHECKED,
     related: ['cursor', 'openai-dots', 'gemini'],
@@ -253,7 +253,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
       {
         label: 'Kimi help: How to Create a Personal Plugin',
         url: 'https://www.kimi.ai/help/plugins-and-skills/create',
-        quote: 'only the information that can’t be inferred, like an MCP server URL or an icon, will be confirmed with you.',
+        quote: "only the information that can't be inferred, like an MCP server URL or an icon, will be confirmed with you.",
       },
     ],
     checked: CLIENTS_CHECKED,

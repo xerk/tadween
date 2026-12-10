@@ -346,8 +346,8 @@ export const aiClientsEn: AiClientsDict = {
       title: 'Gemini MCP: schedule social posts from Gemini | Tadween',
       description: 'Add Tadween to the Gemini app as a custom app, sign in, and ask Gemini to write and schedule social posts. For personal Google Accounts in the US, in English.',
       h1: 'Schedule social posts with Gemini',
-      bullets: ['A custom app, added under Connected Apps in the Gemini web app', 'Draft, check and schedule social posts by asking', 'For now: in the US, 18 or over, a personal Google Account, in English, with History on'],
-      blurb: 'Custom app in the Gemini web app, US only for now',
+      bullets: ['A custom app, added under Connected Apps in the Gemini web app', 'Draft, check and schedule social posts by asking', 'Only in the US, for people 18 or over, with a personal Google Account, in English, with History on'],
+      blurb: 'Custom app in the Gemini web app, in the US only',
       methods: {
         oauth: {
           label: 'Sign in (OAuth)',
@@ -387,13 +387,13 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'Google’s help page lists what custom apps in Gemini need. Tadween is a custom app, so all of it applies.',
         head: ['Requirement', 'Google’s help page says', 'What that means'],
         rows: [
-          ['Country and age', 'You must be 18 or over and in the US', 'Elsewhere, Gemini doesn’t offer custom apps yet'],
+          ['Country and age', 'You must be 18 or over and in the US', 'Outside the US, Gemini doesn’t offer custom apps'],
           ['Google Account', 'A personal account; not a work or school account for now', 'Add Tadween from a personal account'],
           ['Language and History', 'English only for now, and History must be on', 'Custom apps are unavailable while History is off'],
           ['Where you add it', 'Only in the Gemini web app', 'Once connected, Tadween also works in the Gemini mobile app'],
           ['Sign-in', 'Dynamic Client Registration, or OAuth credentials you enter yourself', 'Gemini registers itself with Tadween; there is no API-key option'],
         ],
-        note: 'From Google’s help page, linked above. Google marks these limits “for now”, so check it for the current list.',
+        note: 'From Google’s help page, linked above. It marks the account and language limits “for now”, so check it for the current list.',
       },
       prompts: [
         { tag: 'Plan a week', nets: ['facebook', 'instagram'], title: 'Plan your social week', text: 'Plan three posts for next week from these notes, on Facebook and Instagram, and schedule them Monday, Wednesday and Friday at 9:00.', lang: 'en' },
@@ -405,7 +405,7 @@ export const aiClientsEn: AiClientsDict = {
         title: 'Gemini, ChatGPT or Claude?',
         sub: 'Three chat assistants that can add Tadween as a remote MCP server. This page is for Gemini, Google’s assistant.',
         items: [
-          { name: 'Gemini', body: 'Google’s chat assistant on gemini.google.com and in the Gemini mobile app. Add Tadween as a custom app on the web, then type @ to use it. In the US only for now.', href: 'self' },
+          { name: 'Gemini', body: 'Google’s chat assistant on gemini.google.com and in the Gemini mobile app. Add Tadween as a custom app on the web, then type @ to use it. In the US only.', href: 'self' },
           { name: 'ChatGPT', body: 'OpenAI’s chat assistant. Add Tadween as a custom MCP server from Plugins; OpenAI documents it for Business, Enterprise and Edu.', href: 'chatgpt' },
           { name: 'Claude', body: 'Anthropic’s chat assistant. Add Tadween as a custom connector on the web or desktop, with sign-in or an API key.', href: 'claude' },
         ],
@@ -527,6 +527,7 @@ export const aiClientsEn: AiClientsDict = {
         'The custom connector form is in the desktop app. A Bot can also add an MCP server by URL if you ask it in chat.',
         'On a team, Grok Bot inherits the team’s connector policy. A blocked server shows Disabled by team admin, and Enterprise teams can use an MCP allowlist.',
         'A connected app is account-wide: every Bot you run can use it.',
+        'xAI’s docs say the OAuth Client ID is optional and that Dynamic Client Registration is supported, and they name the HTTP headers field without showing its layout. The sign-in prompts in step 5 are the ones they describe for apps from the catalog.',
       ],
       trouble: [
         'Tadween shows Needs auth: open it, choose Authenticate and finish the sign-in in your browser.',

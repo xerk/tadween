@@ -576,12 +576,23 @@ export function Footer({ t }: { t: Dict }) {
                   <bdi>{LEGAL.address}</bdi>
                 </span>
               ) : null}
-              {BRAND_PROFILES.map((p) => (
-                <a key={p.url} href={p.url} rel="me noopener" target="_blank" aria-label={t.footer.profileLabel.replace('{network}', networkName(t, p.network))}>
-                  <img className="pz-icon" src={networkBySlug(p.network)!.icon} alt="" width={16} height={16} loading="lazy" />
-                  <bdi>{networkName(t, p.network)}</bdi>
-                </a>
-              ))}
+              {/* The brand's own profiles, a row of icon tiles; the network's name is the link's
+                  label and shows as a tooltip. */}
+              {BRAND_PROFILES.length ? (
+                <span className="pz-foot-social">
+                  {BRAND_PROFILES.map((p) => {
+                    const name = networkName(t, p.network);
+                    return (
+                      <a key={p.url} className="pz-tip-wrap" href={p.url} rel="me noopener" target="_blank" aria-label={t.footer.profileLabel.replace('{network}', name)}>
+                        <img src={networkBySlug(p.network)!.icon} alt="" width={20} height={20} loading="lazy" />
+                        <span className="pz-tip" aria-hidden="true">
+                          {name}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </span>
+              ) : null}
             </address>
           </div>
           {columns.map((c) => (

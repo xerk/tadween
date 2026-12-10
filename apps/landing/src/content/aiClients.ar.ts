@@ -221,6 +221,532 @@ export const aiClientsAr: AiClientsDict = {
         },
       ],
     },
+    codex: {
+      title: 'Codex MCP: جدولة منشوراتك من Codex | تدوين',
+      description: 'أضف تدوين إلى Codex من OpenAI بأمر codex mcp add واحد، بتسجيل الدخول أو بمفتاح برمجي يُقرأ من متغيّر بيئة، وجدول منشورات عمّا تطلقه من الطرفية.',
+      h1: 'جدولة منشورات لينكدإن والشبكات الاجتماعية مع Codex',
+      bullets: ['أمر codex mcp add واحد يضيف تدوين إلى Codex', 'سجّل الدخول بالأمر codex mcp login، أو سمِّ متغيّر البيئة الذي يحمل مفتاحك', 'الطرفية وإضافة المحرر وCodex في تطبيق ChatGPT لسطح المكتب تتشارك الإعداد نفسه'],
+      blurb: 'أمر واحد للطرفية والمحرر وتطبيق سطح المكتب',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'أضف الخادم ثم سجّل الدخول',
+          steps: [
+            'شغّل الأمر الظاهر أعلاه في الطرفية. يضيف تدوين كخادم Streamable HTTP.',
+            'شغّل codex mcp login tadween وأكمل تسجيل الدخول إلى تدوين في المتصفح. لا يعلن تدوين عن CIMD، فيستخدم Codex التسجيل الديناميكي للعملاء (DCR).',
+            'شغّل codex واكتب ‎/mcp لترى خوادم MCP النشطة. إضافة المحرر وCodex في تطبيق ChatGPT لسطح المكتب يتشاركان هذا الإعداد.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'رمز Bearer من متغيّر بيئة',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين وضعه في متغيّر بيئة، في الطرفية التي تشغّل منها Codex:',
+            'أضف الخادم مع ذكر اسم ذلك المتغيّر:',
+            'أو أضفه إلى ‎~/.codex/config.toml بدلًا من ذلك:',
+            'شغّل codex واكتب ‎/mcp لتتأكد أن الخادم متصل. يرسل Codex المفتاح في Authorization: Bearer.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين بأمر واحد',
+        body: 'شغّل هذا في الطرفية. ثم شغّل codex mcp login tadween وسجّل الدخول إلى تدوين في المتصفح.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'لسه عاملين merge لميزة التصدير بالعربي. اكتب بوست لينكدإن عنها لـNile Studio وجدوله الاتنين الساعة 10.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Nile Studio على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول الاتنين الساعة 10:00 على Nile Studio.',
+        posts: [{ net: 'linkedin-page', name: 'Nile Studio', text: 'دلوقتي تقدر تصدّر كل تقرير بالعربي…', when: 'الاثنين 10:00' }],
+      },
+      ask: {
+        prompt: 'لخّص الـpull request ده في بوست لينكدإن واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على صفحتكم في لينكدإن. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع الجاي؟', 'حوّل ملاحظات الإصدار لبوست'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول لا يترك مفتاحًا تحفظه، ومع المفتاح يقرؤه Codex من متغيّر تسمّيه.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تشغّله', 'codex mcp add مع ‎--url ثم codex mcp login tadween', 'codex mcp add مع ‎--url و‎--bearer-token-env-var، أو كتلة في ‎~/.codex/config.toml'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على Codex في نافذة تدوين', 'في متغيّر بيئة. يحمل الإعداد اسم المتغيّر لا المفتاح'],
+          ['كيف توقفه', 'ألغِ Codex من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'في الحالتين يُحفظ الخادم في ‎~/.codex/config.toml، أو في ‎.codex/config.toml داخل مشروع موثوق، وتستخدمه الطرفية وإضافة المحرر وCodex في تطبيق ChatGPT لسطح المكتب.',
+      },
+      prompts: [
+        { tag: 'من pull request', nets: ['linkedin'], title: 'حوّل pull request إلى منشور', text: 'لخّص الـpull request ده في بوست لينكدإن واحفظه مسودة.', lang: 'ar' },
+        { tag: 'ملاحظات الإصدار', nets: ['linkedin-page', 'threads'], title: 'أعلن عن إصدار جديد', text: 'اكتب بوست عن الإصدار من آخر tag لصفحتنا في لينكدإن وبوست قصير على ثريدز، والبوستين يوم التلات الساعة 9.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن الأسبوع الجاي؟', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Write a LinkedIn post about the feature we just merged and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Codex أم ChatGPT أم Claude Code؟',
+        sub: 'Codex وChatGPT كلاهما من OpenAI. هذه الصفحة عن Codex، وكيل البرمجة.',
+        items: [
+          { name: 'Codex', body: 'وكيل البرمجة من OpenAI: طرفية Codex CLI وإضافة للمحرر وCodex في تطبيق ChatGPT لسطح المكتب. أمر واحد يضيف تدوين، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
+          { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI على chatgpt.com. أضف تدوين هناك كخادم MCP مخصّص من Plugins وسجّل الدخول. ولا يقرأ إعدادات Codex.', href: 'chatgpt' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'يُحفظ الخادم في ‎~/.codex/config.toml، أو في ‎.codex/config.toml داخل مشروع موثوق. وتستخدمه طرفية Codex CLI وإضافة المحرر وCodex في تطبيق ChatGPT لسطح المكتب.',
+        'يأخذ bearer_token_env_var اسم المتغيّر لا المفتاح. ويجب أن يكون المتغيّر مضبوطًا في البيئة التي يبدأ منها Codex.',
+        'ChatGPT على الويب لا يقرأ إعدادات Codex المحلية، ومهام Codex السحابية تستخدم الإضافات (plugins) بدلًا منها.',
+      ],
+      trouble: [
+        'tadween غير مسجَّل الدخول: شغّل codex mcp login tadween من جديد وأكمل تسجيل الدخول في المتصفح.',
+        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في البيئة التي يبدأ منها Codex. وتأكد أيضًا أن المفتاح لم يُجدَّد.',
+        'لا يرى Codex أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـCodex؟',
+          content: 'شغّل codex mcp add tadween --url ‎{api}/mcp-oauth-dynamic في الطرفية، ثم codex mcp login tadween، وسجّل الدخول إلى تدوين في المتصفح. شغّل codex واكتب ‎/mcp لترى الخادم.',
+        },
+        {
+          title: 'هل أستطيع إضافته من تطبيق ChatGPT لسطح المكتب أو من إضافة المحرر؟',
+          content: 'نعم. في تطبيق ChatGPT لسطح المكتب افتح Settings → MCP servers → Add server، واختر Streamable HTTP وأدخل العنوان واحفظ، ثم اضغط Restart ثم Authenticate لتسجّل الدخول. وفي إضافة المحرر افتح قائمة الترس ثم MCP servers، وأعد تشغيل الإضافة بعدها.',
+        },
+        {
+          title: 'لماذا متغيّر بيئة للمفتاح؟',
+          content: 'يأخذ bearer_token_env_var والخيار ‎--bearer-token-env-var اسم متغيّر لا المفتاح نفسه، فيبقى المفتاح خارج config.toml. ويرسله Codex في Authorization: Bearer.',
+        },
+        {
+          title: 'هل Codex هو نفسه ChatGPT؟',
+          content: 'لا. Codex وكيل البرمجة من OpenAI، وChatGPT مساعد المحادثة. ChatGPT على الويب لا يقرأ إعدادات Codex، فيُعَدّ كلٌّ منهما على حدة. يتصل Codex بتسجيل الدخول أو بمفتاح برمجي، أما ChatGPT فبتسجيل الدخول.',
+        },
+      ],
+    },
+    'claude-cowork': {
+      title: 'Claude Cowork MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
+      description: 'أضف تدوين كموصِّل مخصّص في Claude فيحمّله Cowork عند بدء كل مهمة. حوّل ملاحظاتك إلى مسودات ومنشورات مجدولة. الخطوات والخطط.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Claude Cowork',
+      bullets: ['الموصِّل المخصّص نفسه الذي تضيفه في Claude', 'يحمّله Cowork عند بدء المهمة، على سطح المكتب والويب والجوال', 'تسجيل دخول بتدوين، أو مفتاح برمجي'],
+      blurb: 'موصِّل Claude المخصّص، في مهام Cowork',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'موصِّل مخصّص على حسابك في Claude',
+          steps: [
+            'افتح Customize → Connectors (claude.ai/customize/connectors) على الويب أو في Claude Desktop.',
+            'اضغط ‎+ Add ثم Add custom connector.',
+            'أدخل عنوان خادم MCP الظاهر أعلاه، ثم اضغط Continue.',
+            'راجع الاسم الذي ملأه Claude، مثل Tadween.',
+            'تحت Sign-in method اختر OAuth.',
+            'في طريقة تعريف Claude بنفسه اختر Automatic registration (DCR)، ويظهر في بعض النوافذ باسم Register automatically.',
+            'اضغط Add.',
+            'إن ظهر على الموصِّل زر Connect فاضغطه وسجّل الدخول إلى تدوين.',
+            'ابدأ مهمة في Cowork. يحمّل Cowork الموصِّلات المفعّلة لحسابك في claude.ai عند بدء الجلسة.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'الموصِّل نفسه، بمفتاحك',
+          steps: [
+            'افتح Customize → Connectors (claude.ai/customize/connectors) على الويب أو في Claude Desktop.',
+            'اضغط ‎+ Add ثم Add custom connector.',
+            'أدخل عنوان خادم MCP التالي، ثم اضغط Continue:',
+            'راجع الاسم الذي ملأه Claude، مثل Tadween.',
+            'تحت Sign-in method اختر API key.',
+            'الصق مفتاحك البرمجي من صفحة API وMCP في إعدادات تدوين. وتحت Send as اختر Authorization: Bearer. يضيف Claude كلمة Bearer بنفسه، فأدخل المفتاح وحده:',
+            'اضغط Add.',
+            'ابدأ مهمة في Cowork. يحمّل Cowork الموصِّلات المفعّلة لحسابك في claude.ai عند بدء الجلسة.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين مرة واحدة ثم ابدأ مهمة',
+        body: 'الصق هذا العنوان في Claude من Customize → Connectors → Add custom connector، واختر OAuth وسجّل الدخول إلى تدوين. يحمّل Cowork الموصِّل عند بدء المهمة.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'من ملاحظات الإطلاق اللي في المهمة دي اكتب بوستين لينكدإن لـMaadi Lane Homes واحفظهم مسودات للأسبوع الجاي.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Maadi Lane Homes على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'حفظ مسودتين' },
+        ],
+        reply: 'المسودتين في تدوين ليوم الاتنين والخميس، وكل واحدة فيها الأرقام اللي في ملاحظاتك.',
+        posts: [
+          { net: 'linkedin-page', name: 'Maadi Lane Homes', text: 'المرحلة التانية مفتوحة للمعاينة…', when: 'مسودة · الاثنين' },
+          { net: 'linkedin-page', name: 'Maadi Lane Homes', text: 'أكتر حاجة سألنا عنها المشترين الربع ده…', when: 'مسودة · الخميس' },
+        ],
+      },
+      ask: {
+        prompt: 'شوف إيه اللي متجدول الأسبوع الجاي، واكتب بوست لكل يوم مفيهوش حاجة واحفظهم مسودات.',
+        reply: 'التلات والخميس مكانش فيهم حاجة، فحفظت مسودة لكل يوم، واحدة على صفحتكم في لينكدإن وواحدة على إنستغرام. هتلاقيهم في تقويم تدوين تراجعهم.',
+        nets: ['linkedin-page', 'instagram'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'حط منشورات الأسبوع ده في جدول', 'احفظه مسودة بدل الجدولة'],
+      compare: {
+        title: 'أي خطط Claude تستطيع استخدام تدوين في Cowork؟',
+        sub: 'تذكر Anthropic أن Cowork متاح في خطط Pro وMax وUltra وTeam وEnterprise. ومن يضيف الموصِّل يختلف حسب الخطة.',
+        head: ['خطة Claude', 'Cowork', 'من يضيف تدوين'],
+        rows: [
+          ['Free', 'لا', 'تستطيع إضافة الموصِّل في Claude، لكن Cowork ليس ضمن هذه الخطة'],
+          ['Pro وMax وUltra', 'نعم', 'أنت، من Customize → Connectors'],
+          ['Team', 'نعم', 'المالك أو المالك الأساسي، من Organization settings → Connectors؛ ثم يضغط كل عضو Connect'],
+          ['Enterprise', 'نعم', 'المالك أو المالك الأساسي أو دور مخصّص يدير Libraries، من Organization settings → Connectors؛ ثم يضغط كل عضو Connect'],
+        ],
+        note: 'يصل Claude إلى تدوين من سحابة Anthropic لا من جهازك، لذلك يعمل الموصِّل في Cowork على سطح المكتب والويب والجوال. وثائق Claude المرتبطة أعلاه فيها الخطط الحالية.',
+      },
+      prompts: [
+        { tag: 'من ملاحظات', nets: ['linkedin-page'], title: 'حوّل ملاحظاتك إلى مسودات', text: 'من ملاحظات الإطلاق دي اكتب بوستين لينكدإن لصفحتنا واحفظهم مسودات للأسبوع الجاي.', lang: 'ar' },
+        { tag: 'املأ الفراغات', nets: ['instagram', 'facebook'], title: 'املأ الأيام الفارغة', text: 'شوف إيه اللي متجدول الأسبوع الجاي على إنستغرام وفيسبوك، واكتب مسودة بوست لكل يوم مفيهوش حاجة.', lang: 'ar' },
+        { tag: 'مراجعة الأسبوع', nets: ['linkedin-page', 'youtube'], title: 'راجع الأسبوع في جدول', text: 'اعرض كل اللي هيتنشر الأسبوع ده في جدول، باليوم والقناة.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['threads'], title: 'اكتب بالإنجليزية', text: 'From these launch notes, write two Threads posts and save them as drafts for next week.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Cowork أم Claude أم Claude Code؟',
+        sub: 'هي ثلاثة منتجات من Anthropic، وكلٌّ منها يتصل بتدوين. هذه الصفحة عن Cowork.',
+        items: [
+          { name: 'Claude Cowork', body: 'مساحة Claude لإنجاز المهام المتعددة الخطوات، على سطح المكتب والويب والجوال. يحمّل الموصِّلات المفعّلة على حسابك في claude.ai عند بدء المهمة.', href: 'self' },
+          { name: 'Claude', body: 'مساعد المحادثة على claude.ai وClaude Desktop. الموصِّل المخصّص الذي تضيفه هناك هو الذي يستخدمه Cowork.', href: 'claude' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'Cowork متاح في خطط Pro وMax وUltra وTeam وEnterprise، لا في الخطة المجانية.',
+        'يصل Claude إلى تدوين من سحابة Anthropic لا من جهازك. الموصِّلات المحلية وحدها تحتاج أن يكون Claude Desktop مفتوحًا، وتدوين موصِّل بعيد.',
+        'مع المفتاح البرمجي في خطط Team وEnterprise يتشارك كل من يستخدم الموصِّل المفتاح نفسه وصلاحياته. استخدم تسجيل الدخول إن أردت أن يعمل كل شخص بحسابه في تدوين.',
+        'لا يمكن تعديل عنوان الموصِّل المخصّص ولا بيانات اعتماده. لتغييرها احذفه وأضفه من جديد.',
+        'في بعض الحسابات تجتمع المحادثة وCowork في مربع رسائل واحد، وفي غيرها تختار Cowork أولًا.',
+      ],
+      trouble: [
+        'لا يرى Cowork تدوين: يحمّل الموصِّلات عند بدء الجلسة، فابدأ مهمة جديدة بعد إضافة الموصِّل.',
+        'يظهر على الموصِّل زر Connect: افتح Customize → Connectors، واضغط Connect على Tadween وسجّل الدخول.',
+        'لا يرى Cowork أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'هل أُعِدّ تدوين بشكل منفصل لـCowork؟',
+          content: 'لا. يحمّل Cowork الموصِّلات المفعّلة لحسابك في claude.ai عند بدء الجلسة. أضف تدوين مرة واحدة كموصِّل مخصّص في Claude بالخطوات في هذه الصفحة، ثم ابدأ مهمة في Cowork.',
+        },
+        {
+          title: 'أي خطط Claude تشمل Cowork؟',
+          content: 'تذكر Anthropic أن Cowork متاح في خطط Pro وMax وUltra وTeam وEnterprise. الموصِّلات المخصّصة متاحة في الخطة المجانية أيضًا، لكن Cowork ليس ضمنها.',
+        },
+        {
+          title: 'هل يجب أن يكون Claude Desktop مفتوحًا؟',
+          content: 'ليس مع تدوين. يصل Claude إلى الموصِّل البعيد من سحابة Anthropic، فيعمل في Cowork على سطح المكتب والويب والجوال. الموصِّلات المحلية وحدها تحتاج أن يكون Claude Desktop مفتوحًا.',
+        },
+        {
+          title: 'هل أحتاج مفتاحًا برمجيًا مع Cowork؟',
+          content: 'ليس مع تسجيل الدخول. وتقبل الموصِّلات المخصّصة مفتاحًا برمجيًا أيضًا، بالعنوان ‎{api}/mcp وبإرساله في Authorization: Bearer. لكن في خطط Team وEnterprise يتشارك كل من يستخدم الموصِّل المفتاح نفسه، فتسجيل الدخول أفضل هناك.',
+        },
+      ],
+    },
+    vscode: {
+      title: 'VS Code MCP: جدولة منشوراتك مع Copilot | تدوين',
+      description: 'أضف تدوين إلى GitHub Copilot في VS Code من Chat: Open Customizations، بتسجيل الدخول أو بمفتاح برمجي يُقرأ من بيئتك، وجدول منشوراتك من المحرر.',
+      h1: 'جدولة منشورات التواصل الاجتماعي من VS Code مع GitHub Copilot',
+      bullets: ['أضف تدوين من MCP Servers في Chat: Open Customizations', 'تسجيل دخول بتدوين، أو مفتاح برمجي يُقرأ من بيئتك', 'يتشارك Copilot Global الخادم مع Copilot CLI على الجهاز نفسه'],
+      blurb: 'خادم HTTP في MCP Servers لدى Copilot',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'أضف الخادم ثم سجّل الدخول',
+          steps: [
+            'في VS Code اختر Copilot من قائمة Session Target في جلسة محادثة.',
+            'شغّل Chat: Open Customizations من لوحة الأوامر واختر MCP Servers. ثم اختر Add Server (+)‎ في مجموعة User.',
+            'اختر HTTP (HTTP or Server-Sent Events) وأدخل عنوان الخادم الظاهر أعلاه.',
+            'أدخل معرّفًا فريدًا للخادم، مثل tadween.',
+            'اختر Global ثم Copilot Global.',
+            'راجع طلب الوثوق بالخادم، ثم أكمل تسجيل الدخول إلى تدوين في المتصفح حين يطلب VS Code. وإن لم يطلب فاستخدم Authenticate من إجراءات الخادم في الجلسة.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'مفتاح يُقرأ من بيئتك',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين واضبط TADWEEN_API_KEY في بيئة الجهاز الذي يعمل عليه Copilot، ثم أعد تشغيل VS Code:',
+            'أضف تدوين إلى إعدادات Copilot الشخصية في ‎~/.copilot/mcp-config.json (أو ‎$COPILOT_HOME/mcp-config.json إن كان COPILOT_HOME مضبوطًا):',
+            'شغّل Chat: Open Customizations واختر MCP Servers لتتأكد أن tadween في القائمة، ثم اطلب من Copilot استخدامه.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين كخادم HTTP',
+        body: 'من Chat: Open Customizations → MCP Servers أضف خادم HTTP بهذا العنوان واحفظه في Copilot Global. ثم سجّل الدخول إلى تدوين حين يطلب VS Code.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'اكتب مسودة بوست لينكدإن لـQolla عن المكتبة مفتوحة المصدر اللي نزلناها النهارده واحفظها ليوم الحد.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Qolla على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'حفظ مسودة واحدة' },
+        ],
+        reply: 'المسودة في تدوين ليوم الحد. افتحها هناك وضيف صورة قبل ما تجدولها.',
+        posts: [{ net: 'linkedin-page', name: 'Qolla', text: 'فتحنا مصدر مكتبة قراءة التواريخ بالعربي…', when: 'مسودة · الأحد' }],
+      },
+      ask: {
+        prompt: 'اكتب بوست لينكدإن عن التغييرات اللي في الـworkspace ده واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على صفحتكم في لينكدإن. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'وريني منشورات الأسبوع الجاي', 'جدول بوست الإصدار يوم الخميس'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أختار؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول لا يترك مفتاحًا تحفظه، والمفتاح يُقرأ من بيئتك.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['أين تضيفه', 'من Chat: Open Customizations → MCP Servers → Add Server (+)‎، محفوظًا في Copilot Global', 'كتلة mcpServers في ‎~/.copilot/mcp-config.json'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على تسجيل الدخول في نافذة تدوين', 'في متغيّر بيئة. يحمل الملف ‎${TADWEEN_API_KEY} لا المفتاح'],
+          ['كيف توقفه', 'ألغِ التطبيق من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'تستخدم هذه الخطوات Copilot harness. أما صيغة ‎.vscode/mcp.json القديمة، بكتلة servers وطلبات inputs، فتخص Local harness المتقادم، والخوادم التي تستخدم ‎${input:…} لا تُمرَّر إلى جلسات Copilot.',
+      },
+      prompts: [
+        { tag: 'من الـworkspace', nets: ['linkedin'], title: 'انشر عمّا تغيّر', text: 'اكتب بوست لينكدإن عن التغييرات اللي في الـworkspace ده واحفظه مسودة.', lang: 'ar' },
+        { tag: 'إصدار', nets: ['linkedin-page', 'threads'], title: 'جدول منشور الإصدار', text: 'جدول بوست الإصدار على صفحتنا في لينكدإن ونسخة قصيرة على ثريدز يوم الخميس الساعة 10.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page', 'youtube'], title: 'اعرف ما سيُنشر', text: 'وريني منشورات الأسبوع الجاي يوم بيوم.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Write a LinkedIn post about the library we released today and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'VS Code أم Cursor أم Claude Code؟',
+        sub: 'الثلاثة يستطيعون النشر على تدوين وأنت تبرمج. هذه الصفحة عن GitHub Copilot في VS Code.',
+        items: [
+          { name: 'GitHub Copilot in VS Code', body: 'وكيل البرمجة Copilot من GitHub داخل محرر VS Code من Microsoft. أضف تدوين كخادم HTTP من MCP Servers، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
+          { name: 'Cursor', body: 'محرر كود بالذكاء الاصطناعي. أضف تدوين إلى mcp.json واطلب من وكيله داخل المحرر، بتسجيل الدخول أو بمفتاح برمجي.', href: 'cursor' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'في Copilot Business وEnterprise تكون سياسة «MCP servers in Copilot» معطّلة افتراضيًا، ويجب أن يفعّلها مسؤول المنظمة أو المؤسسة. ولا تخضع لها خطط Copilot Free وPro وPro+‎ وMax.',
+        'يتشارك Copilot Global الخادم مع Copilot CLI على الجهاز نفسه، لكنه لا يُزامَن بين الأجهزة. وللأجهزة البعيدة وحاويات التطوير اضبط الخادم حيث يعمل Copilot.',
+        'لا تحفظ المفتاح في ملف ‎.mcp.json مشترك في المستودع. وتذكر وثائق VS Code أن ملف الإعدادات الشخصي ليس مخزن أسرار كذلك.',
+      ],
+      trouble: [
+        'لم يطلب VS Code تسجيل الدخول: استخدم Authenticate من إجراءات الخادم في الجلسة.',
+        'لا يعمل على حساب العمل: في Copilot Business وEnterprise يجب أن يفعّل المسؤول سياسة «MCP servers in Copilot».',
+        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في البيئة التي يعمل فيها Copilot. أعد تشغيل VS Code بعد ضبطه، وتأكد أن المفتاح لم يُجدَّد.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـGitHub Copilot في VS Code؟',
+          content: 'بعد اختيار Copilot في جلسة محادثة، شغّل Chat: Open Customizations واختر MCP Servers ثم Add Server (+)‎ في مجموعة User. اختر HTTP وأدخل ‎{api}/mcp-oauth-dynamic والمعرّف tadween، واختر Global ثم Copilot Global، وسجّل الدخول إلى تدوين حين يطلب VS Code.',
+        },
+        {
+          title: 'هل ما زلت أستطيع استخدام ‎.vscode/mcp.json مع inputs؟',
+          content: 'تعدّ وثائق VS Code صيغة servers مع طلبات inputs صيغة Local harness المتقادم، والخوادم التي تستخدم ‎${input:…} لا تُمرَّر إلى جلسات Copilot. استخدم الخطوات في هذه الصفحة بدلًا منها.',
+        },
+        {
+          title: 'هل أستطيع إبقاء المفتاح خارج الملف؟',
+          content: 'نعم. طريقة المفتاح تكتب ‎${TADWEEN_API_KEY} في الترويسة، فيحمل الملف إشارة إلى المتغيّر ويبقى المفتاح في بيئتك. ومع تسجيل الدخول لا مفتاح إطلاقًا.',
+        },
+        {
+          title: 'شركتي تستخدم Copilot Business. هل سيعمل؟',
+          content: 'فقط بعد أن يفعّل مسؤول المنظمة أو المؤسسة سياسة «MCP servers in Copilot»، وهي معطّلة افتراضيًا في Business وEnterprise. ولا تخضع لها خطط Copilot Free وPro وPro+‎ وMax.',
+        },
+      ],
+    },
+    'grok-build': {
+      title: 'Grok Build MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
+      description: 'أضف تدوين إلى Grok Build بأمر grok mcp add واحد، بتسجيل الدخول في المتصفح أو بترويسة مفتاح برمجي، وجدول منشورات عن عملك من الطرفية.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Grok Build',
+      bullets: ['أمر grok mcp add واحد يضيف تدوين', 'تسجيل دخول في المتصفح عند أول استخدام، أو مفتاح برمجي في ترويسة', 'انشر عن commits اليوم دون أن تغادر الطرفية'],
+      blurb: 'أمر grok mcp add واحد في الطرفية',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'أضف الخادم ثم سجّل الدخول',
+          steps: [
+            'شغّل الأمر الظاهر أعلاه في الطرفية لإضافة تدوين.',
+            'شغّل grok داخل مشروعك. يتطلب تدوين OAuth، فتُفتح صفحة تسجيل الدخول في المتصفح عند أول استخدام؛ سجّل الدخول إلى تدوين ووافق.',
+            'لتسجيل الدخول من جديد لاحقًا اكتب ‎/mcps واختر tadween واضغط i للمصادقة.',
+          ],
+        },
+        key: {
+          label: 'مفتاح برمجي',
+          how: 'مفتاح يُمرَّر في ترويسة',
+          steps: [
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات تدوين وضعه في متغيّر بيئة:',
+            'أضف تدوين مع المفتاح في ترويسة. داخل علامات الاقتباس المزدوجة تضع الطرفية المفتاح نفسه عند تشغيل الأمر، فيُحفظ المفتاح في ‎~/.grok/config.toml:',
+            'تحقّق من الإعداد ومن الاتصال:',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين بأمر واحد',
+        body: 'شغّل هذا في الطرفية ثم شغّل grok. تُفتح صفحة تسجيل الدخول إلى تدوين في المتصفح أول مرة يستخدمه Grok Build.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'بص على الـcommits بتاعة النهارده وجدول تحديث قصير على لينكدإن لـSett الساعة 5 العصر.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Sett على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول النهارده الساعة 17:00 على Sett.',
+        posts: [{ net: 'linkedin-page', name: 'Sett', text: 'نزّلنا النهارده: فواتير أسرع بالعربي…', when: 'اليوم 17:00' }],
+      },
+      ask: {
+        prompt: 'اكتب بوست لينكدإن من الـcommits بتاعة النهارده واحفظه مسودة.',
+        reply: 'اتحفظ مسودة على صفحتكم في لينكدإن. هتلاقيه في تقويم تدوين تراجعه.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي متجدول الأسبوع ده؟', 'جدول بوست الإطلاق يوم الاتنين'],
+      compare: {
+        title: 'تسجيل الدخول أم المفتاح البرمجي: أيهما أستخدم؟',
+        sub: 'كلاهما يصل إلى أدوات تدوين نفسها. تسجيل الدخول يحفظ رمزًا، وطريقة المفتاح تحفظ المفتاح نفسه في إعدادات Grok Build.',
+        head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
+        rows: [
+          ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['ما تشغّله', 'grok mcp add ثم grok، وتسجّل الدخول عند أول استخدام', 'grok mcp add مع ترويسة Authorization، ثم grok mcp doctor tadween'],
+          ['أين يُحفظ السر', 'تُحفظ رموز OAuth في ‎~/.grok/mcp_credentials.json', 'يُحفظ المفتاح في ‎~/.grok/config.toml عند تشغيل الأمر'],
+          ['كيف توقفه', 'ألغِ Grok Build من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
+        ],
+        note: 'تُحفظ الخوادم افتراضيًا في ‎~/.grok/config.toml. أضف ‎--scope project ليُكتب الملف ‎.grok/config.toml في المجلد الحالي بدلًا منه.',
+      },
+      prompts: [
+        { tag: 'من الـcommits', nets: ['linkedin'], title: 'حوّل commits اليوم إلى منشور', text: 'اكتب بوست لينكدإن من الـcommits بتاعة النهارده واحفظه مسودة.', lang: 'ar' },
+        { tag: 'ملاحظات الإصدار', nets: ['linkedin-page', 'threads'], title: 'انشر ملاحظات الإصدار', text: 'اكتب بوست عن الإصدار من آخر tag وجدوله على صفحتنا في لينكدإن وعلى ثريدز يوم الاتنين الساعة 9.', lang: 'ar' },
+        { tag: 'راجع الأسبوع', nets: ['linkedin-page'], title: 'اعرف ما هو مجدول', text: 'إيه اللي متجدول على صفحتنا في لينكدإن الأسبوع ده؟', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Write a short LinkedIn post about what we shipped today and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Grok Build أم Cursor أم Claude Code؟',
+        sub: 'لـGrok Build واجهتان: الطرفية، وتطبيق سطح المكتب المسمّى Agents Window، وهو Cursor سابقًا. هذه الصفحة عن الطرفية.',
+        items: [
+          { name: 'Grok Build', body: 'وكيل البرمجة من xAI، يعمل في الطرفية بالأمر grok. أمر grok mcp add واحد يضيف تدوين، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
+          { name: 'Cursor', body: 'تطبيق سطح المكتب الذي تسمّيه وثائق Grok Build باسم Agents Window. يقرأ ‎~/.cursor/mcp.json، وخطواته في صفحته.', href: 'cursor' },
+          { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'تسجّل الدخول إلى Grok Build نفسه بحساب SpaceXSI، أو بالمتغيّر XAI_API_KEY في CI.',
+        'تحمّل الطرفية أيضًا الخوادم من ‎~/.claude.json و‎.cursor/mcp.json و‎.mcp.json، فقد يظهر خادم تدوين الذي أعددته لـClaude Code أو Cursor دون أن تضيفه من جديد. ويبيّن الأمر grok inspect مصدر كل خادم.',
+        'تُحفظ رموز OAuth في ‎~/.grok/mcp_credentials.json.',
+        'يستطيع مسؤولو Enterprise حصر خوادم MCP المسموح بتشغيلها في قائمة.',
+      ],
+      trouble: [
+        'تحتاج إلى تسجيل الدخول من جديد: اكتب ‎/mcps واختر tadween واضغط i للمصادقة.',
+        'مع المفتاح: شغّل grok mcp doctor tadween للتحقق من الإعداد ومن الاتصال، وتأكد أن المفتاح لم يُجدَّد.',
+        'لا يرى Grok Build أي قنوات: اربط حساباتك الاجتماعية في تدوين أولًا، ثم اطلب منه عرض قنواتك.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـGrok Build؟',
+          content: 'شغّل grok mcp add --transport http tadween ‎{api}/mcp-oauth-dynamic في الطرفية، ثم شغّل grok داخل مشروعك. تُفتح صفحة تسجيل الدخول في المتصفح عند أول استخدام؛ سجّل الدخول إلى تدوين ووافق.',
+        },
+        {
+          title: 'هل Grok Build هو نفسه Cursor؟',
+          content: 'تغطي وثائق Grok Build واجهتين. الطرفية، وتعمل بالأمر grok، هي موضوع هذه الصفحة. أما تطبيق سطح المكتب Agents Window فهو Cursor سابقًا ويستخدم ‎~/.cursor/mcp.json، وخطواته في صفحة Cursor.',
+        },
+        {
+          title: 'أين ينتهي مفتاحي البرمجي؟',
+          content: 'تضع أمثلة Grok Build نفسها الترويسة بين علامات اقتباس مزدوجة، فتستبدل الطرفية ‎${TADWEEN_API_KEY} بالمفتاح عند تشغيل الأمر، ويُحفظ المفتاح نفسه في ‎~/.grok/config.toml. أبقِ ذلك الملف خاصًّا، أو استخدم تسجيل الدخول، فلا يحتاج مفتاحًا.',
+        },
+        {
+          title: 'أضفت تدوين إلى Claude Code أو Cursor من قبل. هل أضيفه من جديد؟',
+          content: 'ربما لا. تحمّل طرفية Grok Build أيضًا الخوادم من ‎~/.claude.json و‎.cursor/mcp.json و‎.mcp.json. شغّل grok inspect لترى مصدر كل خادم.',
+        },
+      ],
+    },
+    perplexity: {
+      title: 'موصِّل Perplexity MCP: جدولة منشوراتك على مواقع التواصل | تدوين',
+      description: 'أضف تدوين إلى Perplexity كموصِّل MCP مخصّص من Plugins وسجّل الدخول، ثم ابحث في موضوع وجدول المنشور عنه. ويعمل في Perplexity Computer أيضًا.',
+      h1: 'جدولة منشورات التواصل الاجتماعي مع Perplexity',
+      bullets: ['موصِّل MCP بعيد مخصّص، تضيفه من Plugins', 'تسجيل دخول بتدوين: بلا Client ID وبلا مفتاح برمجي', 'موصِّل واحد لـPerplexity وPerplexity Computer'],
+      blurb: 'موصِّل MCP مخصّص من Plugins، بتسجيل الدخول',
+      methods: {
+        oauth: {
+          label: 'تسجيل الدخول (OAuth)',
+          how: 'موصِّل MCP بعيد مخصّص',
+          steps: [
+            'افتح Plugins من الشريط الجانبي.',
+            'افتح Add custom → Add MCP connector، ثم اختر Remote في النافذة. وفي تطبيق Mac المسار هو Add custom → Connector → Add MCP connector.',
+            'أدخل اسمًا في Name، مثل Tadween، وعنوان MCP server URL الظاهر أعلاه.',
+            'تحت Advanced اجعل Authentication على OAuth وTransport على Streamable HTTP. واترك Network access على Public.',
+            'ضع علامة في مربع الإقرار، ثم اختر Add.',
+            'اختر بطاقة الموصِّل لتبدأ المصادقة، ثم سجّل الدخول إلى تدوين ووافق. يدعم تدوين التسجيل الديناميكي للعملاء، فلا حاجة إلى Client ID أو Client Secret.',
+            'لاستخدامه اختر + في شريط البحث ثم Use a plugin، أو اذكره بعلامة @ في طلبك.',
+          ],
+        },
+      },
+      connect: {
+        title: 'أضف تدوين من Plugins في Perplexity',
+        body: 'من Plugins أضف موصِّل MCP بعيدًا بهذا العنوان مع OAuth وStreamable HTTP. ثم اختر بطاقته وسجّل الدخول إلى تدوين.',
+      },
+      demo: {
+        lang: 'ar',
+        prompt: 'لخّص أخبار قواعد الفينتك في مصر الأسبوع ده في بوست لينكدإن لـRakeeza وجدوله الخميس الساعة 10.',
+        tools: [
+          { tool: 'integrationList', label: 'وجد Rakeeza على لينكدإن' },
+          { tool: 'integrationSchedulePostTool', label: 'جدول منشورًا واحدًا' },
+        ],
+        reply: 'متجدول الخميس الساعة 10:00، والمصادر التلاتة في آخر البوست.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: '3 تغييرات في قواعد الفينتك الأسبوع ده…', when: 'الخميس 10:00' }],
+      },
+      ask: {
+        prompt: 'حوّل إجابتك الأخيرة لبوست لينكدإن لصفحتنا وجدوله بكرة الساعة 9.',
+        reply: 'تمام. اتجدول على صفحتكم في لينكدإن بكرة الساعة 9:00، والمصادر في آخره.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['اعرض قنواتي في تدوين', 'إيه اللي على التقويم الأسبوع الجاي؟', 'احفظه مسودة بدل الجدولة'],
+      compare: {
+        title: 'من يستطيع إضافة تدوين في Perplexity؟',
+        sub: 'يذكر مركز مساعدة Perplexity من يستطيع إضافة موصِّل مخصّص، لكنه أقل تحديدًا في الخطط.',
+        head: ['الحساب', 'الموصِّلات المخصّصة', 'من يضيف تدوين'],
+        rows: [
+          ['حسابك الشخصي', 'يذكر Perplexity أن بعض خوادم MCP المخصّصة مقصورة على Pro أو Max أو Enterprise، ولا يحدّد أيها', 'أنت، من Plugins → Add custom'],
+          ['عضو في مؤسسة Enterprise', 'معطّلة افتراضيًا', 'أنت، بعد أن يفعّل المسؤول خيار Allow members to add custom connectors'],
+          ['مؤسسة Enterprise كلها', 'نعم. والموصِّلات الجديدة تبدأ معطّلة', 'المسؤول، من Organization settings → Connectors → Custom connector'],
+        ],
+        note: 'من مركز مساعدة Perplexity المرتبط أعلاه. الخطط تتغير، فراجعه لمعرفة القائمة الحالية.',
+      },
+      prompts: [
+        { tag: 'ابحث ثم انشر', nets: ['linkedin'], title: 'حوّل بحثًا إلى منشور', text: 'ابحث عن اللي اتغير في قواعد الفينتك في مصر الأسبوع ده واكتب مسودة بوست لينكدإن على البروفايل بتاعي، ومعاها المصادر.', lang: 'ar' },
+        { tag: 'من إجابة', nets: ['linkedin-page', 'facebook'], title: 'حوّل إجابة إلى منشورات', text: 'حوّل إجابتك الأخيرة لبوست على صفحتنا في لينكدإن وصفحتنا على فيسبوك، وجدولهم هما الاتنين بكرة الساعة 9.', lang: 'ar' },
+        { tag: 'ملخص أسبوعي', nets: ['linkedin-page'], title: 'اكتب ملخصًا أسبوعيًا', text: 'هات أهم 5 أخبار في مجالنا الأسبوع ده واحفظ بوست ملخص مسودة ليوم الحد.', lang: 'ar' },
+        { tag: 'بالإنجليزية', nets: ['linkedin'], title: 'اكتب بالإنجليزية', text: 'Research this week’s market news and write a LinkedIn post from it in English.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Perplexity أم ChatGPT أم Claude؟',
+        sub: 'هذه الصفحة عن Perplexity، وعن Perplexity Computer الذي يشاركه صفحة Plugins.',
+        items: [
+          { name: 'Perplexity', body: 'محرك الإجابات بالذكاء الاصطناعي من Perplexity ووكيله Perplexity Computer، على الويب وسطح المكتب والجوال. يتشاركان صفحة Plugins واحدة: أضف تدوين منها كموصِّل بعيد مخصّص وسجّل الدخول.', href: 'self' },
+          { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI. أضف تدوين هناك كخادم MCP مخصّص من Plugins في ChatGPT على الويب، وسجّل الدخول.', href: 'chatgpt' },
+          { name: 'Claude', body: 'مساعد المحادثة على claude.ai وClaude Desktop. أضف تدوين هناك كموصِّل مخصّص واطلب في المحادثة.', href: 'claude' },
+        ],
+      },
+      notes: [
+        'الموصِّل الذي تربطه يصبح مربوطًا بحسابك في كل مكان، ومنه Perplexity Computer.',
+        'يذكر Perplexity أن بعض خوادم MCP المخصّصة مقصورة على Pro أو Max أو Enterprise، لكنه لا يحدّد الخطط التي تشملها.',
+        'في مؤسسة Enterprise لا يضيف الأعضاء موصِّلاتهم إلا بعد أن يفعّل المسؤول خيار Allow members to add custom connectors، وهو معطّل افتراضيًا.',
+        'خيار API Key في النموذج لا يوثّق طريقة إرسال المفتاح، ولا يحتوي النموذج حقلًا لترويسات مخصّصة. استخدم OAuth.',
+      ],
+      trouble: [
+        'لا تستطيع إضافة موصِّل مخصّص: قد لا تشمل خطتك خوادم MCP المخصّصة، أو لم يسمح مسؤول Enterprise للأعضاء بإضافتها.',
+        'الموصِّل لا يتصل: تأكد أن العنوان ينتهي بـ‎/mcp-oauth-dynamic، وأن Authentication على OAuth وأن Transport على Streamable HTTP.',
+        'لا يستخدم Perplexity تدوين: اختر + في شريط البحث ثم Use a plugin، أو اذكر الموصِّل بعلامة @.',
+      ],
+      faq: [
+        {
+          title: 'كيف أربط تدوين بـPerplexity؟',
+          content: 'افتح Plugins ثم Add custom → Add MCP connector، واختر Remote. أدخل اسمًا والعنوان ‎{api}/mcp-oauth-dynamic، وتحت Advanced اجعل Authentication على OAuth وTransport على Streamable HTTP، وضع علامة الإقرار واختر Add. ثم اختر بطاقة الموصِّل وسجّل الدخول إلى تدوين.',
+        },
+        {
+          title: 'هل يعمل في Perplexity Computer؟',
+          content: 'نعم. الموصِّلات موجودة في صفحة Plugins في Perplexity Computer، والموصِّل الذي تربطه يصبح مربوطًا بحسابك في كل مكان، ومنه Perplexity Computer.',
+        },
+        {
+          title: 'هل أحتاج مفتاحًا برمجيًا أو Client ID؟',
+          content: 'لا. اختر OAuth. يدعم تدوين التسجيل الديناميكي للعملاء، فلا يحتاج Perplexity إلى Client ID أو Client Secret. في النموذج خيار API Key أيضًا، لكن Perplexity لا يوثّق طريقة إرسال ذلك المفتاح، فلا تستخدمه هذه الصفحة.',
+        },
+        {
+          title: 'أي خطة Perplexity أحتاج؟',
+          content: 'يذكر مركز مساعدة Perplexity أن بعض الموصِّلات وخوادم MCP المخصّصة مقصورة على Pro أو Max أو Enterprise، ولا يحدّد أيها. راجع مركز المساعدة المرتبط أعلاه لمعرفة ما تشمله خطتك.',
+        },
+      ],
+    },
     claude: {
       title: 'موصِّل Claude MCP: جدولة منشورات التواصل الاجتماعي | تدوين',
       description: 'أضف تدوين إلى Claude كموصِّل مخصّص على الويب أو سطح المكتب، وسجّل الدخول، واطلب من Claude كتابة منشوراتك وجدولتها. الخطوات وأمثلة الطلبات.',

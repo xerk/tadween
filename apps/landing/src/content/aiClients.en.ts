@@ -689,7 +689,7 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'Can I put my Tadween key in --headers?',
-          content: 'NanoClaw says --headers is for non-secret headers and that real credentials belong in the vault. It also warns that values given with --env end up in the agent’s container.json, which the agent can read. So neither is a documented place for a key.',
+          content: 'NanoClaw says --headers is for non-secret headers and that real credentials belong in the vault. It also warns that values given with --env end up in the agent’s container.json, which the agent can read. So this page gives no key steps.',
         },
         {
           title: 'Is NanoClaw a hosted service?',

@@ -681,11 +681,11 @@ export const aiClientsAr: AiClientsDict = {
         {
           title: 'ما الذي يوثّقه NanoClaw لخادم MCP بعيد؟',
           content:
-            'أمرًا: ncl groups config add-mcp-server --id <group-id> --name tadween --url ‎{api}/mcp ثم ncl groups restart --id <group-id>. هذا يضيف الخادم بعنوانه، لكنه لا يرسل مفتاحك في تدوين، ولا يشرح توثيق NanoClaw كيف ترسله الخزنة.',
+            'أمرًا: ncl groups config add-mcp-server --id <group-id> --name tadween --url ‎{api}/mcp ثم ncl groups restart --id <group-id>‎. هذا يضيف الخادم بعنوانه، لكنه لا يرسل مفتاحك في تدوين، ولا يشرح توثيق NanoClaw كيف ترسله الخزنة.',
         },
         {
           title: 'هل أضع مفتاح تدوين في ‎--headers؟',
-          content: 'يقول NanoClaw إن ‎--headers للترويسات غير السرّية، وإن بيانات الاعتماد الحقيقية مكانها الخزنة. ويحذّر أيضًا من أن القيم التي تُمرَّر عبر ‎--env تنتهي في ملف container.json الخاص بالوكيل، ويستطيع الوكيل قراءته. فلا هذا ولا ذاك مكان موثّق للمفتاح.',
+          content: 'يقول NanoClaw إن ‎--headers للترويسات غير السرّية، وإن بيانات الاعتماد الحقيقية مكانها الخزنة. ويحذّر أيضًا من أن القيم التي تُمرَّر عبر ‎--env تنتهي في ملف container.json الخاص بالوكيل، ويستطيع الوكيل قراءته. لذلك لا تقدّم هذه الصفحة خطوات للمفتاح.',
         },
         {
           title: 'هل NanoClaw خدمة مستضافة؟',

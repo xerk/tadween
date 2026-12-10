@@ -663,6 +663,17 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-client-notes { margin: 4px 0 0; max-width: none; }
 .pz-compare-table.is-text th, .pz-compare-table.is-text td { text-align: start; vertical-align: top; line-height: 22px; }
 .pz-compare-table.is-text thead th { color: var(--muted-foreground); font-size: 13px; }
+/* /compare index: every tool in one table, Tadween's row tinted, the tool column pinned while
+   the table scrolls sideways, each tool's icon on a small white tile */
+.pz-compare-table.is-glance { min-width: 980px; font-size: 14px; }
+.pz-compare-table.is-glance th, .pz-compare-table.is-glance td { vertical-align: middle; }
+.pz-compare-table.is-glance tbody th, .pz-compare-table.is-glance thead th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--card); white-space: nowrap; }
+.pz-compare-table.is-glance tr.is-us > * { background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--card); }
+.pz-glance-tool { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); font-weight: 600; text-decoration: none; }
+.pz-glance-tool:hover { color: var(--primary); }
+.pz-glance-tool > img { border-radius: 8px; }
+.pz-glance-tool .pz-tile-ic { width: 28px; height: 28px; border-radius: 8px; }
+.pz-glance-tool .pz-tile-ic img { width: 16px; height: 16px; border-radius: 3px; }
 .pz-inline-code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
 
 /* The channel orbit: icons on two rings around Tadween's mark, placed by angle */

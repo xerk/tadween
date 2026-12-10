@@ -103,6 +103,16 @@ export function article({ path, headline, description, lang, published, updated,
   };
 }
 
+/** The pages an index links to, in the order it shows them; each `path` is already prefixed
+    with /ar for Arabic. */
+export function itemList(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: siteUrl(it.path) })),
+  };
+}
+
 /** `path` is the page's own URL path (already prefixed with /ar for Arabic). */
 export function breadcrumbs(items: { name: string; path: string }[]) {
   return {

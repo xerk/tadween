@@ -50,7 +50,7 @@ How to pick the provider values: the app sends email through whatever `EMAIL_PRO
 configured with (Resend or SMTP via nodemailer), stores media where `STORAGE_PROVIDER` points
 (local disk or Cloudflare R2), and loads analytics or error tracking only when their env keys are
 set (`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_SENTRY_DSN`; Cloudflare Web Analytics is switched on in
-Cloudflare). List what production actually uses in `NEXT_PUBLIC_LEGAL_ANALYTICS`. Advertising
+Cloudflare; Google Analytics is a tag in the GTM container). List what production actually uses in `NEXT_PUBLIC_LEGAL_ANALYTICS`. Advertising
 measurement (Google Ads through `NEXT_PUBLIC_GTM_ID`, the Meta pixel and Conversions API through
 `NEXT_PUBLIC_FACEBOOK_PIXEL` and `FACEBOOK_PIXEL_ACCESS_TOKEN`) and Crisp support chat
 (`CRISP_WEBSITE_ID`) have their own fixed text in Privacy §6 and §7, so don't list them here; if
@@ -232,7 +232,7 @@ NEXT_PUBLIC_LEGAL_GOVERNING_LAW="Wyoming"
 NEXT_PUBLIC_LEGAL_VENUE="Sheridan County, Wyoming"
 NEXT_PUBLIC_REFUND_DAYS="14"
 NEXT_PUBLIC_LEGAL_AI_PROVIDERS="OpenAI"
-NEXT_PUBLIC_LEGAL_ANALYTICS="PostHog, Sentry, Cloudflare Web Analytics"
+NEXT_PUBLIC_LEGAL_ANALYTICS="PostHog, Google Analytics, Sentry, Cloudflare Web Analytics"
 # still to decide before launch:
 # NEXT_PUBLIC_LEGAL_EMAIL_PROVIDER=   (the service that sends account emails)
 # NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER= (where the app and uploaded media are hosted)

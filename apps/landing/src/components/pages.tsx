@@ -18,7 +18,7 @@ import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
 import { PricingTable } from './PricingTable';
-import { AgentChat, AgentTeaser, AllFeatures, ArabicSection, CheckList, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons, networkName } from './sections';
+import { AgentChat, AllFeatures, ArabicSection, CheckList, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons, networkName } from './sections';
 import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
@@ -90,7 +90,7 @@ export async function LandingPage({ t }: { t: Dict }) {
       <ProductShot t={t} />
       <NetStrip t={t} />
       <ArabicSection t={t} />
-      <AgentTeaser t={t} />
+      <PowerSection t={t} />
       <AllFeatures t={t} more />
       <Steps t={t} title={t.steps.title} items={t.steps.items} />
       <PricingSection t={t}>

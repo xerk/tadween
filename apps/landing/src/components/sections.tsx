@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { ChatDemo, Dict, Faq } from '@/content/types';
-import { AI_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
+import type { ChatDemo, Dict, Faq, PowerCard as PowerCopy, PowerNode } from '@/content/types';
+import { AI_CLIENTS, API_POST_REQUEST, CLAUDE_CODE_ADD, POWER_CLIENTS, WORKS_WITH } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
-import { BRAND_PROFILES, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { BRAND_PROFILES, DOCS_API_URL, DOCS_PUBLIC_API_URL, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientPath, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
@@ -11,7 +11,7 @@ import { CalendarDemo } from './CalendarDemo';
 import { fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import type { IconName } from './icons';
-import { Logo } from './Logo';
+import { Logo, LogoMark as BrandMark } from './Logo';
 import { LogoCycle, type LogoMark } from './LogoCycle';
 import { Mascot } from './Mascot';
 import { PostShowcase } from './PostShowcase';
@@ -311,25 +311,193 @@ export function AgentChat({ t, demo, compact, frame }: { t: Dict; demo: ChatDemo
   );
 }
 
-export function AgentTeaser({ t }: { t: Dict }) {
-  const a = t.agentTeaser;
+/** One card of the power grid: the tool's mark, "Via <tool>", a line of copy and the tool's
+    window on a soft tint of its brand colour. `client` is a name in WORKS_WITH, which gives
+    the mark, the colour and where the card links: the client's own page, or the agent page's
+    connect steps. Without one it is Tadween's own card and links nowhere. */
+function PowerCard({ t, copy, client, wide, children }: { t: Dict; copy: PowerCopy; client?: string; wide?: boolean; children: ReactNode }) {
+  const w = WORKS_WITH.find((c) => c.name === client);
+  const href = w ? localePath(t.lang, w.page ? clientPath(w.page) : `${PATHS.agent}#connect`) : undefined;
   return (
-    <section className="pz-sec" id="agent" aria-labelledby="agent-title">
-      <div className="pz-container pz-row">
-        <div className="pz-row-copy" data-reveal>
-          <Eyebrow icon="bot" smart>
-            {a.eyebrow}
-          </Eyebrow>
-          <h2 id="agent-title" className="t-h2">
-            {a.title}
-          </h2>
-          <p className="t-body">{a.sub}</p>
+    <li className={cx(wide && 'is-wide')}>
+      <article className={cx('pz-pw', href && 'is-link', !w && 'is-own')} style={w?.brand ? { ['--brand' as string]: w.brand } : undefined}>
+        <div className="pz-pw-head">
+          {w?.logo ? (
+            <span className="pz-pw-mark" aria-hidden="true">
+              <span className="pz-works-mark" style={{ ['--logo' as string]: `url(${w.logo})` }} />
+            </span>
+          ) : (
+            <BrandMark size={44} />
+          )}
+          <div>
+            <h3>{href ? <a href={href}>{copy.title}</a> : copy.title}</h3>
+            <p>{copy.body}</p>
+          </div>
+          {href ? <Icon name="arrow-up-right" size={18} className="pz-flip-rtl" /> : null}
+        </div>
+        <div className="pz-pw-stage">{children}</div>
+      </article>
+    </li>
+  );
+}
+
+/** A dark window for the power grid's terminal and request: the caption, then its lines,
+    always left to right. `after` sits under the window, in the page's direction. */
+function PowerCode({ label, children, after }: { label: ReactNode; children: ReactNode; after?: ReactNode }) {
+  return (
+    <div className="pz-pw-win" data-art>
+      <figure className="pz-code">
+        <figcaption>
+          <span className="pz-shot-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span dir="ltr">{label}</span>
+        </figcaption>
+        <div className="pz-pw-lines" dir="ltr" lang="en">
+          {children}
+        </div>
+      </figure>
+      {after}
+    </div>
+  );
+}
+
+/** The home page's "Power your content" grid: a card per way to schedule from outside the
+    app, each with a small window of that tool at work, then the public API across the full
+    width. The windows play their steps once on screen, like the agent's chat (data-art). */
+export function PowerSection({ t }: { t: Dict }) {
+  const p = t.power;
+  const c = p.cards;
+  const delay = (i: number) => ({ ['--d' as string]: `${250 + i * 500}ms` });
+  const frame = (name: string) => {
+    const w = WORKS_WITH.find((x) => x.name === name)!;
+    const fill = (s: string) => s.replaceAll('{name}', w.name);
+    return { title: w.name, online: fill(t.aiClients.page.frameOnline), icon: 'message-circle' as IconName, logo: w.logo, input: fill(t.aiClients.page.frameInput) };
+  };
+  const carded: string[] = Object.values(POWER_CLIENTS);
+  const node = (n: PowerNode, icon: IconName, step: number, kind?: string) => (
+    <div className={cx('pz-flow-node', kind)} data-step style={delay(step)}>
+      <span className="pz-tile-ic">
+        <Icon name={icon} size={16} />
+      </span>
+      <span>
+        <strong>{n.name}</strong>
+        <span>{n.note}</span>
+      </span>
+    </div>
+  );
+  return (
+    <section className="pz-sec" id="power" aria-labelledby="power-title">
+      <div className="pz-container">
+        <SectionHead id="power-title" title={p.title} sub={p.sub} />
+        <ul className="pz-power" data-stagger>
+          <PowerCard t={t} copy={c.chatgpt} client={POWER_CLIENTS.chatgpt}>
+            <AgentChat t={t} demo={c.chatgpt.demo} frame={frame(POWER_CLIENTS.chatgpt)} />
+          </PowerCard>
+          <PowerCard t={t} copy={c.claude} client={POWER_CLIENTS.claude}>
+            <AgentChat t={t} demo={c.claude.demo} frame={frame(POWER_CLIENTS.claude)} />
+          </PowerCard>
+          <PowerCard t={t} copy={c.claudeCode} client={POWER_CLIENTS.claudeCode}>
+            <PowerCode label={c.claudeCode.label}>
+              <p>
+                <b>$</b> {CLAUDE_CODE_ADD.replaceAll('{api}', DOCS_API_URL)}
+              </p>
+              <p data-step style={delay(0)}>
+                <b>$</b> claude
+              </p>
+              <p className="is-ask" data-step style={delay(1)}>
+                <b>&gt;</b> <span lang={t.lang} dir={t.dir}>{c.claudeCode.prompt}</span>
+              </p>
+              {c.claudeCode.calls.map((call, i) => (
+                <p key={call.tool} className="is-call" data-step style={delay(2 + i)}>
+                  <b>●</b> tadween · {call.tool} <i>(MCP)</i>
+                  <span lang={t.lang} dir={t.dir}>
+                    {call.label}
+                  </span>
+                </p>
+              ))}
+              <p className="is-done" data-step style={delay(2 + c.claudeCode.calls.length)}>
+                <b>●</b> <span lang={t.lang} dir={t.dir}>{c.claudeCode.reply}</span>
+              </p>
+            </PowerCode>
+          </PowerCard>
+          <PowerCard t={t} copy={c.cursor} client={POWER_CLIENTS.cursor}>
+            <div className="pz-pw-editor">
+              <div className="pz-pw-file" dir="ltr" lang="en">
+                <span>
+                  <Icon name="file-text" size={14} />
+                  {c.cursor.file}
+                </span>
+                <ol>
+                  {c.cursor.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ol>
+              </div>
+              <AgentChat t={t} demo={c.cursor.demo} compact />
+            </div>
+          </PowerCard>
+          <PowerCard t={t} copy={c.n8n} client={POWER_CLIENTS.n8n} wide>
+            <div className="pz-flow" data-art>
+              <div className="pz-flow-canvas" dir="ltr" lang="en">
+                {node(c.n8n.nodes.trigger, 'clock', 0)}
+                <i className="pz-flow-wire" data-step style={delay(1)} />
+                <div className="pz-flow-agent">
+                  {node(c.n8n.nodes.agent, 'bot', 1)}
+                  <div className="pz-flow-subs">
+                    {node(c.n8n.nodes.model, 'sparkles', 2, 'is-sub')}
+                    {node(c.n8n.nodes.tool, 'plug', 2, 'is-sub is-tool')}
+                  </div>
+                </div>
+              </div>
+              <div className="pz-chat-tool" data-step style={delay(3)}>
+                <Icon name="circle-check" size={16} />
+                <span>
+                  <span>{c.n8n.done.label}</span>
+                  <code dir="ltr">{c.n8n.done.tool}</code>
+                </span>
+              </div>
+            </div>
+          </PowerCard>
+          <PowerCard t={t} copy={c.api} wide>
+            <PowerCode
+              label={
+                <>
+                  <b>{API_POST_REQUEST.method}</b> {DOCS_PUBLIC_API_URL}
+                  {API_POST_REQUEST.path}
+                </>
+              }
+              after={
+                <div className="pz-chat-posts" data-step style={delay(1)}>
+                  <div className="pz-chat-post">
+                    <img src={networkBySlug(c.api.post.net)!.icon} width={22} height={22} alt="" loading="lazy" />
+                    <span>
+                      <strong>{c.api.post.name}</strong>
+                      <span dir="auto">{c.api.post.text}</span>
+                    </span>
+                    <time>{c.api.post.when}</time>
+                  </div>
+                </div>
+              }
+            >
+              {API_POST_REQUEST.headers.map((h) => (
+                <p key={h} className="is-head">
+                  {h}
+                </p>
+              ))}
+              <pre>{API_POST_REQUEST.body(c.api.content)}</pre>
+            </PowerCode>
+          </PowerCard>
+        </ul>
+        <div className="pz-power-foot" data-reveal>
           <div className="pz-works">
-            <span>{a.worksWith}</span>
+            <span>{p.also}</span>
             <ul lang="en">
-              {WORKS_WITH.map((w) => (
+              {WORKS_WITH.filter((w) => !carded.includes(w.name)).map((w) => (
                 <li key={w.name}>
-                  <a href={localePath(t.lang, w.page ? clientPath(w.page) : `${PATHS.agent}#connect`)} style={w.brand ? { ['--brand' as string]: w.brand } : undefined}>
+                  <a href={localePath(t.lang, `${PATHS.agent}#connect`)} style={w.brand ? { ['--brand' as string]: w.brand } : undefined}>
                     {w.logo ? <span className="pz-works-mark" style={{ ['--logo' as string]: `url(${w.logo})` }} aria-hidden="true" /> : <span className="pz-works-mark is-initial" aria-hidden="true">{w.name[0]}</span>}
                     {w.name}
                   </a>
@@ -338,12 +506,9 @@ export function AgentTeaser({ t }: { t: Dict }) {
             </ul>
           </div>
           <a className="pz-more-link" href={localePath(t.lang, PATHS.agent)}>
-            {a.link}
+            {t.agentTeaser.link}
             <Icon name="arrow-right" className="pz-flip-rtl" />
           </a>
-        </div>
-        <div data-reveal>
-          <AgentChat t={t} demo={t.agentPage.hero} />
         </div>
       </div>
     </section>

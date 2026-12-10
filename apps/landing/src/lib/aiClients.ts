@@ -151,4 +151,35 @@ export const WORKS_WITH: { name: string; logo?: string; brand?: string; page?: s
   { name: 'Hermes Agent' },
 ];
 
+/** The cards of the home page's power grid, in order: the name of a WORKS_WITH client, which
+    gives the card its mark, brand colour and page. Their words are in content (power.cards). */
+export const POWER_CLIENTS = { chatgpt: 'ChatGPT', claude: 'Claude', claudeCode: 'Claude Code', cursor: 'Cursor', n8n: 'n8n' } as const;
+
+/** The command the power grid's Claude Code terminal runs, the same one as the agent page's
+    connect steps. */
+export const CLAUDE_CODE_ADD = `claude mcp add --transport http tadween "${OAUTH_URL}"`;
+
+/** The request the power grid's API card shows: the public API's create-post route
+    (apps/backend public.integrations.controller.ts) with the body of CreatePostDto, one post
+    to one channel. The key is a placeholder in a header, like every snippet here. */
+export const API_POST_REQUEST = {
+  method: 'POST',
+  path: '/public/v1/posts',
+  headers: [`Authorization: Bearer ${KEY}`, 'Content-Type: application/json'],
+  body: (content: string) =>
+    [
+      '{',
+      '  "type": "schedule",',
+      '  "date": "2027-01-17T09:00:00.000Z",',
+      '  "shortLink": false,',
+      '  "tags": [],',
+      '  "posts": [{',
+      '    "integration": { "id": "<channel-id>" },',
+      `    "value": [{ "content": ${JSON.stringify(content)}, "image": [] }],`,
+      '    "settings": { "__type": "linkedin-page" }',
+      '  }]',
+      '}',
+    ].join('\n'),
+};
+
 export const clientBySlug = (slug: string) => AI_CLIENTS.find((c) => c.slug === slug);

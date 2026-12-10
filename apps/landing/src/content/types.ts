@@ -104,6 +104,18 @@ export interface FeatureCopy {
   faq: Faq;
 }
 
+/** One card of the home page's power grid: "Via <tool>" and a line of copy. */
+export interface PowerCard {
+  title: string;
+  body: string;
+}
+
+/** A node on the workflow canvas: its name and the line under it. */
+export interface PowerNode {
+  name: string;
+  note: string;
+}
+
 /** One conversation with the agent, the way the chat shows it. */
 export interface ChatDemo {
   lang: Lang;
@@ -549,7 +561,26 @@ export interface Dict {
   netstrip: { title: string; all: string };
   /** `more` links to the page about Arabic (English only, like that page). */
   arabic: Head & { eyebrow: string; bullets: string[]; more?: { href: string; label: string } };
-  agentTeaser: Head & { link: string; eyebrow: string; worksWith: string };
+  agentTeaser: Head & { link: string };
+  /** The home page's grid of ways to schedule from outside the app. The tools, their marks,
+      brand colours and pages are in lib/aiClients.ts (WORKS_WITH); this is the words and what
+      each tool's window shows. Tool names in the windows are MCP tools from MCP_TOOLS. */
+  power: Head & {
+    /** Before the clients that have no card of their own. */
+    also: string;
+    cards: {
+      chatgpt: PowerCard & { demo: ChatDemo };
+      claude: PowerCard & { demo: ChatDemo };
+      /** A terminal session: the request typed at the prompt, the tool calls and the answer. */
+      claudeCode: PowerCard & { label: string; prompt: string; calls: { tool: string; label: string }[]; reply: string };
+      /** An editor: the open file's name and lines, then its agent's chat. */
+      cursor: PowerCard & { file: string; lines: string[]; demo: ChatDemo };
+      /** A workflow: the trigger, the agent and its two sub-nodes, then what the run did. */
+      n8n: PowerCard & { nodes: { trigger: PowerNode; agent: PowerNode; model: PowerNode; tool: PowerNode }; done: { tool: string; label: string } };
+      /** The request panel's post text, and the post it puts on the calendar. */
+      api: PowerCard & { content: string; post: ChatDemo['posts'][number] };
+    };
+  };
   allFeatures: Head & { more: string };
   steps: {
     title: string;

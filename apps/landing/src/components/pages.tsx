@@ -3,7 +3,7 @@ import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlo
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
-import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
+import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
 import { article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
@@ -221,7 +221,8 @@ export function FeaturesPage({ t }: { t: Dict }) {
   );
 }
 
-const withApi = (s: string) => s.replaceAll('{api}', DOCS_API_URL);
+/** Fills the MCP base ({api}) and the public REST API's base ({publicApi}), which can differ. */
+const withApi = (s: string) => s.replaceAll('{api}', DOCS_API_URL).replaceAll('{publicApi}', DOCS_PUBLIC_API_URL);
 
 /** A code window with the API base filled in and a copy button. Code is always left to right. */
 function Code({ t, label, code }: { t: Dict; label: string; code: string }) {
@@ -248,6 +249,7 @@ function Code({ t, label, code }: { t: Dict; label: string; code: string }) {
     the in-app agent, what it can do, connectors to come and questions. */
 export function AgentPage({ t }: { t: Dict }) {
   const a = t.agentPage;
+  const alsoWorks = MORE_AI_CLIENTS.filter((c) => c.tier === 'documented');
   const crumbs = trail(t, { name: t.nav.features, href: localePath(t.lang, PATHS.features) }, { name: a.eyebrow, href: localePath(t.lang, PATHS.agent) });
   return (
     <Shell t={t} path={PATHS.agent} jsonLd={[faqPage(a.faq), trailLd(crumbs)]}>
@@ -285,21 +287,22 @@ export function AgentPage({ t }: { t: Dict }) {
         <div className="pz-container">
           <SectionHead id="works-title" title={a.works.title} sub={a.works.sub} />
           <ClientsGrid t={t} />
-          <div className="pz-also" data-reveal>
-            <h3 className="t-h3">{a.works.also}</h3>
-            <p lang="en" dir="ltr">
-              {MORE_AI_CLIENTS.filter((c) => c.tier === 'documented')
-                .map((c) => c.name)
-                .join(' · ')}
-            </p>
-            <p className="t-body">
-              {a.works.alsoNote}{' '}
-              <a className="pz-more-link" href="#connect">
-                {a.works.alsoLink}
-                <Icon name="arrow-right" className="pz-flip-rtl" />
-              </a>
-            </p>
-          </div>
+          {/* Documented tools listed before their page exists; empty once every tool has one. */}
+          {alsoWorks.length ? (
+            <div className="pz-also" data-reveal>
+              <h3 className="t-h3">{a.works.also}</h3>
+              <p lang="en" dir="ltr">
+                {alsoWorks.map((c) => c.name).join(' · ')}
+              </p>
+              <p className="t-body">
+                {a.works.alsoNote}{' '}
+                <a className="pz-more-link" href="#connect">
+                  {a.works.alsoLink}
+                  <Icon name="arrow-right" className="pz-flip-rtl" />
+                </a>
+              </p>
+            </div>
+          ) : null}
           {/* Named apart from the tools that work: their vendors document no way to add Tadween. */}
           <div className="pz-also" data-reveal>
             <h3 className="t-h3">{a.works.unclear}</h3>
@@ -935,7 +938,7 @@ function AiClientStatusPage({ t, facts }: { t: Dict; facts: AiClientFacts }) {
               <h3 className="t-h3">{fill(s.quotesTitle)}</h3>
               <ul lang="en" dir="ltr">
                 {facts.docs.map((d) => (
-                  <li key={d.url}>
+                  <li key={d.quote}>
                     <blockquote cite={d.url}>“{d.quote}”</blockquote>
                     <a href={d.url} rel="noopener nofollow" target="_blank">
                       {d.label}
@@ -1162,8 +1165,9 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
             <SectionHead id="compare-title" start title={copy.compare.title} sub={copy.compare.sub} />
             <CompareTable head={copy.compare.head} rows={copy.compare.rows.map(([label, ...cells]) => ({ label, cells: cells.map((c) => <CompareCell text={c} />) }))} />
             <p className="pz-fine pz-aifine">{copy.compare.note}</p>
+            {/* A second method that isn't the key (a client that leads with its key) takes its own line as the title */}
             {facts.methods.slice(1).map((m) => (
-              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={p.otherMethod} />
+              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={m.auth === 'key' ? p.otherMethod : copy.methods[m.auth]!.how} />
             ))}
           </div>
         </section>

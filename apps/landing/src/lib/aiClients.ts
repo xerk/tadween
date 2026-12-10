@@ -83,6 +83,9 @@ export const CLIENTS_CHECKED = '2026-12-10';
 const OAUTH_URL = '{api}/mcp-oauth-dynamic';
 const MCP_URL = '{api}/mcp';
 const KEY = '<your-api-key>';
+/** The public REST API, for `api` methods. {publicApi} is its own base (NEXT_PUBLIC_API_URL),
+    which can be another host than {api}. */
+const PUBLIC_API_URL = '{publicApi}/public/v1';
 
 const json = (value: object) => JSON.stringify(value, null, 2);
 /** Puts the key in an environment variable, in the shell profile, for clients that read it. */
@@ -141,6 +144,164 @@ export const AI_CLIENTS: AiClientFacts[] = [
     related: ['claude', 'claude-code', 'openai-dots'],
   },
   {
+    slug: 'codex',
+    logo: '/logos/chatgpt.svg',
+    brand: '#10a37f',
+    name: 'Codex',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `codex mcp add tadween --url ${OAUTH_URL}` }, { label: 'Terminal', code: 'codex mcp login tadween' }, null] },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: EXPORT_KEY.code },
+          { label: 'Terminal', code: `codex mcp add tadween --url ${MCP_URL} --bearer-token-env-var TADWEEN_API_KEY` },
+          { label: '~/.codex/config.toml', code: `[mcp_servers.tadween]\nurl = "${MCP_URL}"\nbearer_token_env_var = "TADWEEN_API_KEY"` },
+          null,
+        ],
+      },
+    ],
+    // One entry per page: the CLI page also has the lines for codex mcp login and bearer_token_env_var.
+    docs: [
+      { label: 'ChatGPT docs: Model Context Protocol (Codex CLI)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli', quote: 'OAuth authentication, including Client ID Metadata Documents (CIMD) and Dynamic Client Registration (DCR)' },
+      { label: 'ChatGPT docs: Codex CLI command line options', url: 'https://learn.chatgpt.com/docs/developer-commands?surface=cli', quote: 'Register a streamable HTTP server instead of stdio. Mutually exclusive with COMMAND....' },
+      { label: 'ChatGPT docs: Model Context Protocol (ChatGPT desktop app)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=app', quote: "Enter a name, choose STDIO or Streamable HTTP, and provide the server's command or URL." },
+      { label: 'ChatGPT docs: Model Context Protocol (IDE extension)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=ide', quote: 'Open the gear menu, then select MCP servers.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude-code', 'cursor'],
+  },
+  {
+    // The same custom connector as Claude's, so the same steps up to the last one.
+    slug: 'claude-cowork',
+    logo: '/logos/claude.svg',
+    brand: '#d97757',
+    name: 'Claude Cowork',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null, null, null, null] },
+      { auth: 'key', steps: [null, null, { label: 'Server URL', code: MCP_URL }, null, null, { label: 'API key', code: KEY }, null, null] },
+    ],
+    docs: [
+      {
+        label: 'Claude Help Center: Get started with custom connectors using remote MCP',
+        url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+        quote: 'Custom connectors using remote MCP are available on Claude, Cowork, and Claude Desktop for users on Free, Pro, Max, Ultra, Team, and Enterprise plans.',
+      },
+      { label: 'Claude Docs: Cowork overview', url: 'https://claude.com/docs/cowork/overview', quote: 'Cowork loads the ones enabled for your claude.ai account, synced at session start' },
+      { label: 'Claude Docs: Use Cowork on web, desktop, and mobile', url: 'https://claude.com/docs/cowork/surfaces', quote: 'Cowork is available on Pro, Max, Ultra, Team, and Enterprise plans.' },
+      {
+        label: 'Claude Docs: Add a connector that isn’t in the directory',
+        url: 'https://claude.com/docs/connectors/custom/add-unlisted',
+        quote: 'Automatic registration (DCR) or Register automatically: Claude registers OAuth clients with the server as users connect, using Dynamic Client Registration.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude', 'claude-code', 'chatgpt'],
+  },
+  {
+    // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
+    slug: 'vscode',
+    logo: '/logos/github-copilot.svg',
+    name: 'GitHub Copilot in VS Code',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null] },
+      {
+        auth: 'key',
+        steps: [
+          EXPORT_KEY,
+          {
+            label: '~/.copilot/mcp-config.json',
+            code: ['{', '  "mcpServers": {', '    "tadween": {', '      "type": "http",', `      "url": "${MCP_URL}",`, '      "headers": {', '        "Authorization": "Bearer ${TADWEEN_API_KEY}"', '      },', '      "tools": ["*"]', '    }', '  }', '}'].join('\n'),
+          },
+          null,
+        ],
+      },
+    ],
+    docs: [
+      { label: 'VS Code docs: Add and use MCP servers', url: 'https://code.visualstudio.com/docs/agent-customization/mcp-servers', quote: 'With Copilot selected, run Chat: Open Customizations and select MCP Servers. Select Add Server (+) in the User group.' },
+      { label: 'VS Code docs: MCP configuration reference', url: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration', quote: "Use Authenticate in the session's server actions when offered." },
+      { label: 'VS Code docs: Migrate customizations', url: 'https://code.visualstudio.com/docs/agent-customization/migrate-customizations', quote: 'Create the corresponding portable entry with ${SERVICE_API_KEY} instead:' },
+      { label: 'VS Code docs: MCP developer guide, Authorization', url: 'https://code.visualstudio.com/api/extension-guides/ai/mcp', quote: "If your authorization server doesn't support CIMD, use Dynamic Client Registration (DCR)" },
+      { label: 'GitHub Docs: About Model Context Protocol (MCP)', url: 'https://docs.github.com/en/copilot/concepts/context/mcp', quote: 'with the MCP servers in Copilot policy. The policy is disabled by default.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'claude-code', 'codex'],
+  },
+  {
+    // The terminal (the grok command). Its desktop app, the Agents Window, is the former
+    // Cursor and has the cursor page. No openly licensed mark, so it shows its initial.
+    slug: 'grok-build',
+    name: 'Grok Build',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `grok mcp add --transport http tadween ${OAUTH_URL}` }, { label: 'Terminal', code: 'grok' }, null] },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: EXPORT_KEY.code },
+          // Double quotes, as the vendor's examples have them: the shell fills in the key.
+          { label: 'Terminal', code: `grok mcp add --transport http tadween ${MCP_URL} --header "Authorization: Bearer \${TADWEEN_API_KEY}"` },
+          { label: 'Terminal', code: 'grok mcp doctor tadween' },
+        ],
+      },
+    ],
+    docs: [
+      { label: 'Grok Build docs: MCP servers (Terminal UI)', url: 'https://docs.grok.com/build/features/mcp-servers', quote: 'Servers that require OAuth trigger a browser flow on first use; tokens are stored under ~/.grok/mcp_credentials.json.' },
+      { label: 'Grok Build docs: Terminal UI', url: 'https://docs.grok.com/build/overview', quote: 'The Grok Build TUI runs Grok Build in your terminal as the grok command.' },
+      { label: 'Grok Build docs: The new Grok Build CLI', url: 'https://docs.grok.com/build/whats-new', quote: 'The new Grok Build CLI combines the best of the two CLIs, the Grok CLI and the agent CLI.' },
+      { label: 'Grok Build docs: Model context protocol (MCP), Agents Window', url: 'https://docs.grok.com/build/agents-window/mcp', quote: 'With dynamic client registration, Grok Build registers as a public client with no client secret.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'claude-code', 'codex'],
+  },
+  {
+    // Also covers Perplexity Computer, which shares the Plugins page and its connectors.
+    slug: 'perplexity',
+    logo: '/logos/perplexity.svg',
+    brand: '#1fb8cd',
+    name: 'Perplexity',
+    kind: 'assistant',
+    tier: 'documented',
+    methods: [{ auth: 'oauth', steps: [null, null, { label: 'MCP server URL', code: OAUTH_URL }, null, null, null, null] }],
+    // One entry per page: the first article also has the lines on dynamic client registration
+    // and on Enterprise members.
+    docs: [
+      {
+        label: 'Perplexity Help Center: Adding Custom Remote Connectors',
+        url: 'https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors',
+        quote: 'Under Advanced, set Authentication to OAuth, API Key, or None (see Authentication options), Transport to Streamable HTTP or SSE',
+      },
+      {
+        label: 'Perplexity Help Center: Where did Connectors and Skills go?',
+        url: 'https://www.perplexity.ai/help-center/en/articles/2026100703-where-did-connectors-and-skills-go',
+        quote: 'Connectors and Skills are now on the Plugins page in Perplexity Computer.',
+      },
+      {
+        label: 'Perplexity Help Center: Local and Remote MCPs for Perplexity',
+        url: 'https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity',
+        quote: 'Select Add custom → Connector → Add MCP connector.',
+      },
+      {
+        label: 'Perplexity Help Center: Troubleshooting connectors',
+        url: 'https://www.perplexity.ai/help-center/en/articles/2026091802-troubleshooting-connectors',
+        quote: 'Some connectors and Custom MCP servers are limited to Pro, Max, or Enterprise.',
+      },
+      {
+        label: 'Perplexity Help Center: Why can’t I see focus mode on my search bar?',
+        url: 'https://www.perplexity.ai/help-center/en/articles/10354759-why-can-t-i-see-focus-mode-on-my-search-bar',
+        quote: 'Select + in the search bar and choose Use a plugin, or mention a connected plugin with @ in your prompt.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'claude-cowork'],
+  },
+  {
     slug: 'claude',
     logo: '/logos/claude.svg',
     brand: '#d97757',
@@ -173,6 +334,146 @@ export const AI_CLIENTS: AiClientFacts[] = [
     related: ['chatgpt', 'claude-code', 'cursor'],
   },
   {
+    // The Gemini app (gemini.google.com), not Gemini CLI: Google's help page documents custom
+    // apps for it, in the US only (see the page's notes).
+    slug: 'gemini',
+    logo: '/logos/gemini.svg',
+    brand: '#8e75b2',
+    name: 'Gemini',
+    kind: 'assistant',
+    tier: 'documented',
+    methods: [{ auth: 'oauth', steps: [null, null, null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] }],
+    docs: [
+      {
+        label: 'Gemini Apps Help: Connect & manage custom apps for Gemini Apps',
+        url: 'https://support.google.com/gemini/answer/17209137?hl=en',
+        quote: 'If the server doesn’t support Dynamic Client Registration, next to “Advanced features,” click Show more, then enter your credentials.',
+      },
+      {
+        label: 'Google Connected Apps Platform: MCP connected app integration standards',
+        url: 'https://developers.google.com/connected-apps/mcp/server-optimization',
+        quote: 'The Connected Apps Platform strictly supports the Streamable HTTP transport',
+      },
+      {
+        label: 'Gemini Code Assist: consumer accounts',
+        url: 'https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals?hl=en',
+        quote: 'you can no longer use the Login with Google option to access the IDE extensions or Gemini CLI.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'grok-bot'],
+  },
+  {
+    slug: 'grok-bot',
+    name: 'Grok Bot',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null] },
+      { auth: 'key', steps: [null, { label: 'Server URL', code: MCP_URL }, { label: 'HTTP header', code: `Authorization: Bearer ${KEY}` }, null] },
+    ],
+    docs: [
+      { label: 'Grok Bot docs: Use the computer and apps', url: 'https://docs.grok.com/grok-bot/computer-and-apps', quote: 'To add one yourself in the desktop app, choose Add a custom connector at the bottom of Connect apps.' },
+      { label: 'Grok Bot docs: MCP support', url: 'https://docs.grok.com/grok-bot/mcp', quote: 'Supports both pre-registered OAuth clients (Client ID / Client Secret) and Dynamic Client Registration (DCR).' },
+      { label: 'Grok Bot on The X Subscription', url: 'https://docs.grok.com/x-subscription/grok-bot', quote: "The Plus plan doesn't include Grok Bot." },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'openai-dots', 'gemini'],
+  },
+  {
+    // Key first: Kimi Code's doc gives the bearer-key entry in full, and doesn't say how its
+    // OAuth sign-in registers a client.
+    slug: 'kimi-code',
+    logo: '/logos/kimi.svg',
+    name: 'Kimi Code',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'key',
+        steps: [
+          { label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tadween: { url: MCP_URL, bearerTokenEnvVar: 'TADWEEN_API_KEY' } } }) },
+          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nkimi` },
+          null,
+        ],
+      },
+      { auth: 'oauth', steps: [{ label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tadween: { url: OAUTH_URL } } }) }, { label: 'Kimi Code', code: '/mcp-config login tadween' }, null] },
+    ],
+    docs: [
+      {
+        label: 'Kimi Code CLI docs: Model Context Protocol',
+        url: 'https://moonshotai.github.io/kimi-code/en/customization/mcp.html',
+        quote: 'Pass static credentials with headers or bearerTokenEnvVar. For OAuth, run /mcp-config login <server-name> to authorize in the browser.',
+      },
+      {
+        label: 'Kimi Code CLI docs: Model Context Protocol (kimi.com)',
+        url: 'https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html',
+        quote: 'Entries with command are stdio servers; entries with url and no transport are HTTP servers; SSE servers require transport: "sse".',
+      },
+      { label: 'Kimi help: Membership Benefits', url: 'https://www.kimi.com/en/help/kimi-code/benefits', quote: 'The Go tier has no coding quota; Plus and above can use Kimi Code.' },
+      {
+        label: 'Kimi help: How to Create a Personal Plugin',
+        url: 'https://www.kimi.ai/help/plugins-and-skills/create',
+        quote: "only the information that can't be inferred, like an MCP server URL or an icon, will be confirmed with you.",
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude-code', 'cursor', 'deepseek-harness'],
+  },
+  {
+    // DeepSeek Harness (dsh), not the DeepSeek chat app. A developer preview, and key only: the
+    // harness has no browser sign-in for a server you add yourself.
+    slug: 'deepseek-harness',
+    logo: '/logos/deepseek.svg',
+    brand: '#5786fe',
+    name: 'DeepSeek Harness',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'key',
+        steps: [
+          {
+            label: 'tadween.cordis.yml',
+            code: [
+              '- insert:',
+              '    - id: mcp-tadween',
+              "      name: '@deepseek-ai/dsh-mcp-client'",
+              '      config:',
+              '        serverName: tadween',
+              '        transport: streamable-http',
+              `        url: ${MCP_URL}`,
+              '        headers:',
+              "          Authorization: !!js '`Bearer ${process.env.TADWEEN_API_KEY}`'",
+            ].join('\n'),
+          },
+          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nnpx @deepseek-ai/dsh web --patch "$PWD/tadween.cordis.yml"` },
+          null,
+        ],
+      },
+    ],
+    docs: [
+      {
+        label: 'DeepSeek Harness docs: Connect a third-party memory MCP server',
+        url: 'https://deepseek-harness.github.io/deepseek-harness/en/guide/mcp-memory.html',
+        quote: 'For a remote server, use transport: streamable-http, url, and headers instead.',
+      },
+      {
+        label: 'DeepSeek Harness: @deepseek-ai/dsh-mcp-client README',
+        url: 'https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md',
+        quote: 'Choose stdio for a local program and Streamable HTTP for a service',
+      },
+      {
+        label: 'DeepSeek Harness: @deepseek-ai/dsh-mcp-manager README',
+        url: 'https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md',
+        quote: 'no browser surface authorizes any other server, because authorization runs only through Host callers.',
+      },
+      { label: 'DeepSeek Harness repository README', url: 'https://github.com/deepseek-ai/deepseek-harness', quote: 'DeepSeek Harness is in developer preview and iterating rapidly.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['kimi-code', 'claude-code', 'cursor'],
+  },
+  {
     slug: 'claude-code',
     logo: '/logos/claude-code.svg',
     brand: '#d97757',
@@ -190,6 +491,106 @@ export const AI_CLIENTS: AiClientFacts[] = [
     ],
     checked: CLIENTS_CHECKED,
     related: ['claude', 'cursor', 'chatgpt'],
+  },
+  {
+    // Self-hosted: the commands run on the machine that runs the OpenClaw Gateway. The entry
+    // names its transport, because a URL entry without one uses SSE.
+    slug: 'openclaw',
+    name: 'OpenClaw',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'oauth',
+        steps: [
+          { label: 'Terminal', code: `openclaw mcp set tadween '${JSON.stringify({ url: OAUTH_URL, transport: 'streamable-http', auth: 'oauth' })}'` },
+          { label: 'Terminal', code: 'openclaw mcp login tadween' },
+          { label: 'Terminal', code: 'openclaw mcp doctor tadween --probe' },
+          null,
+        ],
+      },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: `openclaw mcp set tadween '${JSON.stringify({ url: MCP_URL, transport: 'streamable-http', headers: { Authorization: `Bearer ${KEY}` } })}'` },
+          { label: 'Terminal', code: 'openclaw mcp doctor tadween --probe' },
+        ],
+      },
+    ],
+    docs: [
+      {
+        label: 'OpenClaw docs: Transports and OAuth',
+        url: 'https://docs.openclaw.ai/cli/mcp/transports',
+        quote: "When a server has no client registration for OpenClaw yet, OpenClaw registers itself with the server's authorization server as OpenClaw MCP",
+      },
+      { label: 'OpenClaw docs: Connect MCP servers', url: 'https://docs.openclaw.ai/tools/mcp', quote: 'Give it a unique name and pick a transport: Streamable HTTP, SSE, or Stdio.' },
+      { label: 'OpenClaw docs: Configuration (MCP, skills, and plugins)', url: 'https://docs.openclaw.ai/gateway/config-extensions', quote: 'Remote entries use transport: "streamable-http" or transport: "sse";' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['hermes-agent', 'rakazo', 'claude-code'],
+  },
+  {
+    // Self-hosted. Hermes offers a CIMD client ID first and falls back to DCR, which is what
+    // Tadween serves. A URL entry with no transport uses Streamable HTTP.
+    slug: 'hermes-agent',
+    name: 'Hermes Agent',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `hermes mcp add tadween --url ${OAUTH_URL} --auth oauth` }, null, null, null] },
+      { auth: 'key', steps: [{ label: 'Terminal', code: `hermes mcp add tadween --url ${MCP_URL}` }, null, null] },
+    ],
+    docs: [
+      { label: 'Hermes Agent docs: MCP (Model Context Protocol)', url: 'https://hermesagent.com/docs/user-guide/features/mcp', quote: 'Otherwise an HTTP server asks whether it needs authentication; yes prompts for a bearer token' },
+      {
+        label: 'Hermes Agent docs: MCP Config Reference',
+        url: 'https://hermesagent.com/docs/reference/mcp-config-reference',
+        quote: 'and otherwise registers via DCR exactly as before. DCR is deprecated in the MCP spec but still what almost every deployed server uses today.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['openclaw', 'paperclip', 'claude-code'],
+  },
+  {
+    // Self-hosted. The connector on the Plugins page is the documented path on every runner;
+    // agents never speak MCP themselves, Paperclip attaches the connector to their runs.
+    slug: 'paperclip',
+    name: 'Paperclip',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] },
+      { auth: 'key', steps: [null, { label: 'MCP server URL', code: MCP_URL }, { label: 'Key or token', code: KEY }, null] },
+    ],
+    docs: [
+      {
+        label: 'Paperclip docs: Connect a custom MCP server',
+        url: 'https://docs.paperclip.ing/connectors/custom-mcp-servers/',
+        quote: 'Select Add > MCP server URL, paste the full http or https address, select Continue, and then select Check link.',
+      },
+      { label: 'Paperclip docs: Add an MCP server to an agent’s toolkit', url: 'https://docs.paperclip.ing/how-to/add-mcp-server-to-agent/', quote: 'The supported path on every runner is a connector.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['hermes-agent', 'claude-code', 'openclaw'],
+  },
+  {
+    // Hosted at app.rakazo.com or self-hosted. The docs leave one gap in the OAuth steps (which
+    // authentication choice comes before Connect OAuth); the Bearer token steps are exact.
+    slug: 'rakazo',
+    name: 'Rakazo',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] },
+      { auth: 'key', steps: [null, null, { label: 'MCP server URL', code: MCP_URL }, { label: 'Bearer token', code: KEY }, null] },
+    ],
+    docs: [
+      { label: 'Rakazo Docs: Connect apps', url: 'https://rakazo.com/docs/integrations', quote: 'Choose an authentication method (No auth, Bearer token or API key header) and then Verify and add.' },
+      { label: 'Rakazo Docs: Tools and integrations', url: 'https://rakazo.com/docs/self-host-integrations', quote: 'Remote MCP servers that use OAuth normally register Rakazo with their provider on the first Connect OAuth.' },
+      { label: 'Rakazo Docs: Build a plugin', url: 'https://rakazo.com/docs/build-a-plugin', quote: 'streamable-http and sse are supported.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['openclaw', 'hermes-agent', 'claude'],
   },
   {
     // Cursor's own site now calls the app Grok Build; its config file and this page's steps
@@ -238,6 +639,137 @@ export const AI_CLIENTS: AiClientFacts[] = [
     sibling: 'chatgpt',
   },
   {
+    slug: 'claude-duet',
+    logo: '/logos/claude.svg',
+    brand: '#d97757',
+    name: 'Claude Duet',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [],
+    docs: [
+      {
+        label: 'Claude Help Center: Get started with Claude Duet',
+        url: 'https://support.claude.com/en/articles/17631495-get-started-with-claude-duet',
+        quote: "Claude Duet runs on your Claude account, so the memory, skills, and connectors you've set up in Claude are there from your first message.",
+      },
+      { label: 'Claude Help Center: Get started with Claude Duet (limitations)', url: 'https://support.claude.com/en/articles/17631495-get-started-with-claude-duet', quote: 'Some connectors, such as Slack, have limited features in Claude Duet.' },
+      { label: 'Claude Help Center: Get started with Claude Duet (plans)', url: 'https://support.claude.com/en/articles/17631495-get-started-with-claude-duet', quote: 'Claude Duet is available on Pro, Max, Ultra, and Team plans in supported countries.' },
+      { label: 'Claude Academy: Use Claude Duet', url: 'https://academy.claude.com/tutorials/use-claude-duet', quote: "Some connectors work with limits in Claude Duet or aren't available yet." },
+      { label: 'Claude blog: Introducing Claude Duet', url: 'https://claude.com/resources/articles/claude-duet', quote: 'Claude Duet carries over your memory, skills, and connected apps from your Claude account, so setting it up requires minimal work.' },
+      {
+        label: 'Claude Help Center: Get started with custom connectors using remote MCP',
+        url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+        quote: 'Custom connectors using remote MCP are available on Claude, Cowork, and Claude Desktop for users on Free, Pro, Max, Ultra, Team, and Enterprise plans.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude', 'claude-code', 'openai-dots'],
+    sibling: 'claude',
+  },
+  {
+    slug: 'nanoclaw',
+    name: 'NanoClaw',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [],
+    docs: [
+      { label: 'NanoClaw docs: Give agents tools', url: 'https://docs.nanoclaw.dev/extend/tools', quote: 'Remote Streamable HTTP servers work too — pass --url instead of --command:' },
+      { label: 'NanoClaw docs: Give agents tools (credentials)', url: 'https://docs.nanoclaw.dev/extend/tools', quote: 'Remote servers also accept --headers as a JSON object for non-secret headers; keep real credentials in the vault.' },
+      { label: 'NanoClaw docs: Credentials', url: 'https://docs.nanoclaw.dev/operate/credentials', quote: 'Register a secret with a name and a host pattern — the host the gateway should inject it for.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude-code', 'n8n', 'manus'],
+  },
+  {
+    slug: 'muse',
+    name: 'Muse',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [],
+    docs: [
+      {
+        label: 'Meta Help Center: How Muse works with Connectors',
+        url: 'https://www.meta.com/help/artificial-intelligence/1687253048996149/',
+        quote: 'If you want to connect to a service not yet available in the Connector list, you can ask Muse to create a Custom Connector.',
+      },
+      {
+        label: 'Muse blog: How we built safety into Muse',
+        url: 'https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse',
+        quote: 'Muse can also write its own custom connectors for other services you care about if they have their own APIs or CLIs.',
+      },
+      { label: 'Muse Connector Platform: Connector Guidelines', url: 'https://platform.muse.ai/docs', quote: 'Approved Connectors are discoverable by the Muse agent and in Settings > Connectors.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['manus', 'cue', 'openai-dots'],
+  },
+  {
+    // The MCP route is the unclear one. The Custom API route to the public API is documented,
+    // but not how Manus sends the secret, so the note tells it which header to use.
+    slug: 'manus',
+    name: 'Manus',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [
+      {
+        auth: 'api',
+        steps: [
+          null,
+          null,
+          {
+            label: 'Custom API',
+            code: `Name: Tadween\nSecret name: TADWEEN_API_KEY\nValue: ${KEY}\nNote: Tadween's public API is at ${PUBLIC_API_URL}.\nSend the key as the Authorization header with no "Bearer" prefix.\nStart with GET /integrations to list my channels.`,
+          },
+          null,
+        ],
+      },
+    ],
+    docs: [
+      { label: 'Manus Docs: Custom MCP Servers', url: 'https://manus.im/docs/integrations/custom-mcp', quote: 'Authentication: API key, Bearer token, or other credentials required' },
+      { label: 'Manus Docs: Connectors (FAQ)', url: 'https://manus.im/docs/integrations/connectors', quote: 'Open Connectors, select Create, and add an MCP server by URL, add a command-based Custom MCP, or save an API key as a Custom API.' },
+      { label: 'Manus: Connectors feature page (custom MCP)', url: 'https://manus.im/features/connectors', quote: 'Open Connectors, choose Create, then Add MCP by URL. Enter a name and server URL.' },
+      { label: 'Manus: Connectors feature page (Custom API)', url: 'https://manus.im/features/connectors', quote: 'add a secret name and value for the key or token, and optionally add a note about how Manus should use the API' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cue', 'n8n', 'muse'],
+  },
+  {
+    // The MCP Client Tool docs still name only an "SSE Endpoint", so the page gives the HTTP
+    // Request node's route to the public API. The key goes in the header as it is.
+    slug: 'n8n',
+    logo: '/logos/n8n.svg',
+    brand: '#ea4b71',
+    name: 'n8n',
+    kind: 'agent',
+    tier: 'vague',
+    methods: [{ auth: 'api', steps: [null, null, { label: 'URL', code: `${PUBLIC_API_URL}/integrations` }, { label: 'Header Auth credential', code: `Name: Authorization\nValue: ${KEY}` }, null] }],
+    docs: [
+      {
+        label: 'n8n Docs: MCP Client Tool node',
+        url: 'https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.toolmcp/',
+        quote: 'SSE Endpoint: The SSE endpoint for the MCP server you want to connect to.',
+      },
+      {
+        label: 'n8n Docs: MCP Client Tool node (credentials)',
+        url: 'https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.toolmcp/',
+        quote: 'The MCP Client Tool node supports Bearer, generic header, multiple headers, and OAuth2 authentication methods.',
+      },
+      {
+        label: 'n8n Docs: MCP Client node',
+        url: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcpclient/',
+        quote: 'Server Transport: The transport protocol used by the MCP Server endpoint you want to connect to.',
+      },
+      { label: 'n8n Docs: MCP credentials (OAuth2)', url: 'https://docs.n8n.io/integrations/builtin/credentials/mcp/', quote: 'n8n Cloud and earlier versions always use DCR.' },
+      { label: 'n8n Docs: HTTP Request node', url: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/', quote: 'Use the HTTP Request node to query data from any app or service with a REST API.' },
+      {
+        label: 'n8n Docs: HTTP Request credentials (header auth)',
+        url: 'https://docs.n8n.io/integrations/builtin/credentials/httprequest/',
+        quote: 'The header Name you need to pass to the app or service your HTTP request is targeting',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['manus', 'claude-code', 'chatgpt'],
+  },
+  {
     slug: 'cue',
     name: 'Cue',
     kind: 'agent',
@@ -260,27 +792,6 @@ export const AI_CLIENTS: AiClientFacts[] = [
     redirect to /ai-agent#clients (lib/redirects.ts). To give one a page, move it to AI_CLIENTS
     with its methods and docs and add its copy in both languages; its redirect goes away. */
 export const MORE_AI_CLIENTS: AiClientListing[] = [
-  { slug: 'gemini', name: 'Gemini', logo: '/logos/gemini.svg', brand: '#8e75b2', kind: 'assistant', tier: 'documented' },
-  { slug: 'perplexity', name: 'Perplexity', logo: '/logos/perplexity.svg', brand: '#1fb8cd', kind: 'assistant', tier: 'documented' },
-  { slug: 'codex', name: 'Codex', logo: '/logos/chatgpt.svg', brand: '#10a37f', kind: 'coding', tier: 'documented' },
-  // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
-  { slug: 'vscode', name: 'GitHub Copilot in VS Code', logo: '/logos/github-copilot.svg', kind: 'coding', tier: 'documented' },
-  { slug: 'grok-build', name: 'Grok Build', kind: 'coding', tier: 'documented' },
-  { slug: 'kimi-code', name: 'Kimi Code', logo: '/logos/kimi.svg', kind: 'coding', tier: 'documented' },
-  { slug: 'claude-cowork', name: 'Claude Cowork', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'documented' },
-  { slug: 'grok-bot', name: 'Grok Bot', kind: 'agent', tier: 'documented' },
-  { slug: 'openclaw', name: 'OpenClaw', kind: 'agent', tier: 'documented' },
-  { slug: 'hermes-agent', name: 'Hermes Agent', kind: 'agent', tier: 'documented' },
-  { slug: 'paperclip', name: 'Paperclip', kind: 'agent', tier: 'documented' },
-  { slug: 'deepseek-harness', name: 'DeepSeek Harness', logo: '/logos/deepseek.svg', brand: '#5786fe', kind: 'agent', tier: 'documented' },
-  { slug: 'rakazo', name: 'Rakazo', kind: 'agent', tier: 'documented' },
-  { slug: 'claude-duet', name: 'Claude Duet', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'vague' },
-  { slug: 'nanoclaw', name: 'NanoClaw', kind: 'agent', tier: 'vague' },
-  { slug: 'muse', name: 'Muse', kind: 'agent', tier: 'vague' },
-  // Manus and n8n document a route to the public REST API (an `api` method, once they have a
-  // page); it is their MCP route that is unclear.
-  { slug: 'manus', name: 'Manus', kind: 'agent', tier: 'vague' },
-  { slug: 'n8n', name: 'n8n', logo: '/logos/n8n.svg', brand: '#ea4b71', kind: 'agent', tier: 'vague' },
 ];
 
 /** The order lists take: chat assistants, coding tools, then agents. */

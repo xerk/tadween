@@ -78,6 +78,7 @@ export const SOURCE_URL = 'https://github.com/xerk/tadween';
 export const BRAND_PROFILES: { network: string; url: string }[] = [
   { network: 'linkedin', url: 'https://www.linkedin.com/company/tadweenapp/' },
   { network: 'instagram', url: 'https://www.instagram.com/tadween.studio/' },
+  { network: 'threads', url: 'https://www.threads.com/@tadween.studio' },
   { network: 'facebook', url: 'https://www.facebook.com/profile.php?id=1402168492978122' },
   { network: 'youtube', url: 'https://www.youtube.com/@tadween-app' },
   { network: 'tiktok', url: 'https://www.tiktok.com/@tadween0' },

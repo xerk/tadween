@@ -141,6 +141,164 @@ export const AI_CLIENTS: AiClientFacts[] = [
     related: ['claude', 'claude-code', 'openai-dots'],
   },
   {
+    slug: 'codex',
+    logo: '/logos/chatgpt.svg',
+    brand: '#10a37f',
+    name: 'Codex',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `codex mcp add tadween --url ${OAUTH_URL}` }, { label: 'Terminal', code: 'codex mcp login tadween' }, null] },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: EXPORT_KEY.code },
+          { label: 'Terminal', code: `codex mcp add tadween --url ${MCP_URL} --bearer-token-env-var TADWEEN_API_KEY` },
+          { label: '~/.codex/config.toml', code: `[mcp_servers.tadween]\nurl = "${MCP_URL}"\nbearer_token_env_var = "TADWEEN_API_KEY"` },
+          null,
+        ],
+      },
+    ],
+    // One entry per page: the CLI page also has the lines for codex mcp login and bearer_token_env_var.
+    docs: [
+      { label: 'ChatGPT docs: Model Context Protocol (Codex CLI)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli', quote: 'OAuth authentication, including Client ID Metadata Documents (CIMD) and Dynamic Client Registration (DCR)' },
+      { label: 'ChatGPT docs: Codex CLI command line options', url: 'https://learn.chatgpt.com/docs/developer-commands?surface=cli', quote: 'Register a streamable HTTP server instead of stdio. Mutually exclusive with COMMAND....' },
+      { label: 'ChatGPT docs: Model Context Protocol (ChatGPT desktop app)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=app', quote: "Enter a name, choose STDIO or Streamable HTTP, and provide the server's command or URL." },
+      { label: 'ChatGPT docs: Model Context Protocol (IDE extension)', url: 'https://learn.chatgpt.com/docs/extend/mcp?surface=ide', quote: 'Open the gear menu, then select MCP servers.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude-code', 'cursor'],
+  },
+  {
+    // The same custom connector as Claude's, so the same steps up to the last one.
+    slug: 'claude-cowork',
+    logo: '/logos/claude.svg',
+    brand: '#d97757',
+    name: 'Claude Cowork',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null, null, null, null] },
+      { auth: 'key', steps: [null, null, { label: 'Server URL', code: MCP_URL }, null, null, { label: 'API key', code: KEY }, null, null] },
+    ],
+    docs: [
+      {
+        label: 'Claude Help Center: Get started with custom connectors using remote MCP',
+        url: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+        quote: 'Custom connectors using remote MCP are available on Claude, Cowork, and Claude Desktop for users on Free, Pro, Max, Ultra, Team, and Enterprise plans.',
+      },
+      { label: 'Claude Docs: Cowork overview', url: 'https://claude.com/docs/cowork/overview', quote: 'Cowork loads the ones enabled for your claude.ai account, synced at session start' },
+      { label: 'Claude Docs: Use Cowork on web, desktop, and mobile', url: 'https://claude.com/docs/cowork/surfaces', quote: 'Cowork is available on Pro, Max, Ultra, Team, and Enterprise plans.' },
+      {
+        label: 'Claude Docs: Add a connector that isn’t in the directory',
+        url: 'https://claude.com/docs/connectors/custom/add-unlisted',
+        quote: 'Automatic registration (DCR) or Register automatically: Claude registers OAuth clients with the server as users connect, using Dynamic Client Registration.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude', 'claude-code', 'chatgpt'],
+  },
+  {
+    // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
+    slug: 'vscode',
+    logo: '/logos/github-copilot.svg',
+    name: 'GitHub Copilot in VS Code',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null] },
+      {
+        auth: 'key',
+        steps: [
+          EXPORT_KEY,
+          {
+            label: '~/.copilot/mcp-config.json',
+            code: ['{', '  "mcpServers": {', '    "tadween": {', '      "type": "http",', `      "url": "${MCP_URL}",`, '      "headers": {', '        "Authorization": "Bearer ${TADWEEN_API_KEY}"', '      },', '      "tools": ["*"]', '    }', '  }', '}'].join('\n'),
+          },
+          null,
+        ],
+      },
+    ],
+    docs: [
+      { label: 'VS Code docs: Add and use MCP servers', url: 'https://code.visualstudio.com/docs/agent-customization/mcp-servers', quote: 'With Copilot selected, run Chat: Open Customizations and select MCP Servers. Select Add Server (+) in the User group.' },
+      { label: 'VS Code docs: MCP configuration reference', url: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration', quote: "Use Authenticate in the session's server actions when offered." },
+      { label: 'VS Code docs: Migrate customizations', url: 'https://code.visualstudio.com/docs/agent-customization/migrate-customizations', quote: 'Create the corresponding portable entry with ${SERVICE_API_KEY} instead:' },
+      { label: 'VS Code docs: MCP developer guide, Authorization', url: 'https://code.visualstudio.com/api/extension-guides/ai/mcp', quote: "If your authorization server doesn't support CIMD, use Dynamic Client Registration (DCR)" },
+      { label: 'GitHub Docs: About Model Context Protocol (MCP)', url: 'https://docs.github.com/en/copilot/concepts/context/mcp', quote: 'with the MCP servers in Copilot policy. The policy is disabled by default.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'claude-code', 'codex'],
+  },
+  {
+    // The terminal (the grok command). Its desktop app, the Agents Window, is the former
+    // Cursor and has the cursor page. No openly licensed mark, so it shows its initial.
+    slug: 'grok-build',
+    name: 'Grok Build',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [{ label: 'Terminal', code: `grok mcp add --transport http tadween ${OAUTH_URL}` }, { label: 'Terminal', code: 'grok' }, null] },
+      {
+        auth: 'key',
+        steps: [
+          { label: 'Terminal', code: EXPORT_KEY.code },
+          // Double quotes, as the vendor's examples have them: the shell fills in the key.
+          { label: 'Terminal', code: `grok mcp add --transport http tadween ${MCP_URL} --header "Authorization: Bearer \${TADWEEN_API_KEY}"` },
+          { label: 'Terminal', code: 'grok mcp doctor tadween' },
+        ],
+      },
+    ],
+    docs: [
+      { label: 'Grok Build docs: MCP servers (Terminal UI)', url: 'https://docs.grok.com/build/features/mcp-servers', quote: 'Servers that require OAuth trigger a browser flow on first use; tokens are stored under ~/.grok/mcp_credentials.json.' },
+      { label: 'Grok Build docs: Terminal UI', url: 'https://docs.grok.com/build/overview', quote: 'The Grok Build TUI runs Grok Build in your terminal as the grok command.' },
+      { label: 'Grok Build docs: The new Grok Build CLI', url: 'https://docs.grok.com/build/whats-new', quote: 'The new Grok Build CLI combines the best of the two CLIs, the Grok CLI and the agent CLI.' },
+      { label: 'Grok Build docs: Model context protocol (MCP), Agents Window', url: 'https://docs.grok.com/build/agents-window/mcp', quote: 'With dynamic client registration, Grok Build registers as a public client with no client secret.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'claude-code', 'codex'],
+  },
+  {
+    // Also covers Perplexity Computer, which shares the Plugins page and its connectors.
+    slug: 'perplexity',
+    logo: '/logos/perplexity.svg',
+    brand: '#1fb8cd',
+    name: 'Perplexity',
+    kind: 'assistant',
+    tier: 'documented',
+    methods: [{ auth: 'oauth', steps: [null, null, { label: 'MCP server URL', code: OAUTH_URL }, null, null, null, null] }],
+    // One entry per page: the first article also has the lines on dynamic client registration
+    // and on Enterprise members.
+    docs: [
+      {
+        label: 'Perplexity Help Center: Adding Custom Remote Connectors',
+        url: 'https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors',
+        quote: 'Under Advanced, set Authentication to OAuth, API Key, or None (see Authentication options), Transport to Streamable HTTP or SSE',
+      },
+      {
+        label: 'Perplexity Help Center: Where did Connectors and Skills go?',
+        url: 'https://www.perplexity.ai/help-center/en/articles/2026100703-where-did-connectors-and-skills-go',
+        quote: 'Connectors and Skills are now on the Plugins page in Perplexity Computer.',
+      },
+      {
+        label: 'Perplexity Help Center: Local and Remote MCPs for Perplexity',
+        url: 'https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity',
+        quote: 'Select Add custom → Connector → Add MCP connector.',
+      },
+      {
+        label: 'Perplexity Help Center: Troubleshooting connectors',
+        url: 'https://www.perplexity.ai/help-center/en/articles/2026091802-troubleshooting-connectors',
+        quote: 'Some connectors and Custom MCP servers are limited to Pro, Max, or Enterprise.',
+      },
+      {
+        label: 'Perplexity Help Center: Why can’t I see focus mode on my search bar?',
+        url: 'https://www.perplexity.ai/help-center/en/articles/10354759-why-can-t-i-see-focus-mode-on-my-search-bar',
+        quote: 'Select + in the search bar and choose Use a plugin, or mention a connected plugin with @ in your prompt.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'claude-cowork'],
+  },
+  {
     slug: 'claude',
     logo: '/logos/claude.svg',
     brand: '#d97757',
@@ -261,13 +419,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     with its methods and docs and add its copy in both languages; its redirect goes away. */
 export const MORE_AI_CLIENTS: AiClientListing[] = [
   { slug: 'gemini', name: 'Gemini', logo: '/logos/gemini.svg', brand: '#8e75b2', kind: 'assistant', tier: 'documented' },
-  { slug: 'perplexity', name: 'Perplexity', logo: '/logos/perplexity.svg', brand: '#1fb8cd', kind: 'assistant', tier: 'documented' },
-  { slug: 'codex', name: 'Codex', logo: '/logos/chatgpt.svg', brand: '#10a37f', kind: 'coding', tier: 'documented' },
-  // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
-  { slug: 'vscode', name: 'GitHub Copilot in VS Code', logo: '/logos/github-copilot.svg', kind: 'coding', tier: 'documented' },
-  { slug: 'grok-build', name: 'Grok Build', kind: 'coding', tier: 'documented' },
   { slug: 'kimi-code', name: 'Kimi Code', logo: '/logos/kimi.svg', kind: 'coding', tier: 'documented' },
-  { slug: 'claude-cowork', name: 'Claude Cowork', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'documented' },
   { slug: 'grok-bot', name: 'Grok Bot', kind: 'agent', tier: 'documented' },
   { slug: 'openclaw', name: 'OpenClaw', kind: 'agent', tier: 'documented' },
   { slug: 'hermes-agent', name: 'Hermes Agent', kind: 'agent', tier: 'documented' },

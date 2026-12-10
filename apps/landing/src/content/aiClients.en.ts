@@ -225,6 +225,532 @@ export const aiClientsEn: AiClientsDict = {
         },
       ],
     },
+    codex: {
+      title: 'Codex MCP: schedule social posts from Codex | Tadween',
+      description: 'Add Tadween to OpenAI’s Codex with one codex mcp add command, sign in or name an API key variable, and schedule posts about what you ship from the terminal.',
+      h1: 'Schedule LinkedIn and social posts with Codex',
+      bullets: ['One codex mcp add command adds Tadween to Codex', 'Sign in with codex mcp login, or name the environment variable that holds your key', 'The CLI, the IDE extension and Codex in the ChatGPT desktop app share the setup'],
+      blurb: 'One command for the CLI, IDE and desktop app',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Add the server, then log in',
+          steps: [
+            'Run the command above in a terminal. It adds Tadween as a Streamable HTTP server.',
+            'Run codex mcp login tadween and finish the sign-in to Tadween in your browser. Tadween doesn’t advertise CIMD, so Codex uses dynamic client registration (DCR).',
+            'Start codex and type /mcp to see your active MCP servers. The IDE extension and Codex in the ChatGPT desktop app share this configuration.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'A bearer token from an environment variable',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP) and put it in an environment variable, in the shell that starts Codex:',
+            'Add the server, naming that variable:',
+            'Or add it to ~/.codex/config.toml instead:',
+            'Start codex and type /mcp to check that the server is connected. Codex sends the key as Authorization: Bearer.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween with one command',
+        body: 'Run this in a terminal. Then run codex mcp login tadween and sign in to Tadween in your browser.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'We just merged the Arabic export feature. Write a LinkedIn post about it for Nile Studio and schedule it for Monday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Nile Studio on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Monday at 10:00 on Nile Studio.',
+        posts: [{ net: 'linkedin-page', name: 'Nile Studio', text: 'You can now export every report in Arabic…', when: 'Mon 10:00' }],
+      },
+      ask: {
+        prompt: 'Summarise this pull request as a LinkedIn post and save it as a draft.',
+        reply: 'Saved as a draft on your LinkedIn page. It’s on your Tadween calendar to review.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled next week?', 'Turn the release notes into a post'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools. Sign-in leaves no key to store; with a key, Codex reads it from a variable you name.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you run', 'codex mcp add with --url, then codex mcp login tadween', 'codex mcp add with --url and --bearer-token-env-var, or a block in ~/.codex/config.toml'],
+          ['Where the secret lives', 'There is no key: you approve Codex in a Tadween window', 'In an environment variable. The configuration holds the variable’s name, not the key'],
+          ['How to switch it off', 'Revoke Codex under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'Either way the server is saved in ~/.codex/config.toml, or in a trusted project’s .codex/config.toml, and the CLI, the IDE extension and Codex in the ChatGPT desktop app all use it.',
+      },
+      prompts: [
+        { tag: 'From a pull request', nets: ['linkedin'], title: 'Turn a pull request into a post', text: 'Summarise this pull request as a LinkedIn post and save it as a draft.', lang: 'en' },
+        { tag: 'Release notes', nets: ['linkedin-page', 'threads'], title: 'Announce a release', text: 'Write a release note post from the latest tag for our LinkedIn page and a short one for Threads, both Tuesday at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page'], title: 'See what is scheduled', text: 'Which posts are scheduled on our LinkedIn page next week?', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست لينكدإن عن الميزة اللي لسه عاملينها merge واحفظه مسودة.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Codex, ChatGPT or Claude Code?',
+        sub: 'Codex and ChatGPT are both from OpenAI. This page is for Codex, the coding agent.',
+        items: [
+          { name: 'Codex', body: 'OpenAI’s coding agent: the Codex CLI, an IDE extension and Codex in the ChatGPT desktop app. One command adds Tadween, with sign-in or an API key.', href: 'self' },
+          { name: 'ChatGPT', body: 'OpenAI’s chat assistant on chatgpt.com. Add Tadween there as a custom MCP server from Plugins and sign in. It doesn’t read Codex’s configuration.', href: 'chatgpt' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'The server is saved in ~/.codex/config.toml, or in a trusted project’s .codex/config.toml. The Codex CLI, the IDE extension and Codex in the ChatGPT desktop app all use it.',
+        'bearer_token_env_var takes the variable’s name, not the key. The variable must be set in the environment Codex starts from.',
+        'ChatGPT on the web doesn’t read local Codex configuration, and Codex cloud tasks use plugins instead.',
+      ],
+      trouble: [
+        'tadween isn’t signed in: run codex mcp login tadween again and finish the sign-in in your browser.',
+        'With a key: TADWEEN_API_KEY must be set in the environment Codex starts from. Check too that the key wasn’t rotated.',
+        'Codex sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Codex?',
+          content: 'Run codex mcp add tadween --url {api}/mcp-oauth-dynamic in a terminal, then codex mcp login tadween, and sign in to Tadween in your browser. Start codex and type /mcp to see the server.',
+        },
+        {
+          title: 'Can I add it from the ChatGPT desktop app or the IDE extension instead?',
+          content: 'Yes. In the ChatGPT desktop app, open Settings → MCP servers → Add server, choose Streamable HTTP, enter the URL and save, then Restart, and Authenticate to sign in. In the IDE extension, open the gear menu, then MCP servers, and restart the extension afterwards.',
+        },
+        {
+          title: 'Why an environment variable for the key?',
+          content: 'bearer_token_env_var and --bearer-token-env-var take the name of a variable, not the key itself, so the key stays out of config.toml. Codex sends it as Authorization: Bearer.',
+        },
+        {
+          title: 'Is Codex the same as ChatGPT?',
+          content: 'No. Codex is OpenAI’s coding agent; ChatGPT is the chat assistant. ChatGPT on the web doesn’t read Codex’s configuration, so each is set up on its own. Codex can sign in or use an API key; ChatGPT signs in.',
+        },
+      ],
+    },
+    'claude-cowork': {
+      title: 'Claude Cowork MCP: schedule social posts | Tadween',
+      description: 'Add Tadween as a custom connector in Claude, and Cowork loads it when a task starts. Turn notes into drafts and scheduled social posts. Steps and plans.',
+      h1: 'Schedule social posts with Claude Cowork',
+      bullets: ['The same custom connector you add in Claude', 'Cowork loads it when a task starts, on desktop, web and mobile', 'Sign in with Tadween, or use an API key'],
+      blurb: 'Claude’s custom connector, loaded in Cowork tasks',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A custom connector on your Claude account',
+          steps: [
+            'Go to Customize → Connectors (claude.ai/customize/connectors), on the web or in Claude Desktop.',
+            'Click + Add, then Add custom connector.',
+            'Enter the remote MCP server URL above, then click Continue.',
+            'Check the name Claude filled in, for example Tadween.',
+            'Under Sign-in method, choose OAuth.',
+            'For how Claude identifies itself, choose Automatic registration (DCR). Some dialogs call it Register automatically.',
+            'Click Add.',
+            'If the connector shows Connect, click it and sign in to Tadween.',
+            'Start a Cowork task. Cowork loads the connectors enabled for your claude.ai account when the session starts.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'The same connector, with your key',
+          steps: [
+            'Go to Customize → Connectors (claude.ai/customize/connectors), on the web or in Claude Desktop.',
+            'Click + Add, then Add custom connector.',
+            'Enter this remote MCP server URL, then click Continue:',
+            'Check the name Claude filled in, for example Tadween.',
+            'Under Sign-in method, choose API key.',
+            'Paste your Tadween API key (Settings, API & MCP). Under Send as, choose Authorization: Bearer. Claude adds “Bearer” for you, so enter the key alone:',
+            'Click Add.',
+            'Start a Cowork task. Cowork loads the connectors enabled for your claude.ai account when the session starts.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween once, then start a task',
+        body: 'Paste this address in Claude under Customize → Connectors → Add custom connector, choose OAuth and sign in to Tadween. Cowork loads the connector when a task starts.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'From the launch notes in this task, write two LinkedIn posts for Maadi Lane Homes and save both as drafts for next week.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Maadi Lane Homes on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Saved 2 drafts' },
+        ],
+        reply: 'Two drafts are in Tadween for Monday and Thursday. Each one quotes the figures from your notes.',
+        posts: [
+          { net: 'linkedin-page', name: 'Maadi Lane Homes', text: 'Phase two opens for viewings…', when: 'Draft · Mon' },
+          { net: 'linkedin-page', name: 'Maadi Lane Homes', text: 'What buyers asked us most this quarter…', when: 'Draft · Thu' },
+        ],
+      },
+      ask: {
+        prompt: 'Check what is scheduled next week, then draft a post for each day that has none. Save them as drafts.',
+        reply: 'Tuesday and Thursday had nothing, so I saved a draft for each, on your LinkedIn page and on Instagram. They’re on your Tadween calendar to review.',
+        nets: ['linkedin-page', 'instagram'],
+      },
+      alsoTry: ['List my Tadween channels', 'Put this week’s posts in a table', 'Save it as a draft instead'],
+      compare: {
+        title: 'Which Claude plans can use Tadween in Cowork?',
+        sub: 'Anthropic lists Cowork on Pro, Max, Ultra, Team and Enterprise. Who adds the connector depends on the plan.',
+        head: ['Claude plan', 'Cowork', 'Who adds Tadween'],
+        rows: [
+          ['Free', 'No', 'You can add the connector in Claude, but Cowork isn’t on this plan'],
+          ['Pro, Max and Ultra', 'Yes', 'You, under Customize → Connectors'],
+          ['Team', 'Yes', 'An owner or primary owner, under Organization settings → Connectors; then each member clicks Connect'],
+          ['Enterprise', 'Yes', 'An owner, a primary owner or a custom role that manages Libraries, under Organization settings → Connectors; then each member clicks Connect'],
+        ],
+        note: 'Claude reaches Tadween from Anthropic’s cloud, not from your computer, so the connector works in Cowork on desktop, web and mobile. Claude’s docs, linked above, have the current plans.',
+      },
+      prompts: [
+        { tag: 'From notes', nets: ['linkedin-page'], title: 'Turn notes into drafts', text: 'From these launch notes, write two LinkedIn posts for our page and save both as drafts for next week.', lang: 'en' },
+        { tag: 'Fill the gaps', nets: ['instagram', 'facebook'], title: 'Fill the empty days', text: 'Check what is scheduled next week on Instagram and Facebook, then draft a post for each day that has none.', lang: 'en' },
+        { tag: 'Weekly review', nets: ['linkedin-page', 'youtube'], title: 'Review the week in a table', text: 'List everything going out this week, by day and channel, in a table.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['threads'], title: 'Write in Egyptian Arabic', text: 'من ملاحظات الإطلاق دي اكتب بوستين على ثريدز واحفظهم مسودات للأسبوع الجاي.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Cowork, Claude or Claude Code?',
+        sub: 'They are three Anthropic products, and each can connect to Tadween. This page is for Cowork.',
+        items: [
+          { name: 'Claude Cowork', body: 'Claude’s workspace for multi-step tasks, on desktop, web and mobile. It loads the connectors on your claude.ai account when a task starts.', href: 'self' },
+          { name: 'Claude', body: 'The chat assistant on claude.ai and Claude Desktop. The custom connector you add there is the one Cowork uses.', href: 'claude' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'Cowork is available on Pro, Max, Ultra, Team and Enterprise plans, not Free.',
+        'Claude reaches Tadween from Anthropic’s cloud, not from your computer. Only local connectors need Claude Desktop open, and Tadween is a remote one.',
+        'With an API key on a Team or Enterprise plan, everyone who uses the connector shares that one key and its access. Use sign-in when each person should use their own Tadween account.',
+        'You can’t edit a custom connector’s address or credentials. To change them, remove it and add it again.',
+        'On some accounts chat and Cowork share one message box; on others you select Cowork first.',
+      ],
+      trouble: [
+        'Cowork doesn’t see Tadween: it loads connectors when a session starts, so start a new task after you add the connector.',
+        'The connector shows Connect: open Customize → Connectors, click Connect on Tadween and sign in.',
+        'Cowork sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'Do I set up Tadween separately for Cowork?',
+          content: 'No. Cowork loads the connectors enabled for your claude.ai account when a session starts. Add Tadween once as a custom connector in Claude, with the steps on this page, then start a Cowork task.',
+        },
+        {
+          title: 'Which Claude plans include Cowork?',
+          content: 'Anthropic lists Cowork on Pro, Max, Ultra, Team and Enterprise plans. Custom connectors are on the Free plan too, but Cowork isn’t.',
+        },
+        {
+          title: 'Does Claude Desktop need to be open?',
+          content: 'Not for Tadween. Claude reaches a remote connector from Anthropic’s cloud, so it works in Cowork on desktop, web and mobile. Only local connectors need Claude Desktop open.',
+        },
+        {
+          title: 'Do I need an API key for Cowork?',
+          content: 'Not with sign-in. Custom connectors also take an API key, with {api}/mcp as the address and Authorization: Bearer as the way to send it. On a Team or Enterprise plan everyone who uses that connector shares the one key, so sign-in is the better choice there.',
+        },
+      ],
+    },
+    vscode: {
+      title: 'VS Code MCP: schedule social posts with Copilot | Tadween',
+      description: 'Add Tadween to GitHub Copilot in VS Code from Chat: Open Customizations, sign in or read an API key from your environment, and schedule posts from the editor.',
+      h1: 'Schedule social posts from VS Code with GitHub Copilot',
+      bullets: ['Add Tadween from MCP Servers in Chat: Open Customizations', 'Sign in with Tadween, or read an API key from your environment', 'Copilot Global shares the server with Copilot CLI on the same machine'],
+      blurb: 'An HTTP server in Copilot’s MCP Servers',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Add the server, then sign in',
+          steps: [
+            'In VS Code, select Copilot in the Session Target dropdown of a chat session.',
+            'Run Chat: Open Customizations from the Command Palette and select MCP Servers. Then select Add Server (+) in the User group.',
+            'Choose HTTP (HTTP or Server-Sent Events) and enter the Server URL above.',
+            'Enter a unique server ID, such as tadween.',
+            'Select Global, then Copilot Global.',
+            'Review the server trust request, then finish the sign-in to Tadween in your browser when VS Code asks. If it doesn’t ask, use Authenticate in the session’s server actions.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'A key read from your environment',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP) and set TADWEEN_API_KEY in the environment of the machine where Copilot runs, then restart VS Code:',
+            'Add Tadween to your personal Copilot configuration, ~/.copilot/mcp-config.json (or $COPILOT_HOME/mcp-config.json if COPILOT_HOME is set):',
+            'Run Chat: Open Customizations and select MCP Servers to check that tadween is listed, then ask Copilot to use it.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween as an HTTP server',
+        body: 'Under Chat: Open Customizations → MCP Servers, add an HTTP server with this address and save it to Copilot Global. Then sign in to Tadween when VS Code asks.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Draft a LinkedIn post for Qolla about the open-source library we released today and save it as a draft for Sunday.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Qolla on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Saved 1 draft' },
+        ],
+        reply: 'The draft is in Tadween for Sunday. Open it there to add an image before you schedule it.',
+        posts: [{ net: 'linkedin-page', name: 'Qolla', text: 'We just open-sourced our Arabic date parser…', when: 'Draft · Sun' }],
+      },
+      ask: {
+        prompt: 'Write a LinkedIn post about the changes in this workspace and save it as a draft.',
+        reply: 'Saved as a draft on your LinkedIn page. It’s on your Tadween calendar to review.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'Show next week’s posts', 'Schedule the release post for Thursday'],
+      compare: {
+        title: 'Sign in or API key: which should I pick?',
+        sub: 'Both reach the same Tadween tools. Sign-in leaves no key to store; a key is read from your environment.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['Where you add it', 'Chat: Open Customizations → MCP Servers → Add Server (+), saved to Copilot Global', 'An mcpServers block in ~/.copilot/mcp-config.json'],
+          ['Where the secret lives', 'There is no key: you approve the sign-in in a Tadween window', 'In an environment variable. The file holds ${TADWEEN_API_KEY}, not the key'],
+          ['How to switch it off', 'Revoke the app under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'These steps use the Copilot harness. The older .vscode/mcp.json format, with servers and inputs prompts, belongs to the deprecated Local harness, and servers that use ${input:…} aren’t forwarded to Copilot sessions.',
+      },
+      prompts: [
+        { tag: 'From the workspace', nets: ['linkedin'], title: 'Post about what changed', text: 'Write a LinkedIn post about the changes in this workspace and save it as a draft.', lang: 'en' },
+        { tag: 'Release', nets: ['linkedin-page', 'threads'], title: 'Schedule a release post', text: 'Schedule the release post on our LinkedIn page and a short version on Threads for Thursday at 10:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page', 'youtube'], title: 'See what is going out', text: 'Show me next week’s posts, by day.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست لينكدإن عن المكتبة اللي نزلناها النهارده واحفظه مسودة.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'VS Code, Cursor or Claude Code?',
+        sub: 'All three can post to Tadween while you code. This page is for GitHub Copilot in VS Code.',
+        items: [
+          { name: 'GitHub Copilot in VS Code', body: 'GitHub’s Copilot coding agent inside Microsoft’s VS Code editor. Add Tadween as an HTTP server from MCP Servers, with sign-in or an API key.', href: 'self' },
+          { name: 'Cursor', body: 'An AI code editor. Add Tadween to mcp.json and ask its agent from the editor, with sign-in or an API key.', href: 'cursor' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'On Copilot Business and Enterprise, the “MCP servers in Copilot” policy is disabled by default, and an organization or enterprise admin must enable it. Copilot Free, Pro, Pro+ and Max aren’t governed by it.',
+        'Copilot Global is shared with Copilot CLI on the same machine, but it doesn’t sync across machines. For remote hosts and dev containers, set the server up where Copilot runs.',
+        'Don’t commit a key in a shared .mcp.json. VS Code’s docs say a personal config file isn’t a secret store either.',
+      ],
+      trouble: [
+        'VS Code didn’t ask you to sign in: use Authenticate in the session’s server actions.',
+        'It doesn’t work on a work account: on Copilot Business and Enterprise, an admin must enable the “MCP servers in Copilot” policy.',
+        'With a key: TADWEEN_API_KEY must be set in the environment where Copilot runs. Restart VS Code after you set it, and check that the key wasn’t rotated.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to GitHub Copilot in VS Code?',
+          content: 'With Copilot selected in a chat session, run Chat: Open Customizations, select MCP Servers, then Add Server (+) in the User group. Choose HTTP, enter {api}/mcp-oauth-dynamic and the ID tadween, select Global then Copilot Global, and sign in to Tadween when VS Code asks.',
+        },
+        {
+          title: 'Can I still use .vscode/mcp.json with inputs?',
+          content: 'VS Code’s docs now treat the servers format with inputs prompts as the deprecated Local harness format, and servers that use ${input:…} aren’t forwarded to Copilot sessions. Use the steps on this page instead.',
+        },
+        {
+          title: 'Can I keep the key out of the file?',
+          content: 'Yes. The key method writes ${TADWEEN_API_KEY} in the header, so the file holds a reference and the key stays in your environment. With sign-in there is no key at all.',
+        },
+        {
+          title: 'My company uses Copilot Business. Will it work?',
+          content: 'Only after an organization or enterprise admin enables the “MCP servers in Copilot” policy, which is disabled by default on Business and Enterprise. Copilot Free, Pro, Pro+ and Max aren’t governed by it.',
+        },
+      ],
+    },
+    'grok-build': {
+      title: 'Grok Build MCP: schedule social posts | Tadween',
+      description: 'Add Tadween to Grok Build with one grok mcp add command, sign in in your browser or pass an API key header, and schedule posts about your work from the terminal.',
+      h1: 'Schedule social posts with Grok Build',
+      bullets: ['One grok mcp add command adds Tadween', 'A browser sign-in on first use, or an API key in a header', 'Post about today’s commits without leaving the terminal'],
+      blurb: 'One grok mcp add command in the terminal',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'Add the server, then sign in',
+          steps: [
+            'Run the command above in a terminal to add Tadween.',
+            'Start grok in your project. Tadween requires OAuth, so a browser sign-in opens on first use; sign in to Tadween and approve access.',
+            'To sign in again later, type /mcps, select tadween and press i to authenticate.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'A key passed as a header',
+          steps: [
+            'Copy your key from Tadween (Settings, API & MCP) and put it in an environment variable:',
+            'Add Tadween with the key as a header. Inside double quotes your shell fills in the key when the command runs, so the key itself is saved in ~/.grok/config.toml:',
+            'Check the configuration and the connection:',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween with one command',
+        body: 'Run this in a terminal, then start grok. A browser sign-in to Tadween opens the first time Grok Build uses it.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Look at today’s commits and schedule a short LinkedIn update for Sett for 17:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Sett on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for 17:00 today on Sett.',
+        posts: [{ net: 'linkedin-page', name: 'Sett', text: 'Shipped today: faster invoices in Arabic…', when: 'Today 17:00' }],
+      },
+      ask: {
+        prompt: 'Write a LinkedIn post from today’s commits and save it as a draft.',
+        reply: 'Saved as a draft on your LinkedIn page. It’s on your Tadween calendar to review.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled this week?', 'Schedule the launch post for Monday'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools. Sign-in stores a token; the key method saves the key itself in Grok Build’s configuration.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you run', 'grok mcp add, then start grok and sign in on first use', 'grok mcp add with an Authorization header, then grok mcp doctor tadween'],
+          ['Where the secret lives', 'OAuth tokens are stored in ~/.grok/mcp_credentials.json', 'The key is saved in ~/.grok/config.toml when the command runs'],
+          ['How to switch it off', 'Revoke Grok Build under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'Servers go in ~/.grok/config.toml by default. Add --scope project to write .grok/config.toml in the current folder instead.',
+      },
+      prompts: [
+        { tag: 'From commits', nets: ['linkedin'], title: 'Turn today’s commits into a post', text: 'Write a LinkedIn post from today’s commits and save it as a draft.', lang: 'en' },
+        { tag: 'Release note', nets: ['linkedin-page', 'threads'], title: 'Post a release note', text: 'Write a release note post from the last tag and schedule it on our LinkedIn page and Threads for Monday at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page'], title: 'See what is scheduled', text: 'What is scheduled on our LinkedIn page this week?', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست لينكدإن قصير عن اللي خلصناه النهارده واحفظه مسودة.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Grok Build, Cursor or Claude Code?',
+        sub: 'Grok Build has a terminal and a desktop app, the Agents Window, which is the former Cursor. This page is for the terminal.',
+        items: [
+          { name: 'Grok Build', body: 'xAI’s coding agent, run in the terminal as the grok command. One grok mcp add command adds Tadween, with sign-in or an API key.', href: 'self' },
+          { name: 'Cursor', body: 'The desktop app, which Grok Build’s docs call the Agents Window. It reads ~/.cursor/mcp.json, and its page has those steps.', href: 'cursor' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'You sign in to Grok Build itself with a SpaceXSI account, or with an XAI_API_KEY for CI.',
+        'The terminal also loads servers from ~/.claude.json, .cursor/mcp.json and .mcp.json, so a Tadween server set up for Claude Code or Cursor may appear without being added again. grok inspect shows where each came from.',
+        'OAuth tokens are stored in ~/.grok/mcp_credentials.json.',
+        'Enterprise admins can restrict which MCP servers run, with an MCP allowlist.',
+      ],
+      trouble: [
+        'You need to sign in again: type /mcps, select tadween and press i to authenticate.',
+        'With a key: run grok mcp doctor tadween to check the configuration and the connection, and check that the key wasn’t rotated.',
+        'Grok Build sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Grok Build?',
+          content: 'Run grok mcp add --transport http tadween {api}/mcp-oauth-dynamic in a terminal, then start grok in your project. A browser sign-in opens on first use; sign in to Tadween and approve access.',
+        },
+        {
+          title: 'Is Grok Build the same as Cursor?',
+          content: 'Grok Build’s docs cover two surfaces. The terminal, run as the grok command, is the one on this page. The desktop app, the Agents Window, is the former Cursor and uses ~/.cursor/mcp.json; the Cursor page has its steps.',
+        },
+        {
+          title: 'Where does my API key end up?',
+          content: 'Grok Build’s own examples put the header in double quotes, so your shell replaces ${TADWEEN_API_KEY} with the key when the command runs, and the key itself is saved in ~/.grok/config.toml. Keep that file private, or use sign-in, which needs no key.',
+        },
+        {
+          title: 'I already added Tadween to Claude Code or Cursor. Do I add it again?',
+          content: 'Maybe not. Grok Build’s terminal also loads servers from ~/.claude.json, .cursor/mcp.json and .mcp.json. Run grok inspect to see where each server came from.',
+        },
+      ],
+    },
+    perplexity: {
+      title: 'Perplexity MCP connector: schedule social posts | Tadween',
+      description: 'Add Tadween to Perplexity as a custom MCP connector from Plugins, sign in, then research a topic and schedule the post. It works in Perplexity Computer too.',
+      h1: 'Schedule social posts with Perplexity',
+      bullets: ['A custom remote MCP connector, added from Plugins', 'Sign in with Tadween: no Client ID and no API key', 'One connector for Perplexity and Perplexity Computer'],
+      blurb: 'Custom MCP connector from Plugins, sign in',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A custom remote MCP connector',
+          steps: [
+            'Open Plugins in the sidebar.',
+            'Open Add custom → Add MCP connector, then select Remote in the dialog. In the Mac app it is Add custom → Connector → Add MCP connector.',
+            'Enter a Name, for example Tadween, and the MCP server URL above.',
+            'Under Advanced, set Authentication to OAuth and Transport to Streamable HTTP. Leave Network access on Public.',
+            'Select the acknowledgement checkbox, then select Add.',
+            'Select the connector card to start the authentication flow, then sign in to Tadween and approve access. Tadween supports dynamic client registration, so no Client ID or Client Secret is needed.',
+            'To use it, select + in the search bar and choose Use a plugin, or mention it with @ in your prompt.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween from Plugins in Perplexity',
+        body: 'In Plugins, add a remote MCP connector with this address, OAuth and Streamable HTTP. Then select its card and sign in to Tadween.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Summarise this week’s news on fintech rules in Egypt into a LinkedIn post for Rakeeza and schedule it for Thursday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Rakeeza on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Thursday at 10:00, with the three sources listed at the end of the post.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'Three changes to fintech rules this week…', when: 'Thu 10:00' }],
+      },
+      ask: {
+        prompt: 'Turn your last answer into a LinkedIn post for our page and schedule it for tomorrow at 9:00.',
+        reply: 'Done. It’s scheduled on your LinkedIn page for 09:00 tomorrow, with the sources at the end.',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'What’s on my calendar next week?', 'Save it as a draft instead'],
+      compare: {
+        title: 'Who can add Tadween in Perplexity?',
+        sub: 'Perplexity’s help center says who can add a custom connector. It is less exact about plans.',
+        head: ['Account', 'Custom connectors', 'Who adds Tadween'],
+        rows: [
+          ['Your own account', 'Perplexity says some custom MCP servers are limited to Pro, Max or Enterprise, and doesn’t say which', 'You, from Plugins → Add custom'],
+          ['A member of an Enterprise organization', 'Off by default', 'You, once an administrator turns on Allow members to add custom connectors'],
+          ['A whole Enterprise organization', 'Yes. New ones start turned off', 'An administrator, under Organization settings → Connectors → Custom connector'],
+        ],
+        note: 'From Perplexity’s help center, linked above. Plans change, so check it for the current list.',
+      },
+      prompts: [
+        { tag: 'Research, then post', nets: ['linkedin'], title: 'Research a topic into a post', text: 'Research what changed in fintech rules in Egypt this week and draft a LinkedIn post for my profile, with the sources.', lang: 'en' },
+        { tag: 'From an answer', nets: ['linkedin-page', 'facebook'], title: 'Turn an answer into posts', text: 'Turn your last answer into a post for our LinkedIn page and our Facebook page, and schedule both for tomorrow at 9:00.', lang: 'en' },
+        { tag: 'Weekly digest', nets: ['linkedin-page'], title: 'Draft a weekly digest', text: 'Find this week’s five biggest stories in our industry and save a digest post as a draft for Sunday.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'ابحث عن أخبار السوق الأسبوع ده واكتب منها بوست لينكدإن بالعربي.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Perplexity, ChatGPT or Claude?',
+        sub: 'This page is for Perplexity, and for Perplexity Computer, which shares its Plugins page.',
+        items: [
+          { name: 'Perplexity', body: 'Perplexity’s AI answer engine and its Perplexity Computer agent, on web, desktop and mobile. They share one Plugins page: add Tadween there as a custom remote connector and sign in.', href: 'self' },
+          { name: 'ChatGPT', body: 'OpenAI’s chat assistant. Add Tadween there as a custom MCP server from Plugins in ChatGPT on the web, and sign in.', href: 'chatgpt' },
+          { name: 'Claude', body: 'The chat assistant on claude.ai and Claude Desktop. Add Tadween there as a custom connector and ask in the chat.', href: 'claude' },
+        ],
+      },
+      notes: [
+        'A connector you connect is connected for your account everywhere, including in Perplexity Computer.',
+        'Perplexity says some custom MCP servers are limited to Pro, Max or Enterprise, but doesn’t say which plans include them.',
+        'In an Enterprise organization, members can add their own connectors only after an administrator turns on Allow members to add custom connectors, which is off by default.',
+        'The form’s API Key option doesn’t document how the key is sent, and the form has no field for custom headers. Use OAuth.',
+      ],
+      trouble: [
+        'You can’t add a custom connector: your plan may not include custom MCP servers, or your Enterprise administrator hasn’t allowed members to add them.',
+        'The connector won’t connect: check that the address ends in /mcp-oauth-dynamic, that Authentication is OAuth and that Transport is Streamable HTTP.',
+        'Perplexity doesn’t use Tadween: select + in the search bar and choose Use a plugin, or mention the connector with @.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Perplexity?',
+          content: 'Open Plugins, then Add custom → Add MCP connector, and select Remote. Enter a name and {api}/mcp-oauth-dynamic, set Authentication to OAuth and Transport to Streamable HTTP under Advanced, select the acknowledgement checkbox and Add. Then select the connector card and sign in to Tadween.',
+        },
+        {
+          title: 'Does it work in Perplexity Computer?',
+          content: 'Yes. Connectors are on the Plugins page in Perplexity Computer, and a connector you connect is connected for your account everywhere, including there.',
+        },
+        {
+          title: 'Do I need an API key or a Client ID?',
+          content: 'No. Choose OAuth. Tadween supports dynamic client registration, so Perplexity needs no Client ID or Client Secret. The form has an API Key option too, but Perplexity doesn’t document how that key is sent, so this page doesn’t use it.',
+        },
+        {
+          title: 'Which Perplexity plan do I need?',
+          content: 'Perplexity’s help center says some connectors and custom MCP servers are limited to Pro, Max or Enterprise, and doesn’t say which. Check the help center, linked above, for your plan.',
+        },
+      ],
+    },
     claude: {
       title: 'Claude MCP connector: schedule social posts | Tadween',
       description: 'Add Tadween to Claude as a custom connector on the web or desktop, sign in, and ask Claude to write and schedule social posts. Steps and example prompts.',

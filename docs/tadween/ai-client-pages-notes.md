@@ -10,6 +10,8 @@ The owner chose to list every AI tool, with a page each in English and Arabic. A
 
 **Stage 1 (built):** the data for all 24, the menu, footer and home page links, the status page template, and six pages: `/chatgpt`, `/claude`, `/cursor`, `/claude-code` (documented), `/openai-dots` (vague) and `/cue` (none). The other 18 are in `MORE_AI_CLIENTS`: they link to `/ai-agent#clients`, and their URLs redirect there (308) until their copy is written.
 
+**Stage 2 (built, 2026-12-11):** the other 18 pages, in English and Arabic, so all 24 tools have a page and `MORE_AI_CLIENTS` is empty. Documented: `/codex`, `/claude-cowork`, `/vscode`, `/grok-build`, `/perplexity` (also covers Perplexity Computer; `/perplexity-computer` redirects there), `/gemini`, `/grok-bot`, `/kimi-code`, `/deepseek-harness`, `/openclaw`, `/hermes-agent`, `/paperclip`, `/rakazo`. Vague (status pages): `/claude-duet`, `/nanoclaw`, `/muse`, `/manus` and `/n8n`; Manus and n8n show their documented public REST API route (`{publicApi}`, filled from `DOCS_PUBLIC_API_URL`). Facts are from the 2026-12-10 research only; claims the December docs no longer back were dropped from the restored October copy.
+
 **Changes since 2026-10-10**
 - **ChatGPT:** no Developer mode any more. A custom MCP server is added from Plugins (plus button → Add custom MCP server → OAuth → Create as a plugin). OpenAI's help center names Business and Enterprise/Edu, on the web, and says nothing about Free, Go, Plus or Pro; the old "beta" and "Pro is read-only" lines are gone.
 - **Claude:** nine documented steps (Sign-in method → OAuth → Automatic registration (DCR)); custom connectors now also take an API key (Send as → Authorization: Bearer); the Ultra plan is listed.
@@ -17,7 +19,7 @@ The owner chose to list every AI tool, with a page each in English and Arabic. A
 - **Claude Code:** unchanged (`claude mcp add --transport http`, `/mcp` → Authenticate, `--header` for a key); `claude mcp login <name>` is now documented as the sign-in from the shell.
 - **n8n:** still only an "SSE Endpoint" in the MCP Client Tool docs, so the home page card now shows the documented route: Schedule Trigger → HTTP Request → `POST /public/v1/posts`.
 - **Home page "Also works with":** derived from the documented tier. Windsurf (renamed) and Gemini CLI (closed to individuals) are no longer named.
-- **Grok Bot, Gemini (the app), Kimi Code, OpenClaw, DeepSeek Harness:** now documented by their vendors; pages come in stage 2.
+- **Grok Bot, Gemini (the app), Kimi Code, OpenClaw, DeepSeek Harness:** now documented by their vendors; each has a page (stage 2).
 - **Muse:** vague by a judgement call (Meta documents custom connectors built in chat, but never names MCP); it could be `none`.
 - **Logos:** Simple Icons 16.40.0 (CC0), coloured with the brand's hex like the existing ones: `claude-code`, `kimi`, `deepseek`, `perplexity`. Simple Icons has no VS Code or OpenAI mark at that version, so VS Code uses the existing Octicons Copilot mark and OpenAI tools the existing ChatGPT mark; tools without an openly licensed mark show their initial.
 

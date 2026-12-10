@@ -370,7 +370,7 @@ export const en: Dict = {
     },
     faqTitle: 'Questions',
     faq: [
-      { title: 'Which AI tools can I connect?', content: 'Any client that can add a remote MCP server over HTTP. ChatGPT, Claude and Cursor have a step-by-step page each, and Claude Cowork, Perplexity, Claude Code, Codex, VS Code and Grok Build work too. Chat assistants sign in with OAuth; the coding tools can sign in or use an API key.' },
+      { title: 'Which AI tools can I connect?', content: 'Any client that can add a remote MCP server over HTTP. Every tool in the AI agent menu has its own page: step-by-step where its maker documents how to add your own MCP server, and a plain status where it doesn’t yet. Chat assistants sign in with OAuth; most coding tools and agents can sign in or use an API key.' },
       { title: 'Where do I find my API key?', content: 'In Tadween, open Settings, then API & MCP. You can copy the key and see the settings for each client there.' },
       { title: 'Will the agent post without asking me?', content: 'It does what you ask, and it asks before it schedules anything. You can always open the post on the calendar, edit it or delete it.' },
       { title: 'Can it delete posts?', content: 'Yes, when you ask it to: it finds the post and deletes it from your calendar. If it’s already published, it stays live on the network. It can’t rewrite the text of a post that is already scheduled; you do that in the calendar.' },

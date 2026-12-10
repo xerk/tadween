@@ -25,6 +25,8 @@ const RETIRED: { source: string; destination: string }[] = [
   ...FEATURE_SLUGS.map((slug) => ({ source: `${PATHS.features}/${slug}`, destination: featurePath(slug) })),
   ...OTHER_CHANNELS.map((c) => ({ source: channelPath(c.slug), destination: `${PATHS.channels}#${c.slug}` })),
   ...MORE_AI_CLIENTS.map((c) => ({ source: clientPath(c.slug), destination: `${PATHS.agent}#clients` })),
+  // Perplexity Computer shares Perplexity's connectors, so its page is Perplexity's.
+  { source: '/perplexity-computer', destination: clientPath('perplexity') },
 ];
 
 /** Every retired URL in both languages, as 308s. */

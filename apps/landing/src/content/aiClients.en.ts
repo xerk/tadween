@@ -68,7 +68,7 @@ export const aiClientsEn: AiClientsDict = {
     costBody: 'Connecting {name} costs nothing extra. The MCP connection comes with every Tadween plan, Free included, and paid plans start with seven days free. Images and videos the agent makes use your plan’s AI credits.',
     costLink: 'Compare plans',
     securityTitle: 'Keeping your workspace safe',
-    securityBody: 'With sign-in, {name} opens a Tadween window and nothing connects until you approve it; no password is shared. A key, where a client takes one, goes in a header or an environment variable, never in a URL. Revoke an app under Settings, Approved apps, or rotate your key under Settings, API & MCP.',
+    securityBody: 'Where {name} signs in, it opens a Tadween window and nothing connects until you approve it; no password is shared. A key, where a client takes one, goes in a header or an environment variable, never in a URL. Revoke an app under Settings, Approved apps, or rotate your key under Settings, API & MCP.',
     troubleTitle: 'If it doesn’t connect',
     faqTitle: '{name} and Tadween: your questions',
     relatedTitle: 'More AI tools for Tadween',
@@ -192,7 +192,7 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'All three are OpenAI products. This page is for ChatGPT, the chat assistant.',
         items: [
           { name: 'ChatGPT', body: 'OpenAI’s chat assistant on chatgpt.com. Add Tadween as a custom MCP server from Plugins, sign in, and ask in the chat.', href: 'self' },
-          { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and your editor. It connects to Tadween as a remote MCP server, with sign-in or an API key.', href: 'agent' },
+          { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and your editor. It connects to Tadween as a remote MCP server, with sign-in or an API key.', href: 'codex' },
           { name: 'OpenAI dots', body: 'OpenAI’s always-on agent inside ChatGPT. A dot uses the plugins on your account, but OpenAI doesn’t say whether a custom MCP plugin counts.', href: 'openai-dots' },
         ],
       },
@@ -836,7 +836,7 @@ export const aiClientsEn: AiClientsDict = {
         items: [
           { name: 'Claude', body: 'The chat assistant on claude.ai and Claude Desktop. Add Tadween as a custom connector and ask in the chat. No terminal and no key.', href: 'self' },
           { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
-          { name: 'Cowork', body: 'Claude’s workspace for multi-step tasks, on the web, desktop and mobile. Once you add Tadween in Claude, the same connector is available in Cowork.', href: 'agent' },
+          { name: 'Cowork', body: 'Claude’s workspace for multi-step tasks, on the web, desktop and mobile. Once you add Tadween in Claude, the same connector is available in Cowork.', href: 'claude-cowork' },
         ],
       },
       notes: [
@@ -1044,7 +1044,7 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'Grok Bot and Grok Build are both from xAI. This page is for Grok Bot, the always-on agent.',
         items: [
           { name: 'Grok Bot', body: 'xAI’s always-on agent that works on its own cloud computer. You reach it from a desktop app, mobile, Slack, Microsoft Teams or X, and add Tadween as a custom connector.', href: 'self' },
-          { name: 'Grok Build', body: 'xAI’s coding agent, run in the terminal as the grok command; its desktop app is the former Cursor. It connects to Tadween as a remote MCP server.', href: 'agent' },
+          { name: 'Grok Build', body: 'xAI’s coding agent, run in the terminal as the grok command; its desktop app is the former Cursor. It connects to Tadween as a remote MCP server.', href: 'grok-build' },
           { name: 'OpenAI dots', body: 'OpenAI’s always-on agent inside ChatGPT. OpenAI doesn’t say whether a dot can use a custom MCP plugin, so its page says where things stand.', href: 'openai-dots' },
         ],
       },
@@ -1884,7 +1884,7 @@ export const aiClientsEn: AiClientsDict = {
         items: [
           { name: 'Cursor', body: 'An AI code editor. Add Tadween to mcp.json and ask its agent from the editor, with sign-in or an API key.', href: 'self' },
           { name: 'Claude Code', body: 'Anthropic’s agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
-          { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and editor. It connects as a remote MCP server, with sign-in or a key.', href: 'agent' },
+          { name: 'Codex', body: 'OpenAI’s coding agent for the terminal and editor. It connects as a remote MCP server, with sign-in or a key.', href: 'codex' },
         ],
       },
       notes: [

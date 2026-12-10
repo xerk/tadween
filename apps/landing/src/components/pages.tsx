@@ -249,6 +249,7 @@ function Code({ t, label, code }: { t: Dict; label: string; code: string }) {
     the in-app agent, what it can do, connectors to come and questions. */
 export function AgentPage({ t }: { t: Dict }) {
   const a = t.agentPage;
+  const alsoWorks = MORE_AI_CLIENTS.filter((c) => c.tier === 'documented');
   const crumbs = trail(t, { name: t.nav.features, href: localePath(t.lang, PATHS.features) }, { name: a.eyebrow, href: localePath(t.lang, PATHS.agent) });
   return (
     <Shell t={t} path={PATHS.agent} jsonLd={[faqPage(a.faq), trailLd(crumbs)]}>
@@ -286,21 +287,22 @@ export function AgentPage({ t }: { t: Dict }) {
         <div className="pz-container">
           <SectionHead id="works-title" title={a.works.title} sub={a.works.sub} />
           <ClientsGrid t={t} />
-          <div className="pz-also" data-reveal>
-            <h3 className="t-h3">{a.works.also}</h3>
-            <p lang="en" dir="ltr">
-              {MORE_AI_CLIENTS.filter((c) => c.tier === 'documented')
-                .map((c) => c.name)
-                .join(' · ')}
-            </p>
-            <p className="t-body">
-              {a.works.alsoNote}{' '}
-              <a className="pz-more-link" href="#connect">
-                {a.works.alsoLink}
-                <Icon name="arrow-right" className="pz-flip-rtl" />
-              </a>
-            </p>
-          </div>
+          {/* Documented tools listed before their page exists; empty once every tool has one. */}
+          {alsoWorks.length ? (
+            <div className="pz-also" data-reveal>
+              <h3 className="t-h3">{a.works.also}</h3>
+              <p lang="en" dir="ltr">
+                {alsoWorks.map((c) => c.name).join(' · ')}
+              </p>
+              <p className="t-body">
+                {a.works.alsoNote}{' '}
+                <a className="pz-more-link" href="#connect">
+                  {a.works.alsoLink}
+                  <Icon name="arrow-right" className="pz-flip-rtl" />
+                </a>
+              </p>
+            </div>
+          ) : null}
           {/* Named apart from the tools that work: their vendors document no way to add Tadween. */}
           <div className="pz-also" data-reveal>
             <h3 className="t-h3">{a.works.unclear}</h3>

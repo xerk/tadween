@@ -64,7 +64,7 @@ export const aiClientsAr: AiClientsDict = {
     costBody: 'ربط {name} لا يكلّف شيئًا إضافيًا. اتصال MCP متاح في كل خطط تدوين، ومنها الخطة المجانية، والخطط المدفوعة تبدأ بسبعة أيام مجانًا. الصور والفيديوهات التي يصنعها الوكيل تستهلك أرصدة الذكاء الاصطناعي في خطتك.',
     costLink: 'قارن الخطط',
     securityTitle: 'حماية مساحة عملك',
-    securityBody: 'عند تسجيل الدخول يفتح {name} نافذة تدوين، ولا يتم الاتصال حتى توافق، ولا تُشارك أي كلمة مرور. والمفتاح، حين تقبله الأداة، يوضع في ترويسة أو متغيّر بيئة، لا في رابط أبدًا. ألغِ أي تطبيق من الإعدادات، التطبيقات المعتمدة، أو جدّد مفتاحك من الإعدادات، API وMCP.',
+    securityBody: 'حين يدعم {name} تسجيل الدخول، يفتح نافذة تدوين، ولا يتم الاتصال حتى توافق، ولا تُشارك أي كلمة مرور. والمفتاح، حين تقبله الأداة، يوضع في ترويسة أو متغيّر بيئة، لا في رابط أبدًا. ألغِ أي تطبيق من الإعدادات، التطبيقات المعتمدة، أو جدّد مفتاحك من الإعدادات، API وMCP.',
     troubleTitle: 'إذا لم يعمل الربط',
     faqTitle: '{name} وتدوين: أسئلتك',
     relatedTitle: 'أدوات ذكاء اصطناعي أخرى لتدوين',
@@ -188,7 +188,7 @@ export const aiClientsAr: AiClientsDict = {
         sub: 'الثلاثة من OpenAI. هذه الصفحة عن ChatGPT، مساعد المحادثة.',
         items: [
           { name: 'ChatGPT', body: 'مساعد المحادثة من OpenAI على chatgpt.com. أضف تدوين كخادم MCP مخصّص من Plugins، وسجّل الدخول، واطلب في المحادثة.', href: 'self' },
-          { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل بتدوين كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح برمجي.', href: 'agent' },
+          { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل بتدوين كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح برمجي.', href: 'codex' },
           { name: 'OpenAI dots', body: 'وكيل OpenAI الدائم العمل داخل ChatGPT. يستخدم الـdot الإضافات المثبّتة في حسابك، لكن OpenAI لا تذكر هل تشمل إضافات MCP المخصّصة.', href: 'openai-dots' },
         ],
       },
@@ -832,7 +832,7 @@ export const aiClientsAr: AiClientsDict = {
         items: [
           { name: 'Claude', body: 'مساعد المحادثة على claude.ai وClaude Desktop. أضف تدوين كموصِّل مخصّص واطلب في المحادثة. بلا طرفية ولا مفتاح.', href: 'self' },
           { name: 'Claude Code', body: 'وكيل البرمجة من Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
-          { name: 'Cowork', body: 'مساحة Claude لإنجاز المهام المتعددة الخطوات، على الويب وسطح المكتب والجوال. بعد إضافة تدوين في Claude يصبح الموصِّل نفسه متاحًا في Cowork.', href: 'agent' },
+          { name: 'Cowork', body: 'مساحة Claude لإنجاز المهام المتعددة الخطوات، على الويب وسطح المكتب والجوال. بعد إضافة تدوين في Claude يصبح الموصِّل نفسه متاحًا في Cowork.', href: 'claude-cowork' },
         ],
       },
       notes: [
@@ -1041,7 +1041,7 @@ export const aiClientsAr: AiClientsDict = {
         sub: 'Grok Bot وGrok Build كلاهما من xAI. هذه الصفحة عن Grok Bot، الوكيل الدائم العمل.',
         items: [
           { name: 'Grok Bot', body: 'وكيل xAI الدائم العمل، ويعمل على حاسوب سحابي خاص به. تصل إليه من تطبيق سطح المكتب أو الجوال أو Slack أو Microsoft Teams أو X، وتضيف إليه تدوين كموصِّل مخصّص.', href: 'self' },
-          { name: 'Grok Build', body: 'وكيل البرمجة من xAI، ويعمل في الطرفية بالأمر grok، وتطبيقه لسطح المكتب هو Cursor سابقًا. يتصل بتدوين كخادم MCP بعيد.', href: 'agent' },
+          { name: 'Grok Build', body: 'وكيل البرمجة من xAI، ويعمل في الطرفية بالأمر grok، وتطبيقه لسطح المكتب هو Cursor سابقًا. يتصل بتدوين كخادم MCP بعيد.', href: 'grok-build' },
           { name: 'OpenAI dots', body: 'وكيل OpenAI الدائم العمل داخل ChatGPT. لا تذكر OpenAI هل يستطيع الـdot استخدام إضافة MCP مخصّصة، ولذلك تعرض صفحته أين وصلت الأمور.', href: 'openai-dots' },
         ],
       },
@@ -1881,7 +1881,7 @@ export const aiClientsAr: AiClientsDict = {
         items: [
           { name: 'Cursor', body: 'محرر كود بالذكاء الاصطناعي. أضف تدوين إلى mcp.json واطلب من وكيله داخل المحرر، بتسجيل الدخول أو بمفتاح برمجي.', href: 'self' },
           { name: 'Claude Code', body: 'وكيل Anthropic في الطرفية. أمر claude mcp add واحد يضيف تدوين، ثم تسجّل الدخول من ‎/mcp.', href: 'claude-code' },
-          { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح.', href: 'agent' },
+          { name: 'Codex', body: 'وكيل البرمجة من OpenAI في الطرفية والمحرر. يتصل كخادم MCP بعيد، بتسجيل الدخول أو بمفتاح.', href: 'codex' },
         ],
       },
       notes: [

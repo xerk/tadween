@@ -3,7 +3,7 @@ import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlo
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
-import { DOCS_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
+import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
 import { article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
@@ -221,7 +221,8 @@ export function FeaturesPage({ t }: { t: Dict }) {
   );
 }
 
-const withApi = (s: string) => s.replaceAll('{api}', DOCS_API_URL);
+/** Fills the MCP base ({api}) and the public REST API's base ({publicApi}), which can differ. */
+const withApi = (s: string) => s.replaceAll('{api}', DOCS_API_URL).replaceAll('{publicApi}', DOCS_PUBLIC_API_URL);
 
 /** A code window with the API base filled in and a copy button. Code is always left to right. */
 function Code({ t, label, code }: { t: Dict; label: string; code: string }) {
@@ -935,7 +936,7 @@ function AiClientStatusPage({ t, facts }: { t: Dict; facts: AiClientFacts }) {
               <h3 className="t-h3">{fill(s.quotesTitle)}</h3>
               <ul lang="en" dir="ltr">
                 {facts.docs.map((d) => (
-                  <li key={d.url}>
+                  <li key={d.quote}>
                     <blockquote cite={d.url}>“{d.quote}”</blockquote>
                     <a href={d.url} rel="noopener nofollow" target="_blank">
                       {d.label}

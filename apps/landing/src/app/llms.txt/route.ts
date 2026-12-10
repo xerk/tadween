@@ -1,6 +1,7 @@
 import { ar } from '@/content/ar';
 import { arabicSchedulerEn } from '@/content/arabicScheduler.en';
 import { guidesAr } from '@/content/guides.ar';
+import { guidesEn } from '@/content/guides.en';
 import { en } from '@/content/en';
 import type { Dict } from '@/content/types';
 import { AI_CLIENTS } from '@/lib/aiClients';
@@ -44,6 +45,7 @@ export function GET() {
     '## Compare',
     '',
     ...COMPETITORS.map((c) => link(name(en.compare.items[c.slug].title), url(en, comparePath(c.slug)), en.compare.items[c.slug].description)),
+    ...guidesIn('en').map((g) => link(name(guidesEn.items[g.slug].title), url(en, guidePath(g.slug)), guidesEn.items[g.slug].description)),
     '',
     '## Connect an AI tool',
     '',

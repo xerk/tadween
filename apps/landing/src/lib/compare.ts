@@ -273,6 +273,43 @@ export const COMPETITORS: CompetitorFacts[] = [
       { name: 'Pro', perPlanMonthly: 99, users: -1, monthlyTotals: {} },
     ],
   },
+  // Sendible prices whole plans sized by workspaces ("Every Workspace adds 6 social profiles":
+  // Core 6, Plus 18, Premium 42), with "Unlimited users on all plans" on its pricing page (older
+  // help articles describe a base number of users; the copy follows the pricing page). Dashboard
+  // languages: pricing page FAQ; Arabic removed in February 2025 (help center Releases). API and
+  // MCP connector "in the works" (pricing FAQ).
+  {
+    slug: 'sendible',
+    name: 'Sendible',
+    logo: '/logos/sendible.png',
+    source: { url: 'https://www.sendible.com/pricing', checked: '2026-12-11' },
+    trialDays: 14,
+    free: null,
+    discountAbove: null,
+    plans: [
+      { name: 'Core', perPlanMonthly: 35, users: -1, monthlyTotals: { 5: 35 } },
+      { name: 'Plus', perPlanMonthly: 99, users: -1, monthlyTotals: { 15: 99 } },
+      { name: 'Premium', perPlanMonthly: 199, users: -1, monthlyTotals: { 40: 199 } },
+    ],
+  },
+  // Vista Social prices whole plans with set profiles and users (Professional 15 and 2, Advanced
+  // 30 and 3, Scale 70 and 4). Professional and Advanced can't add users, and Scale adds them
+  // through support at no published price, so a team of 5 and 40 channels for any team show a
+  // dash. Interface languages (Arabic, right to left): help center; MCP on all plans: help center.
+  {
+    slug: 'vista-social',
+    name: 'Vista Social',
+    logo: '/logos/vista-social.png',
+    source: { url: 'https://vistasocial.com/pricing/', checked: '2026-12-11' },
+    trialDays: 14,
+    free: null,
+    discountAbove: null,
+    plans: [
+      { name: 'Professional', perPlanMonthly: 99, users: 2, monthlyTotals: { 5: 99 } },
+      { name: 'Advanced', perPlanMonthly: 199, users: 3, monthlyTotals: { 15: 199 } },
+      { name: 'Scale', perPlanMonthly: 449, users: 4, monthlyTotals: { 40: 449 } },
+    ],
+  },
 ];
 
 export const competitorBySlug = (slug: string) => COMPETITORS.find((c) => c.slug === slug);

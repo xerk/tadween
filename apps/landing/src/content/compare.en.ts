@@ -1005,5 +1005,165 @@ export const compareEn: CompareDict = {
         { title: 'Does Tadween have a free plan?', content: '{ourFreeAnswer}' },
       ],
     },
+    sendible: {
+      title: 'Sendible alternative with Arabic support: Tadween vs Sendible',
+      description: 'Sendible sizes plans by workspaces of social profiles, Tadween has one price per plan. Prices at 5, 15 and 40 channels, Arabic writing, AI and MCP, and when Sendible is the better pick.',
+      h1: 'Tadween vs Sendible',
+      intro: 'Both schedule posts across your networks, both price whole plans, and both write posts with AI. The differences are what each plan includes, what each offers in Arabic, and how each works with AI assistants today.',
+      blurb: 'Plans by workspace against flat plans, Arabic writing and AI assistants.',
+      glance: { free: 'No', arabic: 'No; removed in 2025', mcp: 'Not yet; in the works', approvals: 'Plus and up' },
+      chooseThem: {
+        title: 'Choose Sendible if',
+        items: [
+          'You need approval workflows for a team or clients: Sendible’s Plus plan and up have them, with custom workflows on Premium and up, and Tadween has none yet.',
+          'You want a longer trial: Sendible’s is {trial} days with no card, Tadween’s is 7.',
+          'You want the app under your own brand: Sendible sells white label on its Elite and Enterprise plans.',
+        ],
+      },
+      chooseUs: {
+        title: 'Choose Tadween if',
+        items: [
+          'You write in Arabic: Sendible’s dashboard languages don’t include Arabic, and its release notes say Arabic was removed in February 2025, while Tadween runs fully in Arabic and writes right to left.',
+          'You want Claude or ChatGPT to schedule for you today: Sendible says its API and MCP connector are in the works, while Tadween’s MCP server is on every plan.',
+          'You want to start for free: Sendible’s pricing page lists no free plan, and Tadween’s needs no card.',
+        ],
+      },
+      compare: {
+        title: 'Side by side',
+        sub: 'What each one offers, from Tadween’s product and Sendible’s pricing page, product pages and help center.',
+        head: ['', 'Tadween', 'Sendible'],
+        rows: [
+          ['How you pay', 'One price per plan, for the channels and people it includes', 'One price per plan, sized by workspaces of 6 social profiles, from ${entryPlan} a month; users are unlimited'],
+          ['Free plan', '{ourFree}', 'None listed'],
+          ['Free trial', '7 days', '{trial} days, no card needed'],
+          ['Arabic and right-to-left writing', 'Right-to-left editing and previews, and a full Arabic interface', 'No Arabic dashboard; its release notes say Arabic was removed in February 2025; right-to-left writing isn’t mentioned'],
+          ['AI in the app', 'An AI agent that writes and schedules posts', 'AI Assist writes and edits captions, text only, with no usage limit on every plan'],
+          ['AI tools you connect', 'An MCP server for Claude, ChatGPT, Cursor and other MCP clients, on every plan', 'Not yet: its API and MCP connector are in the works'],
+          ['Approval workflows', 'Not yet', 'On Plus and up; custom workflows on Premium and up'],
+        ],
+        note: 'A row says only what each product states. Sendible’s side comes from its pricing page, product pages and help center on the date below.',
+      },
+      pricing: {
+        title: 'What you pay at 5, 15 and 40 channels',
+        sub: 'Billed monthly on both sides, in US dollars. Sendible’s plans are sized by workspaces, each adding 6 social profiles, and every plan has unlimited users: Core holds 6 profiles, Plus 18 and Premium 42.',
+        sizes: ['5 channels, just you', '15 channels, a team of 5', '40 channels, any size of team'],
+        note: 'Sendible’s figures are Core at 5 channels, Plus at 15, and Premium, ${teamPlan} a month, at 40. Its help center describes a set number of users per plan, while its pricing page says users are unlimited; the figures follow the pricing page.',
+      },
+      sections: [
+        {
+          title: 'Plans by workspace',
+          body: [
+            'Sendible’s plans have one price each and are sized by workspaces: each adds 6 social profiles, and any plan can add workspaces. Its pricing page says every plan has unlimited users.',
+            'A Tadween plan has one price for the channels and people it includes; the table above shows which plan each size needs.',
+          ],
+        },
+        {
+          title: 'Writing in Arabic and other right-to-left languages',
+          body: [
+            'Sendible’s pricing page lists English, Portuguese, Swedish, Chinese, German, Spanish, French, Dutch, Czech, Japanese and Italian for its dashboard, and its release notes say Arabic and other translations were removed in February 2025. Its pages don’t mention writing right to left.',
+            'Tadween runs fully in Arabic. When you type Arabic or another right-to-left language, the editor and the previews switch to right to left on their own, and the previews show the post the way each network will publish it.',
+          ],
+        },
+        {
+          title: 'AI tools',
+          body: [
+            'Sendible’s AI Assist writes and edits captions and ideas, with no usage limit on every plan; it works with text only. Its pricing page says an API and MCP connector are in the works, and that it connects to Zapier, Canva and Google Drive in the meantime.',
+            'Tadween has its own agent inside the app, which writes and schedules posts in your language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients use to list your channels and schedule posts, on every plan.',
+          ],
+        },
+        {
+          title: 'Moving from Sendible',
+          body: [
+            'There’s no importer for Sendible. Connect each network to Tadween with its own sign-in, then schedule your upcoming posts again, or paste them into a chat with the AI agent and ask it to schedule them.',
+          ],
+        },
+      ],
+      faq: [
+        { title: 'Is Tadween cheaper than Sendible?', content: 'At the sizes in the table above, yes. Sendible Core is ${entryPlan} a month for 6 social profiles, billed monthly, and Premium is ${teamPlan} for 42. Each Tadween plan has one price for the channels and people it includes.' },
+        { title: 'Does Sendible support Arabic?', content: 'Its dashboard isn’t available in Arabic: its release notes say the Arabic translation was removed in February 2025. We haven’t tested Sendible’s editor with Arabic for this page.' },
+        { title: 'Can Claude or ChatGPT work with Sendible?', content: 'Not yet: Sendible’s pricing page says its API and MCP connector are in the works. Tadween’s MCP server lets Claude, ChatGPT and Cursor schedule posts, on every plan.' },
+        { title: 'Does Tadween have a free plan?', content: '{ourFreeAnswer}' },
+      ],
+    },
+    'vista-social': {
+      title: 'Vista Social alternative: Tadween vs Vista Social',
+      description: 'Vista Social sells plans with set profiles and users, Tadween one price per plan. Prices at 5, 15 and 40 channels, Arabic, AI and MCP, approvals, and when Vista Social is the better pick.',
+      h1: 'Tadween vs Vista Social',
+      intro: 'Both run in Arabic from right to left, both write posts with AI, and both let Claude and ChatGPT work with them through an MCP server. The differences are what each plan includes and costs, how many people each plan seats, and whether you can start for free.',
+      blurb: 'Plans with set profiles and users against flat plans, both in Arabic, with AI and MCP.',
+      glance: { free: 'No', arabic: 'Yes, right to left', mcp: 'Yes, on every plan', approvals: 'Every plan; multi-step on Advanced' },
+      chooseThem: {
+        title: 'Choose Vista Social if',
+        items: [
+          'You need approval workflows: every Vista Social plan has single-step approvals, Advanced and up have multi-step ones, and Tadween has none yet.',
+          'You want a longer trial: Vista Social’s is {trial} days with no card, Tadween’s is 7.',
+          'You want listening, employee advocacy or ads in the same tool: Vista Social offers them as add-ons or on its higher plans.',
+        ],
+      },
+      chooseUs: {
+        title: 'Choose Tadween if',
+        items: [
+          'You want to pay less: Vista Social Professional is ${entryPlan} a month for 15 profiles and 2 users, billed monthly; the table below shows Tadween at each size.',
+          'Your team is 5 or more: Vista Social’s plans seat 2, 3 or 4 users, and more users need its custom Enterprise plan or its support team.',
+          'You want to start for free: Vista Social’s pricing page lists no free plan, and Tadween’s needs no card.',
+        ],
+      },
+      compare: {
+        title: 'Side by side',
+        sub: 'What each one offers, from Tadween’s product and Vista Social’s pricing page, product pages and help center.',
+        head: ['', 'Tadween', 'Vista Social'],
+        rows: [
+          ['How you pay', 'One price per plan, for the channels and people it includes', 'One price per plan with set profiles and users: from ${entryPlan} a month for 15 profiles and 2 users, up to Scale for 70 and 4'],
+          ['Free plan', '{ourFree}', 'None listed'],
+          ['Free trial', '7 days', '{trial} days, no card needed'],
+          ['Arabic and right-to-left writing', 'Right-to-left editing and previews, and a full Arabic interface', 'An Arabic interface laid out right to left, and right-to-left posts; its mobile app is in English'],
+          ['AI in the app', 'An AI agent that writes and schedules posts', 'Ask Vista, an AI assistant that schedules, publishes, reports and engages, with monthly AI credits; agents on Advanced and up'],
+          ['AI tools you connect', 'An MCP server for Claude, ChatGPT, Cursor and other MCP clients, on every plan', 'An MCP server for Claude, ChatGPT, Cursor, Copilot and others, on every plan; it drafts, schedules and edits posts'],
+          ['Approval workflows', 'Not yet', 'Single-step on every plan; multi-step on Advanced and up'],
+        ],
+        note: 'A row says only what each product states. Vista Social’s side comes from its pricing page, product pages and help center on the date below.',
+      },
+      pricing: {
+        title: 'What you pay at 5, 15 and 40 channels',
+        sub: 'Billed monthly on both sides, in US dollars. Vista Social’s plans include set profiles and users: Professional 15 and 2, Advanced 30 and 3, Scale 70 and 4. More users on Scale come through its support team, at a price its pages don’t state.',
+        sizes: ['5 channels, just you', '15 channels, a team of 5', '40 channels, any size of team'],
+        note: 'No Vista Social plan seats a team of 5 at a published price, so the table shows dashes at 15 and 40 channels; Scale, ${teamPlan} a month, holds 70 profiles and 4 users. Each X profile is an extra add-on.',
+      },
+      sections: [
+        {
+          title: 'Two schedulers that run in Arabic',
+          body: [
+            'Vista Social’s help center lists Arabic among its interface languages, lays the interface out right to left, and lets you write posts right to left. Its mobile app is in English only.',
+            'Tadween runs fully in Arabic too: when you type Arabic or another right-to-left language, the editor and the previews switch to right to left on their own, and the previews show the post the way each network will publish it.',
+          ],
+        },
+        {
+          title: 'Plans, profiles and users',
+          body: [
+            'Vista Social’s plans have one price each, with set profiles and users: 15 and 2 on Professional, 30 and 3 on Advanced, 70 and 4 on Scale. Professional and Advanced can’t add more, so you move up a plan; a larger team goes through its support team or the custom Enterprise plan.',
+            'A Tadween plan has one price for the channels and people it includes; the table above shows which plan each size needs.',
+          ],
+        },
+        {
+          title: 'AI tools',
+          body: [
+            'Vista Social’s Ask Vista assistant schedules, publishes, reports and engages, with monthly AI credits, and its MCP server, on every plan, lets Claude, ChatGPT and other tools draft, schedule and edit posts. Agents come with Advanced and up.',
+            'Tadween has its own agent inside the app, which writes and schedules posts in your language, and an MCP server that Claude, ChatGPT, Cursor and other MCP clients use to list your channels and schedule posts, on every plan.',
+          ],
+        },
+        {
+          title: 'Moving from Vista Social',
+          body: [
+            'There’s no importer for Vista Social. Connect each network to Tadween with its own sign-in, then schedule your upcoming posts again, or paste them into a chat with the AI agent and ask it to schedule them.',
+          ],
+        },
+      ],
+      faq: [
+        { title: 'Is Tadween cheaper than Vista Social?', content: 'At the sizes in the table above, yes. Vista Social Professional is ${entryPlan} a month for 15 profiles and 2 users, billed monthly, and Scale is ${teamPlan} for 70 profiles and 4 users. Each Tadween plan has one price for the channels and people it includes.' },
+        { title: 'Does Vista Social support Arabic?', content: 'Yes: its help center lists Arabic among its interface languages, with a right-to-left layout and right-to-left posts. Its mobile app is in English only.' },
+        { title: 'Can Claude or ChatGPT post through Vista Social?', content: 'Yes. Vista Social’s MCP server, on every plan, lets Claude, ChatGPT and other tools draft, schedule and edit posts; it needs a paid Claude or ChatGPT account. Tadween’s MCP server lets Claude, ChatGPT and Cursor schedule posts, on every plan.' },
+        { title: 'Does Tadween have a free plan?', content: '{ourFreeAnswer}' },
+      ],
+    },
   },
 };

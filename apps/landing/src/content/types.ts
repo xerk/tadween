@@ -323,7 +323,9 @@ export interface AiClientsDict {
     eyebrow: string;
     start: string;
     standLink: string;
+    /** The small print under the hero buttons, then the link to the agent page's list of tools. */
     smallPrint: string;
+    smallPrintLink: string;
     /** The tier, as a chip on the status card. */
     tiers: Record<Exclude<ClientTier, 'documented'>, string>;
     standTitle: string;
@@ -336,9 +338,8 @@ export interface AiClientsDict {
     todayTitle: string;
     /** Above the steps of a route the vendor documents. */
     methodTitle: string;
-    /** The card that links to the closest client with documented steps. */
+    /** Above the card that links to the closest client with documented steps ("{name}"). */
     siblingTitle: string;
-    siblingLink: string;
     /** The card with Tadween's MCP address, for any tool that documents adding one. */
     addressTitle: string;
     addressBody: string;

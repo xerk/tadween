@@ -892,7 +892,7 @@ function AiClientStatusPage({ t, facts }: { t: Dict; facts: AiClientFacts }) {
                 <TrialButtons t={t} primary={s.start} secondaryHref="#status" secondary={s.standLink} />
               </div>
               <p className="pz-aismall" data-hero-in="rise">
-                {fill(s.smallPrint)} <a href={`${agentPath}#clients`}>{p.smallPrintLink}</a>.
+                {fill(s.smallPrint)} <a href={`${agentPath}#clients`}>{s.smallPrintLink}</a>.
               </p>
             </div>
             <div className="pz-aihero-art" data-hero-in>
@@ -957,15 +957,11 @@ function AiClientStatusPage({ t, facts }: { t: Dict; facts: AiClientFacts }) {
             {facts.methods.map((m) => (
               <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={s.methodTitle} />
             ))}
-            <div className="pz-pair pz-status-next" data-stagger>
+            <div className={cx('pz-status-next', sibling && 'pz-pair')} data-stagger>
               {sibling ? (
                 <div className="pz-panel">
-                  <h3 className="t-h3">{s.siblingTitle}</h3>
+                  <h3 className="t-h3">{fillAll(s.siblingTitle, { name: sibling.name })}</h3>
                   <ClientCard t={t} c={sibling} />
-                  <a className="pz-more-link" href={localePath(t.lang, clientPath(sibling.slug))}>
-                    {fillAll(s.siblingLink, { name: sibling.name })}
-                    <Icon name="arrow-right" className="pz-flip-rtl" />
-                  </a>
                 </div>
               ) : null}
               <div className="pz-panel">

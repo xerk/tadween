@@ -278,7 +278,7 @@ export const en: Dict = {
       alsoNote: 'Connect them with the steps below, or copy the settings for your workspace from Settings, API & MCP in Tadween.',
       alsoLink: 'How to connect',
       unclear: 'Not documented by their vendors',
-      unclearNote: 'These tools’ own documentation gives no exact steps for adding your own MCP server, or lists only apps from its own catalog, so Tadween doesn’t say they connect. The ones with a link have a page on what their vendor documents today.',
+      unclearNote: 'These tools’ own documentation gives no exact steps for adding your own MCP server, or lists only apps from its own catalog, so Tadween doesn’t say they connect. The ones with a link have a page on what their vendor documents today. n8n and Manus can still call Tadween’s public API.',
     },
     connect: {
       title: 'Connect your AI tool in a minute',

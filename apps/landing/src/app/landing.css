@@ -585,7 +585,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
 /* ── Power grid (home) ───────────────────────────────── */
 /* A card per way to schedule from outside the app: the tool's mark, "Via <tool>" and its
-   window. --brand is the tool's own colour (WORKS_WITH), the text colour when it has none
+   window. --brand is the tool's own colour (lib/aiClients.ts), the text colour when it has none
    and Tadween's on its own card. It only ever shows as a soft tint behind the window and on
    the mark, stronger in the dark theme so it still reads; text stays on the theme's colours. */
 .pz-power { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
@@ -652,11 +652,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-flow-node strong + span { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
 .pz-flow-node .pz-tile-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in oklab, var(--brand) 13%, var(--card)); color: var(--brand); }
 .pz-flow-wire { flex: 1 1 40px; min-width: 20px; max-width: 80px; height: 2px; margin-top: 27px; background: color-mix(in oklab, var(--foreground) 26%, var(--card)); }
-.pz-flow-agent { display: grid; flex: none; }
-.pz-flow-subs { display: flex; gap: 12px; padding-inline: 14px; }
-.pz-flow-node.is-sub { position: relative; height: 48px; margin-top: 24px; border-radius: 24px; }
-.pz-flow-node.is-sub .pz-tile-ic { width: 30px; height: 30px; border-radius: 50%; }
-.pz-flow-node.is-sub::before { content: ''; position: absolute; bottom: 100%; left: 50%; height: 24px; border-left: 2px dashed color-mix(in oklab, var(--foreground) 26%, var(--card)); }
 .pz-flow-node.is-tool { border-color: color-mix(in oklab, var(--primary) 50%, var(--card)); }
 .pz-flow-node.is-tool .pz-tile-ic { background: var(--primary-soft); color: var(--primary); }
 .pz-flow > .pz-chat-tool { justify-self: start; background: var(--card); box-shadow: var(--win-shadow); }
@@ -683,9 +678,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   /* the workflow runs top to bottom */
   .pz-flow-canvas { flex-direction: column; align-items: center; padding: 20px 10px; }
   .pz-flow-wire { flex: none; width: 2px; min-width: 0; height: 22px; margin: 0; }
-  .pz-flow-subs { gap: 8px; padding-inline: 0; }
-  .pz-flow-node.is-sub { padding: 0 12px 0 8px; }
-  .pz-flow-node.is-sub .pz-tile-ic { width: 26px; height: 26px; }
 }
 
 /* ── AI client pages ─────────────────────────────────── */
@@ -1364,9 +1356,10 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 }
 .pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
 .pz-nav-menu-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--primary); flex: none; }
-/* Channels: the same menu as a three-column grid of every network, with a link to the overview */
+/* Channels and AI agent: the same menu as a three-column grid (every network, every AI tool), with a
+   link to the overview; it scrolls on a short screen */
 .pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
-.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; max-height: calc(100dvh - var(--nav-h) - 96px); overflow-y: auto; }
 .pz-nav-menu.is-mega img { flex: none; border-radius: 6px; }
 .pz-nav-menu.is-mega ul a { padding: 7px 10px; line-height: 18px; }
 .pz-nav-menu .pz-nav-mega-all { justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--primary); }
@@ -1379,7 +1372,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-tile-ic.is-logo img, .pz-aichip-ic.is-logo img { display: block; }
 /* an AI tool with no openly licensed mark shows its initial, dark on the same white tile */
 .pz-mark-initial { color: #1c1c1f; font-weight: 700; line-height: 1; }
-/* the AI agent menu lists every AI tool on those tiles, and scrolls on a short screen */
+/* the AI agent menu lists every AI tool on those tiles */
 .pz-nav-menu.is-mega .pz-nav-menu-ic img { border-radius: 0; }
-.pz-nav-menu.is-mega ul { max-height: calc(100dvh - var(--nav-h) - 96px); overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) { .pz-nav-menu, .pz-nav-dd .pz-nav-link svg { transition: none; } }

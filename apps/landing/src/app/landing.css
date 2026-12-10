@@ -1004,7 +1004,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-contact > * { display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
 .pz-foot-contact .pz-icon { flex: none; margin-top: 2px; }
 .pz-foot-contact a:hover { color: var(--primary); }
-.pz-foot-social { flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pz-foot-social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .pz-foot-social a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in oklab, var(--foreground) 7%, transparent); transition: background-color var(--duration-fast) ease; }
 @media (hover: hover) and (pointer: fine) { .pz-foot-social a:hover { background: color-mix(in oklab, var(--foreground) 12%, transparent); } }
 .pz-foot-social img { display: block; border-radius: 6px; }

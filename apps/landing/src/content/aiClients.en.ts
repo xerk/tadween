@@ -342,6 +342,419 @@ export const aiClientsEn: AiClientsDict = {
         },
       ],
     },
+    gemini: {
+      title: 'Gemini MCP: schedule social posts from Gemini | Tadween',
+      description: 'Add Tadween to the Gemini app as a custom app, sign in, and ask Gemini to write and schedule social posts. For personal Google Accounts in the US, in English.',
+      h1: 'Schedule social posts with Gemini',
+      bullets: ['A custom app, added under Connected Apps in the Gemini web app', 'Draft, check and schedule social posts by asking', 'For now: in the US, 18 or over, a personal Google Account, in English, with History on'],
+      blurb: 'Custom app in the Gemini web app, US only for now',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A custom app in the Gemini web app',
+          steps: [
+            'On your computer, go to gemini.google.com.',
+            'At the bottom, click Settings, then Connected Apps. If you don’t find Connected Apps, first click Personal Intelligence, then Connected Apps.',
+            'Under Custom apps, use the Add a custom app link to get started field, or click Add a custom app if you’ve already connected one.',
+            'Enter the MCP server URL above. Tadween supports Dynamic Client Registration, so you don’t need to open Advanced features or enter credentials.',
+            'Click Next and follow the on-screen instructions to sign in to Tadween and approve access.',
+            'In a chat, type @ and select the Tadween app to make sure Gemini uses it.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Paste one address into Gemini',
+        body: 'In the Gemini web app, open Settings, then Connected Apps, and add a custom app with this address. Click Next, then sign in to Tadween.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write an Instagram post for Sahel Bakery about our weekend brunch menu and schedule it for Friday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Sahel Bakery on Instagram' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled, once you confirmed it. It goes out on Sahel Bakery on Friday at 10:00.',
+        posts: [{ net: 'instagram', name: 'Sahel Bakery', text: 'Weekend brunch is back: shakshuka, fresh simit…', when: 'Fri 10:00' }],
+      },
+      ask: {
+        prompt: 'What is going out on our Facebook page this week?',
+        reply: 'Two posts: Tuesday at 09:00 and Thursday at 18:30. Want me to draft one for Saturday?',
+        nets: ['facebook'],
+      },
+      alsoTry: ['List my Tadween channels', 'Save a draft for Thursday', 'Turn this note into a post'],
+      compare: {
+        title: 'Who can add Tadween to Gemini today?',
+        sub: 'Google’s help page lists what custom apps in Gemini need. Tadween is a custom app, so all of it applies.',
+        head: ['Requirement', 'Google’s help page says', 'What that means'],
+        rows: [
+          ['Country and age', 'You must be 18 or over and in the US', 'Elsewhere, Gemini doesn’t offer custom apps yet'],
+          ['Google Account', 'A personal account; not a work or school account for now', 'Add Tadween from a personal account'],
+          ['Language and History', 'English only for now, and History must be on', 'Custom apps are unavailable while History is off'],
+          ['Where you add it', 'Only in the Gemini web app', 'Once connected, Tadween also works in the Gemini mobile app'],
+          ['Sign-in', 'Dynamic Client Registration, or OAuth credentials you enter yourself', 'Gemini registers itself with Tadween; there is no API-key option'],
+        ],
+        note: 'From Google’s help page, linked above. Google marks these limits “for now”, so check it for the current list.',
+      },
+      prompts: [
+        { tag: 'Plan a week', nets: ['facebook', 'instagram'], title: 'Plan your social week', text: 'Plan three posts for next week from these notes, on Facebook and Instagram, and schedule them Monday, Wednesday and Friday at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['instagram', 'youtube'], title: 'See what is scheduled', text: 'What is scheduled on Instagram and YouTube this week?', lang: 'en' },
+        { tag: 'Draft first', nets: ['linkedin-page'], title: 'Save a draft to review', text: 'Save a draft for our LinkedIn page about the new branch for Thursday. Don’t schedule it yet.', lang: 'en' },
+        { tag: 'An Arabic post', nets: ['facebook'], title: 'Ask for a post in Arabic', text: 'Write a Facebook post in Egyptian Arabic about our Ramadan opening hours and save it as a draft.', lang: 'en' },
+      ],
+      versus: {
+        title: 'Gemini, ChatGPT or Claude?',
+        sub: 'Three chat assistants that can add Tadween as a remote MCP server. This page is for Gemini, Google’s assistant.',
+        items: [
+          { name: 'Gemini', body: 'Google’s chat assistant on gemini.google.com and in the Gemini mobile app. Add Tadween as a custom app on the web, then type @ to use it. In the US only for now.', href: 'self' },
+          { name: 'ChatGPT', body: 'OpenAI’s chat assistant. Add Tadween as a custom MCP server from Plugins; OpenAI documents it for Business, Enterprise and Edu.', href: 'chatgpt' },
+          { name: 'Claude', body: 'Anthropic’s chat assistant. Add Tadween as a custom connector on the web or desktop, with sign-in or an API key.', href: 'claude' },
+        ],
+      },
+      notes: [
+        'Google offers custom apps in Gemini only if you are 18 or over and in the US, with a personal Google Account, in English. Work and school accounts can’t use them for now.',
+        'History must be on. Custom apps are unavailable when it’s off.',
+        'You can connect a custom app only in the Gemini web app. Once connected, it also works in the Gemini mobile app.',
+        'Gemini asks you to confirm before any write action, such as scheduling a post.',
+      ],
+      trouble: [
+        'There is no Connected Apps: click Personal Intelligence first. Custom apps need a personal Google Account, in the US, in English, with History on.',
+        'Gemini doesn’t use Tadween: type @ in the chat and select the Tadween app.',
+        'The sign-in doesn’t start: check that the address ends in /mcp-oauth-dynamic and leave Advanced features closed. Gemini can’t send an API key.',
+        'Gemini sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Gemini?',
+          content: 'On your computer, go to gemini.google.com, click Settings, then Connected Apps. Under Custom apps, add a custom app with the address {api}/mcp-oauth-dynamic, click Next, and sign in to Tadween to approve access. In a chat, type @ and select the Tadween app.',
+        },
+        {
+          title: 'Who can use custom apps in Gemini?',
+          content: 'Google’s help page says you must be 18 or over and in the US, with a personal Google Account, and that custom apps are English only for now. Work and school accounts can’t use them yet, and History must be on.',
+        },
+        {
+          title: 'Do I need an API key for Gemini?',
+          content: 'No. Google’s help page offers two ways to sign in, Dynamic Client Registration or OAuth credentials you enter yourself, and no custom header, so Gemini can’t send a Tadween API key. Tadween supports Dynamic Client Registration, so you only sign in and approve.',
+        },
+        {
+          title: 'Does it work in the Gemini mobile app?',
+          content: 'You add Tadween in the Gemini web app. Once it is connected, it also works in the Gemini mobile app.',
+        },
+        {
+          title: 'Is this page about Gemini CLI?',
+          content: 'No. It is about the Gemini app. Google’s notice for Gemini Code Assist for individuals says those accounts can no longer use the Login with Google option to access Gemini CLI, so this page gives no steps for it.',
+        },
+      ],
+    },
+    'grok-bot': {
+      title: 'Grok Bot MCP: schedule social posts with Grok Bot | Tadween',
+      description: 'Add Tadween to Grok Bot as a custom connector in the desktop app, sign in or send an API key in a header, and ask your Bot to write and schedule social posts.',
+      h1: 'Schedule social posts with Grok Bot',
+      bullets: ['A custom connector, added from Connect apps in the Grok Bot desktop app', 'Sign in with Tadween, or send an API key in a header', 'Grok Bot comes with Premium, Super and Ultra on The X Subscription, not Plus'],
+      blurb: 'Custom connector in the desktop app',
+      methods: {
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'A custom connector in the desktop app',
+          steps: [
+            'In the Grok Bot desktop app, open Connect apps from the sidebar and choose Add a custom connector at the bottom.',
+            'Enter a Name, such as Tadween, and pick the Type Remote HTTPS.',
+            'Enter the address above as the Server URL. Leave the OAuth Client ID empty: Tadween supports Dynamic Client Registration.',
+            'Choose Add plugin to save it.',
+            'When Grok Bot asks you to Authorize or Authenticate, finish the Tadween sign-in in your browser. If the app shows Needs auth, open it and choose Authenticate.',
+            'Confirm Tadween appears under Installed. In a chat, type @ to attach it to a task.',
+          ],
+        },
+        key: {
+          label: 'API key',
+          how: 'The same connector, with your key in a header',
+          steps: [
+            'In the Grok Bot desktop app, open Connect apps and choose Add a custom connector at the bottom.',
+            'Enter a Name, pick the Type Remote HTTPS, and enter this address as the Server URL:',
+            'Under HTTP headers, add an Authorization header whose value is Bearer followed by your Tadween API key (Settings, API & MCP):',
+            'Choose Add plugin to save it.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween as a custom connector',
+        body: 'In the Grok Bot desktop app, open Connect apps and choose Add a custom connector. Pick Remote HTTPS, paste this address as the Server URL, then sign in to Tadween when Grok Bot asks.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write this week’s product digest as a LinkedIn post for the Rakeeza page and schedule it for Monday at 9:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Rakeeza on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Monday at 09:00 on the Rakeeza page. It opens with this week’s three updates.',
+        posts: [{ net: 'linkedin-page', name: 'Rakeeza', text: 'This week at Rakeeza: three updates…', when: 'Mon 09:00' }],
+      },
+      ask: {
+        prompt: 'Save a Threads draft about Thursday’s webinar. Don’t schedule it yet.',
+        reply: 'Saved as a draft for Thursday on Threads. It’s on your Tadween calendar to review.',
+        nets: ['threads'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled next week?', 'Post the digest to Facebook too'],
+      compare: {
+        title: 'Sign in or API key: which should I use?',
+        sub: 'Both reach the same Tadween tools, from the same Add a custom connector form. Sign-in leaves no key to store.',
+        head: ['Method', 'Sign in (OAuth)', 'API key'],
+        rows: [
+          ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
+          ['What you fill in', 'A Name, the Type Remote HTTPS and the Server URL; the OAuth Client ID stays empty', 'A Name, the Type Remote HTTPS, the Server URL and an Authorization header under HTTP headers'],
+          ['Where the secret lives', 'There is no key: you approve Grok Bot in a Tadween window', 'In the connector’s HTTP headers'],
+          ['How to switch it off', 'Revoke Grok Bot under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
+        ],
+        note: 'A connected app is account-wide: every Bot you run can use it. On a team, the team’s connector policy decides whether the server is allowed.',
+      },
+      prompts: [
+        { tag: 'Weekly digest', nets: ['linkedin-page'], title: 'Post the week’s digest', text: 'Write this week’s product digest as a LinkedIn post for our company page and schedule it for Monday at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['facebook', 'instagram'], title: 'See what is going out', text: 'List everything scheduled on Facebook and Instagram next week, by day.', lang: 'en' },
+        { tag: 'Draft first', nets: ['threads'], title: 'Save a draft to review', text: 'Save a Threads draft about Thursday’s webinar. Don’t schedule it yet.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['facebook'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست فيسبوك عن ملخص الأسبوع وجدوله يوم الحد الساعة ١٠ الصبح.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Grok Bot, Grok Build or an OpenAI dot?',
+        sub: 'Grok Bot and Grok Build are both from xAI. This page is for Grok Bot, the always-on agent.',
+        items: [
+          { name: 'Grok Bot', body: 'xAI’s always-on agent that works on its own cloud computer. You reach it from a desktop app, mobile, Slack, Microsoft Teams or X, and add Tadween as a custom connector.', href: 'self' },
+          { name: 'Grok Build', body: 'xAI’s coding agent, run in the terminal as the grok command; its desktop app is the former Cursor. It connects to Tadween as a remote MCP server.', href: 'agent' },
+          { name: 'OpenAI dots', body: 'OpenAI’s always-on agent inside ChatGPT. OpenAI doesn’t say whether a dot can use a custom MCP plugin, so its page says where things stand.', href: 'openai-dots' },
+        ],
+      },
+      notes: [
+        'Grok Bot is included on The X Subscription’s Premium, Super and Ultra plans, not Plus. Legacy Grok Build paid plans, self-serve Teams and linked SuperGrok or X Premium+ subscriptions also give access.',
+        'The custom connector form is in the desktop app. A Bot can also add an MCP server by URL if you ask it in chat.',
+        'On a team, Grok Bot inherits the team’s connector policy. A blocked server shows Disabled by team admin, and Enterprise teams can use an MCP allowlist.',
+        'A connected app is account-wide: every Bot you run can use it.',
+      ],
+      trouble: [
+        'Tadween shows Needs auth: open it, choose Authenticate and finish the sign-in in your browser.',
+        'Tadween shows Disabled by team admin: your team’s connector policy blocks the server. Ask an admin to allow it.',
+        'With a key: the Authorization header’s value must be Bearer, a space, then the key, and the key must not have been rotated.',
+        'Grok Bot sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Grok Bot?',
+          content: 'In the Grok Bot desktop app, open Connect apps and choose Add a custom connector. Enter a Name, pick the Type Remote HTTPS, enter {api}/mcp-oauth-dynamic as the Server URL and choose Add plugin. Then finish the Tadween sign-in in your browser when Grok Bot asks.',
+        },
+        {
+          title: 'Which plans include Grok Bot?',
+          content: 'xAI’s docs say Grok Bot is included on The X Subscription’s Premium, Super and Ultra plans, and that the Plus plan doesn’t include it. Legacy Grok Build paid plans, self-serve Teams and linked SuperGrok or X Premium+ subscriptions also give access.',
+        },
+        {
+          title: 'Sign in or API key: which should I use?',
+          content: 'Sign in is simpler and there is no key to store. Grok Bot’s custom connectors also take custom HTTP headers, so you can use {api}/mcp with an Authorization header that carries your Tadween API key.',
+        },
+        {
+          title: 'Do I add Tadween to every Bot?',
+          content: 'No. A connected app is account-wide, so every Bot you run can use it. In a chat, type @ to attach Tadween to a task.',
+        },
+      ],
+    },
+    'kimi-code': {
+      title: 'Kimi Code MCP: schedule LinkedIn posts | Tadween',
+      description: 'Add Tadween to Kimi Code in ~/.kimi-code/mcp.json, with an API key read from your environment or a browser sign-in, and schedule posts about what you ship.',
+      h1: 'Schedule LinkedIn and social posts with Kimi Code',
+      bullets: ['One entry in ~/.kimi-code/mcp.json', 'An API key read from your environment, or a sign-in with /mcp-config login', 'Turn a changelog or a release into posts without leaving the terminal'],
+      blurb: 'One entry in mcp.json',
+      methods: {
+        key: {
+          label: 'API key',
+          how: 'A key read from your environment',
+          steps: [
+            'Create an API key in Tadween (Settings, API & MCP) and add the entry above to ~/.kimi-code/mcp.json. bearerTokenEnvVar names the environment variable that holds the key.',
+            'Set the variable in the shell you start Kimi Code from: export TADWEEN_API_KEY=<your-api-key>. Then run kimi to start a new session.',
+            'Run /mcp to check that tadween is connected.',
+          ],
+        },
+        oauth: {
+          label: 'Sign in (OAuth)',
+          how: 'With a browser sign-in instead',
+          steps: [
+            'Add Tadween to your user-level config, ~/.kimi-code/mcp.json, or run /mcp-config in Kimi Code to add it interactively. An entry with a url and no transport is an HTTP server:',
+            'Start a new Kimi Code session, then authorize in the browser:',
+            'Run /mcp to check that tadween is connected.',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween to mcp.json',
+        body: 'Add this to ~/.kimi-code/mcp.json, set TADWEEN_API_KEY in your shell and start a new Kimi Code session. Only the variable’s name is in the file, never the key.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Read CHANGELOG.md, write a LinkedIn post about v3.1 for the Daftar page and schedule it for Tuesday at 10:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Daftar on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Tuesday at 10:00 on the Daftar page. It covers the three biggest changes in 3.1.',
+        posts: [{ net: 'linkedin-page', name: 'Daftar', text: 'Daftar 3.1 is out: offline invoices…', when: 'Tue 10:00' }],
+      },
+      ask: {
+        prompt: 'Summarise what changed since the last tag as a Threads post and save it as a draft.',
+        reply: 'Saved as a draft on Threads. It’s on your Tadween calendar to review.',
+        nets: ['threads'],
+      },
+      alsoTry: ['List my Tadween channels', 'What is scheduled this week?', 'Turn the release notes into a post'],
+      compare: {
+        title: 'API key or sign-in: which should I use?',
+        sub: 'Both reach the same Tadween tools. Kimi Code’s documentation spells out the key entry in full, so this page leads with it.',
+        head: ['Method', 'API key', 'Sign in (OAuth)'],
+        rows: [
+          ['Address', '{api}/mcp', '{api}/mcp-oauth-dynamic'],
+          ['What goes in mcp.json', 'The address and bearerTokenEnvVar, the name of the variable that holds the key', 'The address only'],
+          ['How you authorize', 'Set TADWEEN_API_KEY in the shell you start Kimi Code from', 'Run /mcp-config login tadween and approve in the browser'],
+          ['How to switch it off', 'Rotate the key under Settings, API & MCP', 'Revoke Kimi Code under Settings, Approved apps'],
+        ],
+        note: 'Kimi Code’s documentation doesn’t say how it registers itself for OAuth, and Tadween’s sign-in address relies on dynamic client registration. If /mcp-config login doesn’t complete, use the key.',
+      },
+      prompts: [
+        { tag: 'Release note', nets: ['linkedin-page'], title: 'Turn a release into a post', text: 'Read CHANGELOG.md and write a LinkedIn post about the newest release for our company page. Schedule it for tomorrow at 9:00.', lang: 'en' },
+        { tag: 'Since the last tag', nets: ['threads'], title: 'Summarise what changed', text: 'Summarise what changed since the last tag as a Threads post and save it as a draft.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page', 'facebook'], title: 'See what is scheduled', text: 'What is scheduled on our LinkedIn page and on Facebook this week?', lang: 'en' },
+        { tag: 'In Arabic', nets: ['linkedin'], title: 'Write in Egyptian Arabic', text: 'اقرا CHANGELOG.md واكتب بوست لينكدإن بالعربي عن الإصدار الجديد واحفظه مسودة.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'Kimi Code, Claude Code or Cursor?',
+        sub: 'Three coding agents that can post to Tadween while you work. This page is for Kimi Code, from Moonshot AI.',
+        items: [
+          { name: 'Kimi Code', body: 'Moonshot AI’s terminal coding agent, Kimi Code CLI. Add Tadween to ~/.kimi-code/mcp.json, with a key read from your environment or a browser sign-in.', href: 'self' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, then you sign in from /mcp.', href: 'claude-code' },
+          { name: 'Cursor', body: 'An AI code editor. Add Tadween to mcp.json and ask its agent from the editor, with sign-in or an API key.', href: 'cursor' },
+        ],
+      },
+      notes: [
+        'Kimi Code needs a Kimi membership at Plus or above (the Go tier has no coding quota), or a Kimi Platform API key chosen at /login.',
+        'Instead of bearerTokenEnvVar, the entry can carry "headers": { "Authorization": "Bearer <your-api-key>" }, which writes the key in the file.',
+        'Editing mcp.json applies only to sessions started afterwards.',
+        'A project-level .kimi-code/mcp.json is enabled only in trusted workspaces.',
+      ],
+      trouble: [
+        'tadween isn’t listed under /mcp: mcp.json is read when a session starts, so start a new one.',
+        'With a key: TADWEEN_API_KEY must be set in the shell you start Kimi Code from, and the key must not have been rotated.',
+        'The browser sign-in doesn’t complete: use the key method. Kimi Code’s documentation doesn’t say how it registers itself for OAuth.',
+        'Kimi Code sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to Kimi Code?',
+          content: 'Add a tadween entry to ~/.kimi-code/mcp.json with the url {api}/mcp and bearerTokenEnvVar set to TADWEEN_API_KEY. Set that variable to your Tadween API key in the shell you start Kimi Code from, start a new session, and run /mcp to check that tadween is connected.',
+        },
+        {
+          title: 'Why does this page lead with the API key?',
+          content: 'Kimi Code’s documentation gives the key entry in full. It also documents an OAuth sign-in, /mcp-config login, but not how Kimi Code registers itself with the server. Tadween’s sign-in address is expected to work; it isn’t confirmed in Moonshot AI’s docs, so the key comes first.',
+        },
+        {
+          title: 'Can I keep the key out of mcp.json?',
+          content: 'Yes. With bearerTokenEnvVar the file holds only the variable’s name, and Kimi Code reads the key from your environment. With the browser sign-in there is no key at all.',
+        },
+        {
+          title: 'Does this work in the Kimi app?',
+          content: 'These steps are for Kimi Code. The Kimi app’s Plugin Builder, in Kimi Work, can turn an MCP server into a personal plugin from a chat prompt, but Moonshot AI documents no exact steps or credential format for it.',
+        },
+      ],
+    },
+    'deepseek-harness': {
+      title: 'DeepSeek Harness MCP: schedule social posts | Tadween',
+      description: 'Add Tadween to DeepSeek Harness (dsh) with one overlay file and an API key, then schedule social posts from a session. A developer preview, with a key only.',
+      h1: 'Schedule social posts with DeepSeek Harness',
+      bullets: ['One overlay file adds Tadween as a remote MCP server', 'A developer preview: DeepSeek warns that the config may change', 'API key only: there is no sign-in for a server you add yourself'],
+      blurb: 'One overlay file and an API key (developer preview)',
+      methods: {
+        key: {
+          label: 'API key',
+          how: 'An overlay file, with your key in the environment',
+          steps: [
+            'Create an API key in Tadween (Settings, API & MCP). Save the overlay above as tadween.cordis.yml. It inserts one MCP client entry for a remote Streamable HTTP server.',
+            'Put your key in the environment and start the DSH web UI with the overlay: export TADWEEN_API_KEY=<your-api-key>, then npx @deepseek-ai/dsh web --patch "$PWD/tadween.cordis.yml".',
+            'Wait for the mcp__tadween__… tools to appear, then use them in a session. To keep the server across runs, merge the insert patch into $DSH_HOME/cordis.patch.yml (every profile) or $DSH_HOME/profiles/<name>/cordis.patch.yml (one profile).',
+          ],
+        },
+      },
+      connect: {
+        title: 'Add Tadween with one overlay file',
+        body: 'Save this as tadween.cordis.yml, set TADWEEN_API_KEY in your shell and start the DSH web UI with --patch. The key is read from your environment, so it is never written in the file.',
+      },
+      demo: {
+        lang: 'en',
+        prompt: 'Write a LinkedIn post about our open-source release for the Mada Labs page and schedule it for Wednesday at 9:00.',
+        tools: [
+          { tool: 'integrationList', label: 'Found Mada Labs on LinkedIn' },
+          { tool: 'integrationSchedulePostTool', label: 'Scheduled 1 post' },
+        ],
+        reply: 'Scheduled for Wednesday at 09:00 on the Mada Labs page.',
+        posts: [{ net: 'linkedin-page', name: 'Mada Labs', text: 'Our tokenizer is now open source…', when: 'Wed 09:00' }],
+      },
+      ask: {
+        prompt: 'What is scheduled on our LinkedIn page this week?',
+        reply: 'One post: Wednesday at 09:00, about the open-source release. Want a draft for Friday too?',
+        nets: ['linkedin-page'],
+      },
+      alsoTry: ['List my Tadween channels', 'Save it as a draft instead', 'Schedule the same post on Threads'],
+      compare: {
+        title: 'Where does the overlay go?',
+        sub: 'DeepSeek Harness takes the same insert patch in three places. Try it for one run first, then keep it once it works.',
+        head: ['Scope', 'Where the patch goes', 'How long it lasts'],
+        rows: [
+          ['One run', 'tadween.cordis.yml, passed with --patch when you start dsh web', 'That launch only'],
+          ['Every profile', '$DSH_HOME/cordis.patch.yml', 'Across runs, for every profile'],
+          ['One profile', '$DSH_HOME/profiles/<name>/cordis.patch.yml', 'Across runs, for that profile'],
+        ],
+        note: 'These steps use the dsh web launcher from a terminal. DeepSeek’s docs don’t confirm whether the Desktop app reads the same home-level patch file.',
+      },
+      prompts: [
+        { tag: 'Release', nets: ['linkedin-page'], title: 'Announce a release', text: 'Write a LinkedIn post about our open-source release for the company page and schedule it for Wednesday at 9:00.', lang: 'en' },
+        { tag: 'Check the week', nets: ['linkedin-page', 'threads'], title: 'See what is scheduled', text: 'What is scheduled on our LinkedIn page and on Threads this week?', lang: 'en' },
+        { tag: 'Draft first', nets: ['facebook'], title: 'Save a draft to review', text: 'Save a Facebook draft about Saturday’s community meetup. Don’t schedule it yet.', lang: 'en' },
+        { tag: 'In Arabic', nets: ['threads'], title: 'Write in Egyptian Arabic', text: 'اكتب بوست على ثريدز عن الإصدار الجديد واحفظه مسودة ليوم الخميس.', lang: 'ar' },
+      ],
+      versus: {
+        title: 'DeepSeek Harness, Kimi Code or Claude Code?',
+        sub: 'Three tools you run yourself that take a remote MCP server from a file or a command. This page is for DeepSeek Harness.',
+        items: [
+          { name: 'DeepSeek Harness', body: 'DeepSeek’s open-source agent harness (dsh), a desktop and local web app in developer preview. Add Tadween with an overlay file and an API key. It is not the DeepSeek chat app.', href: 'self' },
+          { name: 'Kimi Code', body: 'Moonshot AI’s terminal coding agent. Add Tadween to ~/.kimi-code/mcp.json, with a key read from your environment or a browser sign-in.', href: 'kimi-code' },
+          { name: 'Claude Code', body: 'Anthropic’s coding agent in the terminal. One claude mcp add command adds Tadween, with sign-in or an API key.', href: 'claude-code' },
+        ],
+      },
+      notes: [
+        'DeepSeek Harness is a developer preview. DeepSeek warns of compatibility-breaking changes, so this config may change.',
+        'API key only. The harness offers OAuth sign-in only for servers that plugins register, or through an experimental Connectors tab that shipped profiles leave off. No browser screen authorizes a server you add yourself.',
+        'DSH itself needs a DeepSeek API key, entered under Settings → Models.',
+        'This is not the DeepSeek chat app (chat.deepseek.com and the mobile apps). We found no DeepSeek documentation for adding a custom MCP server to the chat app.',
+      ],
+      trouble: [
+        'No mcp__tadween__… tools appear: check that TADWEEN_API_KEY is set in the shell you ran npx from, and that --patch has the full path to tadween.cordis.yml.',
+        'The tools stop working: your key may have been rotated. Set the new key and start dsh web again.',
+        'The config is rejected: DeepSeek Harness is a developer preview, so check DeepSeek’s docs, linked above, for the current format.',
+        'DeepSeek Harness sees no channels: connect your social accounts in Tadween first, then ask it to list your channels.',
+      ],
+      faq: [
+        {
+          title: 'How do I connect Tadween to DeepSeek Harness?',
+          content: 'Save the overlay on this page as tadween.cordis.yml: it inserts an MCP client entry with the transport streamable-http, the url {api}/mcp and an Authorization header. Set TADWEEN_API_KEY to your Tadween API key, then start the web UI with npx @deepseek-ai/dsh web --patch and the path to the file.',
+        },
+        {
+          title: 'Can I sign in instead of using an API key?',
+          content: 'No. DeepSeek’s docs say no browser surface authorizes a server you add yourself: OAuth sign-in runs only for servers that plugins register, or through an experimental Connectors tab that shipped profiles leave off. So Tadween connects with an API key.',
+        },
+        {
+          title: 'Is DeepSeek Harness ready for daily use?',
+          content: 'DeepSeek calls it a developer preview that is iterating rapidly, and warns of compatibility-breaking changes. The overlay on this page follows DeepSeek’s docs as they read on the date at the foot of the page, and may need changes later.',
+        },
+        {
+          title: 'Does this work with the DeepSeek chat app?',
+          content: 'No. This page is for DeepSeek Harness, the open-source agent harness. We found no DeepSeek documentation for adding a custom MCP server to the chat app at chat.deepseek.com or to the mobile apps.',
+        },
+        {
+          title: 'How do I keep Tadween across runs?',
+          content: 'Merge the insert patch into $DSH_HOME/cordis.patch.yml to have it in every profile, or into $DSH_HOME/profiles/<name>/cordis.patch.yml for one profile.',
+        },
+      ],
+    },
     'claude-code': {
       title: 'Claude Code MCP: schedule LinkedIn posts | Tadween',
       description: 'Connect Tadween to Claude Code with one command, sign in or use an API key, and schedule LinkedIn posts from your terminal: changelogs, launches, release notes.',

@@ -1162,8 +1162,9 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
             <SectionHead id="compare-title" start title={copy.compare.title} sub={copy.compare.sub} />
             <CompareTable head={copy.compare.head} rows={copy.compare.rows.map(([label, ...cells]) => ({ label, cells: cells.map((c) => <CompareCell text={c} />) }))} />
             <p className="pz-fine pz-aifine">{copy.compare.note}</p>
+            {/* A second method that isn't the key (a client that leads with its key) takes its own line as the title */}
             {facts.methods.slice(1).map((m) => (
-              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={p.otherMethod} />
+              <MethodPanel key={m.auth} t={t} auth={m.auth} steps={m.steps} words={copy.methods[m.auth]!} title={m.auth === 'key' ? p.otherMethod : copy.methods[m.auth]!.how} />
             ))}
           </div>
         </section>

@@ -173,6 +173,146 @@ export const AI_CLIENTS: AiClientFacts[] = [
     related: ['chatgpt', 'claude-code', 'cursor'],
   },
   {
+    // The Gemini app (gemini.google.com), not Gemini CLI: Google's help page documents custom
+    // apps for it, in the US only for now (see the page's notes).
+    slug: 'gemini',
+    logo: '/logos/gemini.svg',
+    brand: '#8e75b2',
+    name: 'Gemini',
+    kind: 'assistant',
+    tier: 'documented',
+    methods: [{ auth: 'oauth', steps: [null, null, null, { label: 'MCP server URL', code: OAUTH_URL }, null, null] }],
+    docs: [
+      {
+        label: 'Gemini Apps Help: Connect & manage custom apps for Gemini Apps',
+        url: 'https://support.google.com/gemini/answer/17209137?hl=en',
+        quote: 'If the server doesn’t support Dynamic Client Registration, next to “Advanced features,” click Show more, then enter your credentials.',
+      },
+      {
+        label: 'Google Connected Apps Platform: MCP connected app integration standards',
+        url: 'https://developers.google.com/connected-apps/mcp/server-optimization',
+        quote: 'The Connected Apps Platform strictly supports the Streamable HTTP transport',
+      },
+      {
+        label: 'Gemini Code Assist: consumer accounts',
+        url: 'https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals?hl=en',
+        quote: 'you can no longer use the Login with Google option to access the IDE extensions or Gemini CLI.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['chatgpt', 'claude', 'grok-bot'],
+  },
+  {
+    slug: 'grok-bot',
+    name: 'Grok Bot',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      { auth: 'oauth', steps: [null, null, { label: 'Server URL', code: OAUTH_URL }, null, null, null] },
+      { auth: 'key', steps: [null, { label: 'Server URL', code: MCP_URL }, { label: 'HTTP header', code: `Authorization: Bearer ${KEY}` }, null] },
+    ],
+    docs: [
+      { label: 'Grok Bot docs: Use the computer and apps', url: 'https://docs.grok.com/grok-bot/computer-and-apps', quote: 'To add one yourself in the desktop app, choose Add a custom connector at the bottom of Connect apps.' },
+      { label: 'Grok Bot docs: MCP support', url: 'https://docs.grok.com/grok-bot/mcp', quote: 'Supports both pre-registered OAuth clients (Client ID / Client Secret) and Dynamic Client Registration (DCR).' },
+      { label: 'Grok Bot on The X Subscription', url: 'https://docs.grok.com/x-subscription/grok-bot', quote: 'The Plus plan doesn’t include Grok Bot.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['cursor', 'openai-dots', 'gemini'],
+  },
+  {
+    // Key first: Kimi Code's doc gives the bearer-key entry in full, and doesn't say how its
+    // OAuth sign-in registers a client.
+    slug: 'kimi-code',
+    logo: '/logos/kimi.svg',
+    name: 'Kimi Code',
+    kind: 'coding',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'key',
+        steps: [
+          { label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tadween: { url: MCP_URL, bearerTokenEnvVar: 'TADWEEN_API_KEY' } } }) },
+          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nkimi` },
+          null,
+        ],
+      },
+      { auth: 'oauth', steps: [{ label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tadween: { url: OAUTH_URL } } }) }, { label: 'Kimi Code', code: '/mcp-config login tadween' }, null] },
+    ],
+    docs: [
+      {
+        label: 'Kimi Code CLI docs: Model Context Protocol',
+        url: 'https://moonshotai.github.io/kimi-code/en/customization/mcp.html',
+        quote: 'Pass static credentials with headers or bearerTokenEnvVar. For OAuth, run /mcp-config login <server-name> to authorize in the browser.',
+      },
+      {
+        label: 'Kimi Code CLI docs: Model Context Protocol (kimi.com)',
+        url: 'https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html',
+        quote: 'Entries with command are stdio servers; entries with url and no transport are HTTP servers; SSE servers require transport: "sse".',
+      },
+      { label: 'Kimi help: Membership Benefits', url: 'https://www.kimi.com/en/help/kimi-code/benefits', quote: 'The Go tier has no coding quota; Plus and above can use Kimi Code.' },
+      {
+        label: 'Kimi help: How to Create a Personal Plugin',
+        url: 'https://www.kimi.ai/help/plugins-and-skills/create',
+        quote: 'only the information that can’t be inferred, like an MCP server URL or an icon, will be confirmed with you.',
+      },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['claude-code', 'cursor', 'deepseek-harness'],
+  },
+  {
+    // DeepSeek Harness (dsh), not the DeepSeek chat app. A developer preview, and key only: the
+    // harness has no browser sign-in for a server you add yourself.
+    slug: 'deepseek-harness',
+    logo: '/logos/deepseek.svg',
+    brand: '#5786fe',
+    name: 'DeepSeek Harness',
+    kind: 'agent',
+    tier: 'documented',
+    methods: [
+      {
+        auth: 'key',
+        steps: [
+          {
+            label: 'tadween.cordis.yml',
+            code: [
+              '- insert:',
+              '    - id: mcp-tadween',
+              "      name: '@deepseek-ai/dsh-mcp-client'",
+              '      config:',
+              '        serverName: tadween',
+              '        transport: streamable-http',
+              `        url: ${MCP_URL}`,
+              '        headers:',
+              "          Authorization: !!js '`Bearer ${process.env.TADWEEN_API_KEY}`'",
+            ].join('\n'),
+          },
+          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nnpx @deepseek-ai/dsh web --patch "$PWD/tadween.cordis.yml"` },
+          null,
+        ],
+      },
+    ],
+    docs: [
+      {
+        label: 'DeepSeek Harness docs: Connect a third-party memory MCP server',
+        url: 'https://deepseek-harness.github.io/deepseek-harness/en/guide/mcp-memory.html',
+        quote: 'For a remote server, use transport: streamable-http, url, and headers instead.',
+      },
+      {
+        label: 'DeepSeek Harness: @deepseek-ai/dsh-mcp-client README',
+        url: 'https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md',
+        quote: 'Choose stdio for a local program and Streamable HTTP for a service',
+      },
+      {
+        label: 'DeepSeek Harness: @deepseek-ai/dsh-mcp-manager README',
+        url: 'https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md',
+        quote: 'no browser surface authorizes any other server, because authorization runs only through Host callers.',
+      },
+      { label: 'DeepSeek Harness repository README', url: 'https://github.com/deepseek-ai/deepseek-harness', quote: 'DeepSeek Harness is in developer preview and iterating rapidly.' },
+    ],
+    checked: CLIENTS_CHECKED,
+    related: ['kimi-code', 'claude-code', 'cursor'],
+  },
+  {
     slug: 'claude-code',
     logo: '/logos/claude-code.svg',
     brand: '#d97757',
@@ -260,19 +400,15 @@ export const AI_CLIENTS: AiClientFacts[] = [
     redirect to /ai-agent#clients (lib/redirects.ts). To give one a page, move it to AI_CLIENTS
     with its methods and docs and add its copy in both languages; its redirect goes away. */
 export const MORE_AI_CLIENTS: AiClientListing[] = [
-  { slug: 'gemini', name: 'Gemini', logo: '/logos/gemini.svg', brand: '#8e75b2', kind: 'assistant', tier: 'documented' },
   { slug: 'perplexity', name: 'Perplexity', logo: '/logos/perplexity.svg', brand: '#1fb8cd', kind: 'assistant', tier: 'documented' },
   { slug: 'codex', name: 'Codex', logo: '/logos/chatgpt.svg', brand: '#10a37f', kind: 'coding', tier: 'documented' },
   // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
   { slug: 'vscode', name: 'GitHub Copilot in VS Code', logo: '/logos/github-copilot.svg', kind: 'coding', tier: 'documented' },
   { slug: 'grok-build', name: 'Grok Build', kind: 'coding', tier: 'documented' },
-  { slug: 'kimi-code', name: 'Kimi Code', logo: '/logos/kimi.svg', kind: 'coding', tier: 'documented' },
   { slug: 'claude-cowork', name: 'Claude Cowork', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'documented' },
-  { slug: 'grok-bot', name: 'Grok Bot', kind: 'agent', tier: 'documented' },
   { slug: 'openclaw', name: 'OpenClaw', kind: 'agent', tier: 'documented' },
   { slug: 'hermes-agent', name: 'Hermes Agent', kind: 'agent', tier: 'documented' },
   { slug: 'paperclip', name: 'Paperclip', kind: 'agent', tier: 'documented' },
-  { slug: 'deepseek-harness', name: 'DeepSeek Harness', logo: '/logos/deepseek.svg', brand: '#5786fe', kind: 'agent', tier: 'documented' },
   { slug: 'rakazo', name: 'Rakazo', kind: 'agent', tier: 'documented' },
   { slug: 'claude-duet', name: 'Claude Duet', logo: '/logos/claude.svg', brand: '#d97757', kind: 'agent', tier: 'vague' },
   { slug: 'nanoclaw', name: 'NanoClaw', kind: 'agent', tier: 'vague' },

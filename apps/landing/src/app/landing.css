@@ -1004,6 +1004,10 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-contact > * { display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
 .pz-foot-contact .pz-icon { flex: none; margin-top: 2px; }
 .pz-foot-contact a:hover { color: var(--primary); }
+.pz-foot-social { flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pz-foot-social a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in oklab, var(--foreground) 7%, transparent); transition: background-color var(--duration-fast) ease; }
+@media (hover: hover) and (pointer: fine) { .pz-foot-social a:hover { background: color-mix(in oklab, var(--foreground) 12%, transparent); } }
+.pz-foot-social img { display: block; border-radius: 6px; }
 .pz-foot-col { display: grid; gap: 10px; align-content: start; }
 .pz-foot-col > span { margin-bottom: 4px; color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
 .pz-foot-col a { color: var(--foreground); font-size: 14px; text-decoration: none; }
@@ -1011,7 +1015,14 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
 .pz-foot-legal a { color: inherit; }
 .pz-foot-legal:has(.pz-foot-badge) { align-items: center; }
-.pz-foot-badge { display: inline-flex; line-height: 0; }
+/* AI Agents Directory's badge, kept as they supply it (their image and link) but at 128x32.
+   Their image is a white card, so the dark theme flips its colours: invert, then turn the hue
+   back so the green check stays green. */
+.pz-foot-badge { display: inline-flex; line-height: 0; border-radius: 6px; opacity: 0.9; transition: opacity var(--duration-fast) ease; }
+.pz-foot-badge img { width: 128px; height: auto; }
+[data-theme='dark'] .pz-foot-badge img { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .pz-foot-badge img { filter: invert(1) hue-rotate(180deg); } }
+@media (hover: hover) and (pointer: fine) { .pz-foot-badge:hover { opacity: 1; } }
 
 /* The cookie banner (ConsentBanner): a bar floating at the foot of the page until the visitor
    answers. It sits above the support chat launcher (Crisp) so neither button is ever covered;

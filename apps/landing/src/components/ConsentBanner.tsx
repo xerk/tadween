@@ -215,6 +215,10 @@ export function ConsentBanner({ copy, privacyHref }: { copy: Dict['consent']; pr
     // The buttons go inert; the link that opened the banner takes the focus back
     if (opener.current?.isConnected && banner.current?.contains(document.activeElement)) opener.current.focus({ preventScroll: true });
     if (value === 'denied') {
+      // A refusal also drops the Meta ids the pixel may have set on the root domain
+      for (const name of ['_fbc', '_fbp']) {
+        document.cookie = [`${name}=`, 'Path=/', 'Max-Age=0', ...(onDomain ? [`Domain=${CONSENT_COOKIE_DOMAIN}`] : [])].join('; ');
+      }
       setPhase('declined');
       later(DECLINED_AT, close);
       return;

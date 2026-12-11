@@ -51,9 +51,9 @@ configured with (Resend or SMTP via nodemailer), stores media where `STORAGE_PRO
 (local disk or Cloudflare R2), and loads analytics or error tracking only when their env keys are
 set (`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_SENTRY_DSN`; Cloudflare Web Analytics is switched on in
 Cloudflare; Google Analytics is a tag in the GTM container). List what production actually uses in `NEXT_PUBLIC_LEGAL_ANALYTICS`. Advertising
-measurement (Google Ads and the TikTok pixel as tags in the GTM container behind `NEXT_PUBLIC_GTM_ID`,
-the Meta pixel and Conversions API through `NEXT_PUBLIC_FACEBOOK_PIXEL` and
-`FACEBOOK_PIXEL_ACCESS_TOKEN`) and Crisp support chat
+measurement (Google Ads, the TikTok pixel and the website's Meta pixel as tags in the GTM container
+behind `NEXT_PUBLIC_GTM_ID`, the app's Meta pixel and Conversions API through
+`NEXT_PUBLIC_FACEBOOK_PIXEL` and `FACEBOOK_PIXEL_ACCESS_TOKEN`) and Crisp support chat
 (`CRISP_WEBSITE_ID`) have their own fixed text in Privacy §6 and §7, so don't list them here; if
 an instance turns them off, edit that text in `apps/landing/src/content/legal.*.ts`. If the AI
 tools in the app call other vendors besides OpenAI on your instance (image or video generation),

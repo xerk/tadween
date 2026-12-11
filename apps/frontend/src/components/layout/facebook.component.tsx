@@ -32,6 +32,7 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 '/f.js');
 fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL}');
+fbq('track', 'PageView');
 `}
     </Script>
   );

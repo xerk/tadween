@@ -21,7 +21,7 @@ export const ComposerCounter: FC<{
 }> = ({ text, children }) => {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const { isGlobal, selectedIntegrations, internal, current, chars } =
+  const { isGlobal, selectedIntegrations, internal, current, chars, stripById } =
     useLaunchStore(
       useShallow((state) => ({
         isGlobal: state.current === 'global',
@@ -29,6 +29,8 @@ export const ComposerCounter: FC<{
         selectedIntegrations: state.selectedIntegrations,
         internal: state.internal,
         chars: state.chars,
+        // a channel's post settings can keep its links, like an X article
+        stripById: state.stripLinks,
       }))
     );
 
@@ -43,7 +45,11 @@ export const ComposerCounter: FC<{
     });
 
   const stripLinks = hasLinks(text)
-    ? rows.filter((p) => !p.own && p.integration.stripLinks)
+    ? rows.filter(
+        (p) =>
+          !p.own &&
+          (stripById[p.integration.id] ?? p.integration.stripLinks)
+      )
     : [];
 
   return (

@@ -2,7 +2,13 @@
 // words (he.wikipedia.org/wiki/שלום, ru.wikipedia.org/wiki/Москва, café). Like
 // on X, Chinese, Japanese, Korean, Thai and full-width letters stay out: their
 // text runs on right after a link without a space. These patterns need the u flag
-const urlLetter = `(?![\\x00-\\x7F\\uFF00-\\uFFEF\\p{sc=Common}\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}\\p{sc=Thai}\\p{sc=Lao}\\p{sc=Khmer}\\p{sc=Myanmar}])[\\p{L}\\p{M}\\p{N}]`;
+const otherLetter = `(?![\\x00-\\x7F\\uFF00-\\uFFEF\\p{sc=Common}\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}\\p{sc=Thai}\\p{sc=Lao}\\p{sc=Khmer}\\p{sc=Myanmar}\\p{sc=Arabic}])[\\p{L}\\p{M}\\p{N}]`;
+// Tadween: Arabic letters too, but never straight after a Latin letter or a
+// digit. Arabic posts often run a word on right after a link
+// ("tadween.app/ar/pricingللمزيد"), while an Arabic path segment starts after
+// a / or another Arabic letter (ar.wikipedia.org/wiki/مصر)
+const arabicLetter = `(?<![a-zA-Z0-9])(?=\\p{sc=Arabic})[\\p{L}\\p{M}\\p{N}]`;
+const urlLetter = `(?:${otherLetter}|${arabicLetter})`;
 
 // The path of a link: it can hold , ! ' * $ ; (Google Maps links, for example)
 // and a stored &amp;, but it stops before any other entity (&nbsp;) and never
@@ -46,7 +52,7 @@ export function hasLinks(text?: string | null): boolean {
 export function stripLinks(text?: string | null): string {
   return (text || '')
     // the punctuation right after a link goes with it ("Visit ." otherwise)
-    .replace(new RegExp(`(?:${urlRegex().source})[.,!?;:]*`, 'gmiu'), '')
+    .replace(new RegExp(`(?:${urlRegex().source})[.,!?;:،؛؟]*`, 'gmiu'), '')
     // collapse the whitespace / empty anchor leftovers the removed link left behind
     .replace(/<a\b[^>]*>\s*<\/a>/gi, '')
     .replace(/[ \t]{2,}/g, ' ')

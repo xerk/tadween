@@ -242,6 +242,34 @@ export class PostsRepository {
     }
   }
 
+  // Tadween: which fixed text curatedError gave, so the app can show it in the
+  // user's language. The English text stays for the public API and MCP.
+  private errorCode(
+    error?: string | null
+  ): 'unconfirmed' | 'reconnect' | 'disabled' | null {
+    if (
+      error === 'Could not confirm the post status' ||
+      error === 'Could not publish after several attempts'
+    ) {
+      return 'unconfirmed';
+    }
+    if (error === 'Refresh channel needed') {
+      return 'reconnect';
+    }
+    if (error === 'Channel disabled') {
+      return 'disabled';
+    }
+    try {
+      const parsed = JSON.parse(error || '');
+      const type = parsed?.cause?.failure?.message
+        ? parsed?.cause?.type
+        : parsed?.failure?.cause?.applicationFailureInfo?.type;
+      return type === 'refresh_token' ? 'reconnect' : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   async getPosts(orgId: string, query: GetPostsDto) {
     // Use the provided start and end dates directly
     const startDate = dayjs.utc(query.startDate).toDate();
@@ -330,6 +358,7 @@ export class PostsRepository {
           row.state === 'ERROR'
             ? this.curatedError(row.error, row.integration)
             : null,
+        errorCode: row.state === 'ERROR' ? this.errorCode(row.error) : null,
       };
       if (!post.intervalInDays || post.intervalInDays < 1) {
         result.push(post);

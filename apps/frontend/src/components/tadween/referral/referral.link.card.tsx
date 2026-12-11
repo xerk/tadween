@@ -8,7 +8,7 @@
 // While payments are off (`prelaunch`) nothing is promised that needs a
 // payment: the friend skips the waitlist instead of getting credits.
 // The link, share text and share targets are hooks of their own, also used
-// by Invite & earn's minimal card (invite.earn.tsx).
+// by Invite & earn's banner (invite.earn.tsx).
 import React, { FC, useEffect, useMemo, useState } from 'react';
 import copy from 'copy-to-clipboard';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';

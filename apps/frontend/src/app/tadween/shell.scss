@@ -443,12 +443,13 @@ html[dir='rtl'] .tdw-side-toggle svg {
     outline-offset: -2px;
   }
 
-  // The current page: a raised card, the icon in the brand colour
+  // The current page: the brand's soft fill (as a selected filter chip), the
+  // icon in the brand colour. A card on the sidebar barely showed in dark.
   &.bg-boxFocused,
   &.bg-boxFocused:hover {
-    background: var(--tdw-card);
+    background: var(--tdw-primary-soft);
     color: var(--tdw-foreground);
-    box-shadow: var(--tdw-shadow-sm);
+    font-weight: 600;
 
     .tdw-side-icon {
       color: var(--tdw-primary);
@@ -477,9 +478,9 @@ html[dir='rtl'] .tdw-side-toggle svg {
   }
 }
 
-// The current page's card (SidebarGlide in sidebar.tsx): it glides from item
+// The current page's fill (SidebarGlide in sidebar.tsx): it glides from item
 // to item under them, sized like the items and on their springs. While it
-// shows, the current item drops its own card.
+// shows, the current item drops its own fill.
 .tdw-side-glide {
   position: absolute;
   z-index: -1;
@@ -487,8 +488,7 @@ html[dir='rtl'] .tdw-side-toggle svg {
   inset-inline: 0;
   height: var(--tdw-side-item-h);
   border-radius: 9px;
-  background: var(--tdw-card);
-  box-shadow: var(--tdw-shadow-sm);
+  background: var(--tdw-primary-soft);
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide),
@@ -508,7 +508,6 @@ html[dir='rtl'] .tdw-side-toggle svg {
 
 .tdw-side:has(.tdw-side-glide[data-on]) .tdw-side-item.bg-boxFocused {
   background: transparent;
-  box-shadow: none;
 }
 
 // Upgrade, above Admin / Settings (tadween/billing/upgrade.link.tsx): brand
@@ -1000,7 +999,8 @@ html[dir='rtl'] .tdw-acct-menu {
   top: 0;
   left: 0;
   border-radius: 8px;
-  background: var(--tdw-accent);
+  // a tint of the text colour: --tdw-accent is the menu's own colour in dark
+  background: color-mix(in srgb, var(--tdw-foreground) 8%, transparent);
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide),
@@ -1039,13 +1039,22 @@ html[dir='rtl'] .tdw-acct-menu {
   }
 
   // a <button> item (Chat with support) looks like the links around it
+  // (`font: inherit` alone took the page's larger size)
   @at-root button#{&} {
     width: 100%;
     border: 0;
     background: none;
     font: inherit;
+    font-size: 14px;
     font-weight: 500;
     text-align: start;
+  }
+
+  // a label longer than the menu ends in an ellipsis inside it
+  > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -1518,25 +1527,32 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
 }
 
 // ── Cookie banner (components/layout/consent.banner.tsx) ────────────────────
-// Floats at the foot of every page until the visitor accepts or rejects:
-// centred, narrow enough on wide screens to stay clear of the support chat
-// launcher in the corner. Beside the sidebar it centres on the page card, so
-// the account menu at the sidebar's foot stays in sight; on phones it sits
-// above the dock and the two buttons share a row below the text. Both buttons
-// look the same.
+// The landing site's banner (apps/landing landing.css, "cookie banner"), on
+// the app's tokens. It floats at the foot of every page until the visitor
+// accepts or rejects: centred, narrow enough on wide screens to stay clear of
+// the support chat launcher in the corner. Beside the sidebar it centres on
+// the page card, so the account menu at the sidebar's foot stays in sight; on
+// phones it sits above the dock and the two buttons share a row below the
+// text. Both buttons look the same.
 .tdw-ui .tdw-cookie-banner {
+  // the cookie keeps the landing's illustration colours, in both themes
+  --cookie: #dba861;
+  --cookie-edge: #c48d45;
+  --cookie-chip: #6b4226;
+  // the landing's fade (420/32)
+  --cookie-fade: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1);
+  // the flinch: a kick of -9 on pop 520/16, normalised to its peak (-5.5deg)
+  --cookie-nod: linear(0, 0.5946, 0.9216, 0.9971, 0.877, 0.636, 0.3496, 0.0805, -0.1288, -0.258, -0.3065, -0.2879, -0.2239, -0.1382, -0.0518, 0.02, 0.0685, 0.0917, 0.0925, 0.0768, 0.0519, 0.0248, 0.0008, -0.0168, -0.0266, -0.029, -0.0257, -0.0188, -0.0105, -0.0026, 0.0036, 0.0074, 0.0089, 0.0084, 0.0066, 0.0041, 0.0016, -0.0005, -0.002, -0.0027, 0);
+  // a crumb fades as the square of its 280/22 flight, gone once it lands
+  --cookie-crumb-fade: linear(0, 0.0024, 0.0278, 0.1006, 0.226, 0.3898, 0.5685, 0.7386, 0.8834, 0.994, 1 33.33%, 1);
+
   position: fixed;
   z-index: var(--tdw-z-sheet);
   inset-inline: 16px;
   bottom: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
   max-width: 760px;
   margin-inline: auto;
-  padding: 14px 16px;
-  padding-inline-start: 20px;
+  overflow: hidden;
   border-radius: 20px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
@@ -1559,8 +1575,27 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
   }
 }
 
-.tdw-ui .tdw-cookie-banner-text {
+.tdw-ui .tdw-cookie-banner-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 16px;
+  padding-inline-start: 20px;
+  transition: opacity 450ms var(--cookie-fade);
+}
+
+.tdw-ui .tdw-cookie-banner-copy {
+  display: flex;
   flex: 1 1 280px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tdw-ui .tdw-cookie-banner-text {
+  flex: 1;
+  min-width: 0;
   margin: 0;
 }
 
@@ -1591,5 +1626,181 @@ html[dir='rtl'] .tdw-dock-sheet .tdw-sheet-host.is-destructive svg {
     .pz-btn {
       flex: 1;
     }
+  }
+}
+
+.tdw-ui .tdw-cookie-mark {
+  flex: none;
+  display: block;
+  overflow: visible;
+}
+
+.tdw-ui .tdw-cookie-dough {
+  fill: var(--cookie);
+}
+
+.tdw-ui .tdw-cookie-edge {
+  stroke: var(--cookie-edge);
+}
+
+.tdw-ui .tdw-cookie-chips {
+  fill: var(--cookie-chip);
+}
+
+.tdw-ui .tdw-cookie-crumb circle {
+  opacity: 0;
+}
+
+.tdw-ui .tdw-cookie-crumb.is-1 {
+  --crumb-x: 12px;
+  --crumb-y: 7px;
+  --crumb-fall: linear(0, -0.0425, -0.1231, -0.1768, -0.1628, -0.0702, 0.0883, 0.2877, 0.5002, 0.702, 0.8765, 1.0147, 1.1143, 1.1778, 1.2104, 1.219, 1.2101, 1.1898, 1.1632, 1.134, 1.1052, 1.0786, 1.0552, 1.0355, 1.0197, 1.0075, 0.9986, 0.9926, 0.9889, 0.9871, 0.9867, 0.9872, 0.9885, 0.99, 0.9918, 0.9935, 1);
+
+  circle {
+    fill: var(--cookie-edge);
+  }
+}
+
+.tdw-ui .tdw-cookie-crumb.is-2 {
+  --crumb-x: 9px;
+  --crumb-y: 18px;
+  --crumb-fall: linear(0, 0.005, 0.0269, 0.0776, 0.1628, 0.279, 0.4159, 0.5604, 0.6999, 0.8247, 0.9284, 1.0084, 1.0652, 1.101, 1.1194, 1.1241, 1.1192, 1.1078, 1.0928, 1.0764, 1.0601, 1.0449, 1.0316, 1.0203, 1.0113, 1.0043, 0.9992, 0.9957, 0.9936, 0.9926, 0.9923, 0.9927, 0.9934, 0.9943, 0.9953, 0.9963, 1);
+
+  circle {
+    fill: var(--cookie);
+  }
+}
+
+.tdw-ui .tdw-cookie-bite {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tdw-ui .tdw-cookie-banner-toast {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 450ms var(--cookie-fade);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  svg {
+    color: var(--success);
+  }
+}
+
+// The answer is saved on the click; then the banner leaves (the landing's
+// cookie bite). Accept: a bite comes out of the cookie on pop 520/16, the
+// cookie flinches, and two crumbs fly out and fall away. At 0.75s the card
+// folds into a 40px "Cookies accepted" toast on soft 260/24 while its copy
+// fades out and the toast's fades in; at 3s the toast fades up and away, then
+// the page reloads. Reject: the card settles down and fades, nothing more.
+// ConsentBanner's timers step it.
+.tdw-ui .tdw-cookie-banner.is-bitten {
+  .tdw-cookie-bite {
+    transform: scale(1);
+    transition: transform 750ms var(--tdw-ease-pop);
+  }
+
+  .tdw-cookie-mark {
+    animation: tdw-cookie-nod 800ms var(--cookie-nod);
+  }
+
+  .tdw-cookie-crumb {
+    animation: tdw-cookie-crumb-x 500ms var(--tdw-ease-roll) both;
+  }
+
+  .tdw-cookie-crumb circle {
+    animation: tdw-cookie-crumb-y 600ms var(--crumb-fall) both,
+      tdw-cookie-crumb-fade 600ms var(--cookie-crumb-fade) both;
+  }
+}
+
+.tdw-ui .tdw-cookie-banner.is-toast {
+  transition: width 550ms var(--tdw-ease-soft),
+    height 550ms var(--tdw-ease-soft);
+
+  .tdw-cookie-banner-main {
+    opacity: 0;
+  }
+
+  .tdw-cookie-banner-toast {
+    opacity: 1;
+  }
+}
+
+.tdw-ui .tdw-cookie-banner.is-gone,
+.tdw-ui .tdw-cookie-banner.is-declined {
+  opacity: 0;
+  transform: translateY(var(--cookie-drop));
+  transition: opacity 450ms var(--cookie-fade),
+    transform 450ms var(--cookie-fade);
+}
+
+.tdw-ui .tdw-cookie-banner.is-gone {
+  --cookie-drop: -6px;
+}
+
+.tdw-ui .tdw-cookie-banner.is-declined {
+  --cookie-drop: 8px;
+}
+
+@keyframes tdw-cookie-nod {
+  to {
+    transform: rotate(-5.5deg);
+  }
+}
+
+@keyframes tdw-cookie-crumb-x {
+  to {
+    transform: translateX(var(--crumb-x));
+  }
+}
+
+@keyframes tdw-cookie-crumb-y {
+  to {
+    transform: translateY(var(--crumb-y));
+  }
+}
+
+@keyframes tdw-cookie-crumb-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// reduced motion: no bite or crumbs, the card keeps its size and only fades
+@media (prefers-reduced-motion: reduce) {
+  .tdw-ui .tdw-cookie-banner.is-bitten {
+    .tdw-cookie-bite {
+      transition: none;
+    }
+
+    .tdw-cookie-mark,
+    .tdw-cookie-crumb,
+    .tdw-cookie-crumb circle {
+      animation: none;
+    }
+  }
+
+  .tdw-ui .tdw-cookie-banner.is-gone,
+  .tdw-ui .tdw-cookie-banner.is-declined {
+    transform: none;
   }
 }

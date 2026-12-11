@@ -159,6 +159,20 @@ body {
   .tdw-modal-chip[aria-pressed='true'] { border-color: var(--tdw-primary); background: var(--tdw-primary-soft); color: var(--tdw-primary); font-weight: 500; }
   .tdw-modal-chip:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: 2px; }
 
+  // ── Generate posts (launches/generator/generator.tsx) ─────────────────────
+  // The kit's fields and select triggers draw their own focus ring (border and
+  // a soft halo), and an open list shows its active option, so the app-wide
+  // outline (tadween.scss) stays off them, as on the sign-in fields (auth.scss)
+  .tdw-gen-form :is(.pz-input, .pz-listbox):focus-visible { outline: none !important; }
+  // the checkbox's own input is visually hidden: its box carries the ring,
+  // which Postiz's `body * { outline: none !important }` would remove
+  .tdw-gen-form input:focus-visible + .pz-check { outline: 2px solid var(--tdw-ring) !important; outline-offset: 2px; }
+  // Phones: the step line takes its own row, so the full-width Generate button
+  // starts at the edge whether or not a step is showing
+  @media (max-width: 640px) {
+    .tdw-gen-form .tdw-modal-foot > .tdw-modal-lead { flex-basis: 100%; }
+  }
+
   // ── Connecting a channel (launches/continue.integration.tsx) ──────────────
   .tdw-continue-state.is-success .pz-empty-icon { color: var(--tdw-success); }
   .tdw-continue-state.is-error .pz-empty-icon { color: var(--tdw-destructive); }

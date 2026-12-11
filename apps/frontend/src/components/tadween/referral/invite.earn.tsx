@@ -1,9 +1,10 @@
 'use client';
 
-// Invite & earn (ادعُ واكسب): every workspace's referral page. It grows with
-// the user: one card with the invite link, Copy, the share icons and the
-// code; "Your rewards" (referrers: progress to the next reward and the
-// ladder); "Your invites" (a small hint until someone joins, then the
+// Invite & earn (ادعُ واكسب): every workspace's referral page, on the full
+// content width like /partners. It grows with the user: a banner in the
+// API & MCP page's style (status pills, the invite link and the code in copy
+// chips, the share icons); "Your rewards" (referrers: progress to the next
+// reward and the ladder); "Your invites" (a small hint until someone joins, then the
 // workspaces invited and the rewards earned); one slim partner row (apply on
 // /partners, or open the dashboard for an affiliate); "Have an invite code?"
 // during the first days after sign-up; "How it works", collapsed. Shown in
@@ -14,8 +15,7 @@
 // shows with "Rewards unlock when paid plans launch" (also on a plan without
 // AI credits, with its own line), and the partner row says commissions start
 // later.
-import React, { FC, ReactNode, useEffect, useRef, useState } from 'react';
-import copy from 'copy-to-clipboard';
+import React, { FC, ReactNode, useState } from 'react';
 import dayjs from 'dayjs';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
@@ -48,124 +48,145 @@ import {
   useLadderLabels,
 } from '@gitroom/frontend/components/tadween/referral/reward.ladder';
 import { ReferralStatusList } from '@gitroom/frontend/components/tadween/referral/referral.status.list';
+import { CopyField } from '@gitroom/frontend/components/tadween/settings/settings.nav';
+import { SettingsRow } from '@gitroom/frontend/components/tadween/settings/settings.nav';
 import { formatUsd } from '@gitroom/frontend/components/tadween/billing/pricing';
 
 // Counts in Western digits, in Arabic too
 const num = (n: number) => n.toLocaleString('en-US');
 
-// The invite card: title, one line, the link with Copy (confirmed on the
-// button itself), and the share icons
-const InviteCard: FC<{
-  code: string;
-  friendCredits: number;
-  trialDays: number | null;
+// The banner on top, built like the API & MCP page's (settings/api.settings.tsx,
+// OverviewSection) from the same classes: a gift tile, the title and one line,
+// status pills (friends joined, the next reward), then one row each for the
+// link and the code (the MCP page's copy chips) and the share shortcuts.
+const InviteHero: FC<{
+  data: PartnerMe;
   prelaunch: boolean;
-}> = ({ code, friendCredits, trialDays, prelaunch }) => {
+  creditsLocked: boolean;
+}> = ({ data, prelaunch, creditsLocked }) => {
   const t = useT();
-  const link = useInviteLink(code);
+  const link = useInviteLink(data.code);
   const canShare = useCanShare();
-  const message = useShareMessage({ friendCredits, trialDays, prelaunch });
-  // what was just copied: its button shows a check for a moment
-  const [copied, setCopied] = useState<'link' | 'code' | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copyText = (what: 'link' | 'code') => {
-    copy(what === 'link' ? link : code);
-    setCopied(what);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(null), 1800);
-  };
+  const message = useShareMessage({
+    friendCredits: data.friendCredits,
+    trialDays: data.trialDays,
+    prelaunch,
+  });
+  const ladder = useLadderLabels();
+  // only referrers climb the ladder; affiliates earn commission instead
+  const referrer = data.kind === 'REFERRER';
+  const next =
+    referrer && !creditsLocked ? data.ladder.find((s) => !s.reached) : undefined;
+  const joined = data.referrals.length;
+  const credits = { n: num(data.friendCredits) };
 
   return (
-    <section className="tdw-ref-invite" aria-labelledby="tdw-ref-invite-title">
-      <div>
-        <h2 id="tdw-ref-invite-title" className="tdw-ref-invite-title">
-          {t('tdw_ref_invite_title', 'Invite friends to Tadween')}
-        </h2>
-        <p className="tdw-ref-invite-sub">
-          {prelaunch
-            ? t('tdw_ref_invite_sub_prelaunch', 'Friends who join with your link skip the waitlist.')
-            : trialDays
-            ? t(
-                'tdw_ref_card_sub_trial',
-                'Your audience gets a {{days}}-day trial and {{n}} AI credits on their first payment.',
-                { n: num(friendCredits), days: trialDays }
-              )
-            : t(
-                'tdw_ref_card_sub',
-                'Friends who join with your link get {{n}} AI credits on their first payment.',
-                { n: num(friendCredits) }
-              )}
-        </p>
-      </div>
-
-      <div className="tdw-ref-link-row">
-        <input
-          className="tdw-ref-link-input"
-          readOnly={true}
-          dir="ltr"
-          value={link}
-          aria-label={t('tdw_ref_your_link', 'Your invite link')}
-          onFocus={(e) => e.currentTarget.select()}
-        />
-        <Button
-          variant="primary"
-          icon={copied === 'link' ? 'check' : 'copy'}
-          disabled={!link}
-          onClick={() => copyText('link')}
-          className="tdw-ref-copy"
-        >
-          <span aria-live="polite">
-            {copied === 'link' ? t('tdw_ref_copied', 'Copied') : t('copy', 'Copy')}
-          </span>
-        </Button>
-      </div>
-
-      <div className="tdw-ref-invite-foot">
-        <div className="tdw-ref-icons" role="group" aria-label={t('tdw_ref_share', 'Share')}>
-          {shareTargets(message, link).map((s) => (
-            <a
-              key={s.key}
-              className="tdw-ref-icon-btn"
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('tdw_ref_share_on', 'Share on {{network}}', { network: s.label })}
-              title={s.label}
-            >
-              <ShareMark network={s.key} />
-            </a>
-          ))}
-          {canShare ? (
-            <button
-              type="button"
-              className="tdw-ref-icon-btn"
-              aria-label={t('tdw_ref_share', 'Share')}
-              title={t('tdw_ref_share', 'Share')}
-              onClick={() =>
-                navigator
-                  .share({ title: 'Tadween', text: message, url: link })
-                  .catch(() => undefined)
-              }
-            >
-              <Icon name="share-2" size={18} />
-            </button>
-          ) : null}
+    <section className="tdw-set-sec tdw-api-hero" aria-labelledby="tdw-ref-hero-title">
+      <div className="tdw-api-hero-head">
+        <span className="tdw-api-hero-ico" aria-hidden="true">
+          <Icon name="gift" size={20} />
+        </span>
+        <div>
+          <h2 id="tdw-ref-hero-title">
+            {referrer
+              ? t('tdw_ref_hero_title', 'Invite friends, earn rewards')
+              : t('tdw_ref_invite_title', 'Invite friends to Tadween')}
+          </h2>
+          <p className="tdw-set-desc">
+            {prelaunch
+              ? referrer
+                ? t(
+                    'tdw_ref_hero_body_prelaunch',
+                    'Friends who join with your link skip the waitlist. Once paid plans launch, you climb the rewards ladder with each friend who subscribes.'
+                  )
+                : t('tdw_ref_invite_sub_prelaunch', 'Friends who join with your link skip the waitlist.')
+              : data.trialDays
+              ? t(
+                  'tdw_ref_card_sub_trial',
+                  'Your audience gets a {{days}}-day trial and {{n}} AI credits on their first payment.',
+                  { ...credits, days: data.trialDays }
+                )
+              : referrer
+              ? t(
+                  'tdw_ref_hero_body',
+                  'Friends who join with your link get {{n}} AI credits on their first payment, and you climb the rewards ladder with each friend who subscribes.',
+                  credits
+                )
+              : t(
+                  'tdw_ref_card_sub',
+                  'Friends who join with your link get {{n}} AI credits on their first payment.',
+                  credits
+                )}
+          </p>
         </div>
-        {/* the code, for friends who sign up without the link */}
-        <button
-          type="button"
-          className="tdw-ref-code"
-          onClick={() => copyText('code')}
-          aria-label={t('tdw_ref_copy_code', 'Copy code {{code}}', { code })}
+      </div>
+      <div className="tdw-api-chips">
+        <Pill tone={joined ? 'ok' : 'neutral'} icon="users">
+          {joined
+            ? t('tdw_ref_joined_count', '{{count}} friends joined', { count: joined })
+            : t('tdw_ref_hero_none_joined', 'No friends joined yet')}
+        </Pill>
+        {next ? (
+          <Pill tone="brand" icon="trophy">
+            {t('tdw_ref_hero_next', 'Next reward: {{reward}}', { reward: ladder(next) })}
+          </Pill>
+        ) : null}
+      </div>
+      <div className="tdw-set-sec-body">
+        <SettingsRow
+          label={t('tdw_ref_your_link', 'Your invite link')}
+          description={t('tdw_ref_link_desc', 'Friends who sign up with it count as your invites.')}
         >
-          <span className="tdw-ref-code-label">{t('tdw_ref_code', 'Code')}</span>
-          <span className="tdw-ref-code-value" dir="ltr">
-            {code}
-          </span>
-          <Icon name={copied === 'code' ? 'check' : 'copy'} size={14} />
-        </button>
+          {link ? (
+            <CopyField value={link} label={t('tdw_ref_copy_link', 'Copy link')} />
+          ) : (
+            <Skeleton width={240} height={30} radius={9} />
+          )}
+        </SettingsRow>
+        <SettingsRow
+          label={t('tdw_ref_your_code', 'Your code')}
+          description={t('tdw_ref_code_desc', 'For friends who sign up without the link.')}
+        >
+          <CopyField
+            value={data.code}
+            label={t('tdw_ref_copy_code', 'Copy code {{code}}', { code: data.code })}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t('tdw_ref_share', 'Share')}
+          description={t('tdw_ref_share_desc', 'Send your link with a short message about Tadween.')}
+        >
+          <div className="tdw-ref-icons" role="group" aria-label={t('tdw_ref_share', 'Share')}>
+            {shareTargets(message, link).map((s) => (
+              <a
+                key={s.key}
+                className="tdw-ref-icon-btn"
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('tdw_ref_share_on', 'Share on {{network}}', { network: s.label })}
+                title={s.label}
+              >
+                <ShareMark network={s.key} size={16} />
+              </a>
+            ))}
+            {canShare ? (
+              <button
+                type="button"
+                className="tdw-ref-icon-btn"
+                aria-label={t('tdw_ref_share', 'Share')}
+                title={t('tdw_ref_share', 'Share')}
+                onClick={() =>
+                  navigator
+                    .share({ title: 'Tadween', text: message, url: link })
+                    .catch(() => undefined)
+                }
+              >
+                <Icon name="share-2" size={16} />
+              </button>
+            ) : null}
+          </div>
+        </SettingsRow>
       </div>
     </section>
   );
@@ -508,7 +529,7 @@ export const InviteEarn: FC<{ embedded?: boolean }> = ({ embedded }) => {
   if (isLoading) {
     return (
       <TadweenScope className={cx('tdw-ref-page', embedded && 'is-embedded')}>
-        <Skeleton height={212} radius={14} />
+        <Skeleton height={300} radius={14} />
         <Skeleton height={180} radius={14} />
         <Skeleton height={96} radius={14} />
       </TadweenScope>
@@ -536,12 +557,7 @@ export const InviteEarn: FC<{ embedded?: boolean }> = ({ embedded }) => {
         </Banner>
       ) : null}
 
-      <InviteCard
-        code={data.code}
-        friendCredits={data.friendCredits}
-        trialDays={data.trialDays}
-        prelaunch={prelaunch}
-      />
+      <InviteHero data={data} prelaunch={prelaunch} creditsLocked={creditsLocked} />
 
       {data.kind === 'REFERRER' ? (
         <RewardsBlock data={data} prelaunch={prelaunch} creditsLocked={creditsLocked} />

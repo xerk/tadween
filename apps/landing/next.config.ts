@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(here, '../..') },
   // `BUILD_STANDALONE=1` emits .next/standalone for the Docker image.
   output: process.env.BUILD_STANDALONE ? 'standalone' : undefined,
+  // The day of the build, inlined as BUILT_ON (lib/config.ts).
+  env: { LANDING_BUILT_ON: new Date().toISOString().slice(0, 10) },
   // Next's own @swc/helpers sits nested under next/ in the hoisted workspace, and file
   // tracing misses its ESM build; include it so the standalone server starts.
   outputFileTracingIncludes: { '/*': ['../../node_modules/next/node_modules/@swc/helpers/**/*'] },

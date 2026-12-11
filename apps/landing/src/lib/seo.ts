@@ -15,8 +15,9 @@ export const viewport: Viewport = {
 /** Metadata for one page in one language: canonical URL, hreflang alternates to its twin,
     Open Graph and Twitter cards. `path` has no language prefix ('' is the home page),
     `og` names the generated card in app/og/[card], and `langs` lists the languages the page
-    exists in (both by default), so a page without a twin declares only its own language. */
-export function pageMetadata(t: Dict, { path, title, description, og, langs = LANGS }: { path: string; title: string; description: string; og: string; langs?: Lang[] }): Metadata {
+    exists in (both by default), so a page without a twin declares only its own language.
+    `article` makes it an Open Graph article (a guide) with its publish and update days. */
+export function pageMetadata(t: Dict, { path, title, description, og, langs = LANGS, article }: { path: string; title: string; description: string; og: string; langs?: Lang[]; article?: { published: string; updated: string } }): Metadata {
   const languages = Object.fromEntries(langs.map((lang) => [lang, localePath(lang, path)]));
   const url = localePath(t.lang, path);
   const image = `/og/${og}.png`;
@@ -27,7 +28,7 @@ export function pageMetadata(t: Dict, { path, title, description, og, langs = LA
     applicationName: 'Tadween',
     alternates: { canonical: url, languages: { ...languages, 'x-default': languages.en ?? url } },
     openGraph: {
-      type: 'website',
+      ...(article ? { type: 'article' as const, publishedTime: article.published, modifiedTime: article.updated } : { type: 'website' as const }),
       siteName: 'Tadween',
       title,
       description,

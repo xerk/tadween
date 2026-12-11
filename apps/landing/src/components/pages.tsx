@@ -5,7 +5,7 @@ import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, 
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
-import { GUIDES, guideBySlug, guidesIn } from '@/lib/guides';
+import { GUIDES, guideBySlug, guidesIn, withYear } from '@/lib/guides';
 import { article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView, type Pricing } from '@/lib/plans';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
@@ -85,7 +85,7 @@ function PricingSection({ t, children }: { t: Dict; children: ReactNode }) {
 export async function LandingPage({ t }: { t: Dict }) {
   const pricing = await loadPricing();
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[website(), softwareApplication(t)]} intro>
+    <Shell t={t} path={PATHS.home} jsonLd={[website(), softwareApplication(t), faqPage(t.homeFaq.items)]} intro>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />
@@ -1775,79 +1775,88 @@ export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string
   const path = guidePath(slug);
   const crumbs = trail(t, { name: g.page.crumb, href: localePath(t.lang, PATHS.resources) }, { name: copy.h1, href: localePath(t.lang, path) });
   const day = (d: string) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d));
-  const ld = article({ path: localePath(t.lang, path), headline: copy.h1, description: copy.description, lang: facts.lang, published: facts.published, updated: facts.updated, image: `/og/guide-${slug}.png` });
+  const h1 = withYear(copy.h1, facts);
+  const ld = article({ path: localePath(t.lang, path), headline: h1, description: copy.description, lang: facts.lang, published: facts.published, updated: facts.updated, image: `/og/guide-${slug}.png` });
+  // The guide, from its heading to its questions, is the <article>; the links to related pages
+  // are an <aside>, and the closing call to action sits outside both.
   return (
     <Shell t={t} path={path} langs={[facts.lang]} jsonLd={[ld, faqPage(copy.faq), trailLd(crumbs)]}>
-      <PageHead t={t} crumbs={crumbs} title={copy.h1} sub={copy.intro}>
-        <TrialButtons t={t} primary={g.page.start} />
-      </PageHead>
-      <section className="pz-sec" aria-label={copy.h1}>
-        <div className="pz-container is-narrow">
-          <p className="pz-legal-updated">{g.page.updated.replace('{date}', day(facts.updated))}</p>
-          <p className="pz-legal-note">
-            <strong>{g.page.summary}: </strong>
-            {copy.summary}
-          </p>
-          <nav className="pz-legal-toc" aria-labelledby="guide-toc">
-            <h2 id="guide-toc">{g.page.contents}</h2>
-            <ol>
-              {copy.sections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`}>{s.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <div className="pz-legal-body">
-            {copy.sections.map((s) => (
-              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-                <h2 id={`${s.id}-title`}>{s.title}</h2>
-                {s.body?.map((para) => (
-                  <p key={para}>{para}</p>
-                ))}
-                {s.steps ? (
-                  <ol>
-                    {s.steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                ) : null}
-                {s.points ? (
-                  <ul>
-                    {s.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                {s.table ? <CompareTable head={s.table.head} rows={s.table.rows.map(([label, ...cells]) => ({ label, cells }))} /> : null}
-              </section>
-            ))}
-            <section id="sources" aria-labelledby="sources-title">
-              <h2 id="sources-title">{g.page.sources}</h2>
-              <ul>
-                {facts.sources.map((src) => (
-                  <li key={src.url}>
-                    <a href={src.url} rel="nofollow noopener" target="_blank" lang="en" dir="ltr">
-                      {src.label}
-                    </a>
-                    {' · '}
-                    {g.page.checked.replace('{date}', day(src.checked))}
+      <article>
+        <PageHead t={t} crumbs={crumbs} title={h1} sub={copy.intro}>
+          <TrialButtons t={t} primary={g.page.start} />
+        </PageHead>
+        <section className="pz-sec" aria-label={copy.h1}>
+          <div className="pz-container is-narrow">
+            <p className="pz-legal-updated">{g.page.updated.replace('{date}', day(facts.updated))}</p>
+            <p className="pz-legal-note">
+              <strong>{g.page.summary}: </strong>
+              {copy.summary}
+            </p>
+            <nav className="pz-legal-toc" aria-labelledby="guide-toc">
+              <h2 id="guide-toc">{g.page.contents}</h2>
+              <ol>
+                {copy.sections.map((s) => (
+                  <li key={s.id}>
+                    <a href={`#${s.id}`}>{s.title}</a>
                   </li>
                 ))}
-              </ul>
-            </section>
+              </ol>
+            </nav>
+            <div className="pz-legal-body">
+              {copy.sections.map((s) => (
+                <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+                  <h2 id={`${s.id}-title`}>{s.title}</h2>
+                  {s.body?.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                  {s.steps ? (
+                    <ol>
+                      {s.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                  ) : null}
+                  {s.points ? (
+                    <ul>
+                      {s.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {s.table ? <CompareTable head={s.table.head} rows={s.table.rows.map(([label, ...cells]) => ({ label, cells }))} /> : null}
+                </section>
+              ))}
+              <section id="sources" aria-labelledby="sources-title">
+                <h2 id="sources-title">{g.page.sources}</h2>
+                <ul>
+                  {facts.sources.map((src) => (
+                    <li key={src.url}>
+                      <a href={src.url} rel="nofollow noopener" target="_blank" lang="en" dir="ltr">
+                        {src.label}
+                      </a>
+                      {' · '}
+                      {g.page.checked.replace('{date}', day(src.checked))}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+            {facts.channels ? (
+              <aside>
+                {facts.channels.map((channel) => (
+                  <p key={channel}>
+                    <a className="pz-more-link" href={localePath(t.lang, channelPath(channel))}>
+                      {t.channels.items[channel].h1}
+                      <Icon name="arrow-right" className="pz-flip-rtl" />
+                    </a>
+                  </p>
+                ))}
+              </aside>
+            ) : null}
           </div>
-          {facts.channels?.map((channel) => (
-            <p key={channel}>
-              <a className="pz-more-link" href={localePath(t.lang, channelPath(channel))}>
-                {t.channels.items[channel].h1}
-                <Icon name="arrow-right" className="pz-flip-rtl" />
-              </a>
-            </p>
-          ))}
-        </div>
-      </section>
-      <FaqSection id="faq" title={g.page.faqTitle} items={copy.faq} />
+        </section>
+        <FaqSection id="faq" title={g.page.faqTitle} items={copy.faq} />
+      </article>
       <CTA t={t} />
     </Shell>
   );

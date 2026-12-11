@@ -1,7 +1,7 @@
 import { GuidePage } from '@/components/pages';
 import { ar } from '@/content/ar';
 import { guidesAr } from '@/content/guides.ar';
-import { guideBySlug, guidesIn } from '@/lib/guides';
+import { guideBySlug, guidesIn, withYear } from '@/lib/guides';
 import { guidePath } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo';
 
@@ -13,7 +13,8 @@ export const generateStaticParams = () => guidesIn('ar').map((g) => ({ slug: g.s
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const copy = guidesAr.items[slug];
-  return pageMetadata(ar, { path: guidePath(slug), title: copy.title, description: copy.description, og: `guide-${slug}`, langs: [guideBySlug(slug)!.lang] });
+  const facts = guideBySlug(slug)!;
+  return pageMetadata(ar, { path: guidePath(slug), title: withYear(copy.title, facts), description: copy.description, og: `guide-${slug}`, langs: [facts.lang], article: facts });
 }
 
 export default async function ArabicGuide({ params }: { params: Promise<{ slug: string }> }) {

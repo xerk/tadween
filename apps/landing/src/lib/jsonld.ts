@@ -1,5 +1,5 @@
 import type { Dict, Faq } from '@/content/types';
-import { BRAND_PROFILES, LEGAL, LEGAL_PHONE, SITE_URL } from './config';
+import { BRAND_PROFILES, BUILT_ON, LEGAL, LEGAL_PHONE, SITE_URL } from './config';
 import { PATHS, localePath, siteUrl } from './routes';
 
 // schema.org objects for <script type="application/ld+json">. Only facts the page itself
@@ -54,7 +54,8 @@ export function website() {
 
 /** No offers: prices are edited in the app (Admin → Plans) and the page follows them within
     a minute, so structured data carries no prices that could go stale. One @id for both
-    languages and the site's root URL, so the English and Arabic pages describe the same app. */
+    languages and the site's root URL, so the English and Arabic pages describe the same app.
+    dateModified is the day of the build, the last day this description could have changed. */
 export function softwareApplication(t: Dict) {
   return {
     '@context': 'https://schema.org',
@@ -67,6 +68,7 @@ export function softwareApplication(t: Dict) {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     inLanguage: ['en', 'ar'],
+    ...(BUILT_ON ? { dateModified: BUILT_ON } : {}),
     publisher: { '@id': ORG_ID },
   };
 }

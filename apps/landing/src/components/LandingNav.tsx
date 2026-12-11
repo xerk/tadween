@@ -2,11 +2,11 @@ import type { Dict } from '@/content/types';
 import { SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { PATHS, channelPath, clientHref, localePath } from '@/lib/routes';
 import { ALL_AI_CLIENTS } from '@/lib/aiClients';
-import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, loadActiveProviders, providersOf } from '@/lib/channels';
+import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, loadActiveProviders, networkName, providersOf } from '@/lib/channels';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { NavController } from './NavController';
-import { ClientIcon, networkName } from './sections';
+import { ClientIcon } from './sections';
 import { ThemeToggle } from './ThemeToggle';
 
 /** The site bar: logo, the four main pages (Channels opens a menu of the networks customers

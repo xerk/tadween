@@ -8,7 +8,12 @@ const MARKDOWN: Record<string, string> = { '/': '/md/en', '/ar': '/md/ar' };
 
 export function proxy(request: NextRequest) {
   const md = MARKDOWN[request.nextUrl.pathname];
-  if ((request.headers.get('accept') ?? '').includes('text/markdown')) return NextResponse.rewrite(new URL(md, request.url));
+  if (!md) return NextResponse.next();
+  if ((request.headers.get('accept') ?? '').includes('text/markdown')) {
+    const url = request.nextUrl.clone();
+    url.pathname = md;
+    return NextResponse.rewrite(url);
+  }
   const response = NextResponse.next();
   response.headers.set('Link', `<${SITE_URL}${md}>; rel="alternate"; type="text/markdown"`);
   return response;

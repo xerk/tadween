@@ -6,9 +6,9 @@ import { FEATURE_SLUGS, PATHS, localePath, siteUrl } from '@/lib/routes';
 
 // The home page as Markdown, for AI agents that ask for text/markdown (proxy.ts sends them here
 // from / and /ar): the page's own copy without its markup and navigation. Its FAQ names the
-// networks customers can connect now, like the page, so it re-renders as often as the page.
+// networks customers can connect now, like the page, and it re-renders as often as the page.
 export const dynamicParams = false;
-export const revalidate = 300;
+export const revalidate = 60;
 export const generateStaticParams = () => [{ lang: 'en' }, { lang: 'ar' }];
 
 const DICTS: Record<Lang, Dict> = { en, ar };

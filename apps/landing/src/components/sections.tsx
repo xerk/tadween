@@ -172,7 +172,6 @@ export function ProductShot({ t }: { t: Dict }) {
 
 /** A network's name as this language writes it (لينكدإن in Arabic, LinkedIn in English), for
     networks with or without a page. */
-export { networkName };
 
 /** The focus networks by name and icon, each linking to its channel page, then the overview. */
 export function NetStrip({ t }: { t: Dict }) {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq, PowerCard as PowerCopy, PowerNode } from '@/content/types';
 import { ALL_AI_CLIENTS, API_POST_REQUEST, CLAUDE_CODE_ADD, POWER_CLIENTS, listedClient, type AiClientListing } from '@/lib/aiClients';
-import { CHANNELS, FOCUS_NETS, networkBySlug } from '@/lib/channels';
+import { CHANNELS, FOCUS_NETS, networkBySlug, networkName } from '@/lib/channels';
 import { BRAND_PROFILES, DOCS_API_URL, DOCS_PUBLIC_API_URL, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientHref, localePath } from '@/lib/routes';
@@ -172,7 +172,7 @@ export function ProductShot({ t }: { t: Dict }) {
 
 /** A network's name as this language writes it (لينكدإن in Arabic, LinkedIn in English), for
     networks with or without a page. */
-export const networkName = (t: Dict, slug: string) => t.channels.items[slug]?.name ?? t.channels.others[slug]?.name ?? networkBySlug(slug)!.name;
+export { networkName };
 
 /** The focus networks by name and icon, each linking to its channel page, then the overview. */
 export function NetStrip({ t }: { t: Dict }) {

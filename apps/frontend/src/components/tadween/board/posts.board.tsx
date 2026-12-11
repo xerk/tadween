@@ -40,6 +40,7 @@ import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import { Icon } from '@gitroom/frontend/components/tadween/ui';
 import { ChipAction } from '@gitroom/frontend/components/tadween/workspace/chip.more.menu';
+import { usePostErrorText } from '@gitroom/frontend/components/tadween/workspace/chip.preview';
 import { Board, BoardItem, BoardLane, BoardTone } from '@gitroom/frontend/components/tadween/board/board';
 import { BoardCard } from '@gitroom/frontend/components/tadween/board/board.card';
 import { BoardFilter, BoardToolbar } from '@gitroom/frontend/components/tadween/board/board.toolbar';
@@ -76,6 +77,7 @@ const byDate = (tone: BoardTone) => (a: PostCard, b: PostCard) =>
 
 export const PostsBoard: FC = () => {
   const t = useT();
+  const errorText = usePostErrorText();
   const fetch = useFetch();
   const toaster = useToaster();
   const user = useUser();
@@ -343,7 +345,7 @@ export const PostsBoard: FC = () => {
         whenTitle={card.date.format('LLLL')}
         tags={tags}
         customer={customerOf(first.integration.id)}
-        error={tone === 'failed' ? card.posts.map((p) => p.error).find(Boolean) || undefined : undefined}
+        error={tone === 'failed' ? card.posts.map((p) => errorText(p)).find(Boolean) || undefined : undefined}
         badge={showBadge ? <CreationMethodBadge creationMethod={first.creationMethod} ringColor="var(--tdw-card)" /> : undefined}
         quickActions={[edit, preview, duplicate, remove]}
         actions={[edit, preview, duplicate, ...statsActions, ...debug, remove]}

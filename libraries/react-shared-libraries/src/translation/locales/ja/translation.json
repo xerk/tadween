@@ -897,5 +897,16 @@
   "stop": "停止",
   "tiktok_music_library_only": "ここで追加できるのは、TikTokの商用楽曲ライブラリでトレンドになっている楽曲のみです。その他のTikTokの音源は利用できません。",
   "tiktok_music_preview_unavailable": "プレビューできません",
-  "instagram_audio_preview_unavailable": "プレビューできません"
+  "instagram_audio_preview_unavailable": "プレビューできません",
+  "telegram_channel_tab": "チャンネル",
+  "telegram_group_tab": "グループ",
+  "telegram_option_qr": "スマートフォンでQRコードを読み取ってください",
+  "telegram_option_link": "Telegramがインストールされている端末でリンクを開いてください",
+  "telegram_option_search_channel": "Telegramでボットを検索し、チャンネルの管理者として追加してください",
+  "telegram_option_search_group": "Telegramでボットを検索し、グループの管理者として追加してください",
+  "telegram_search_risk": "追加するボットのユーザー名が、ここに表示されているユーザー名と完全に一致していることを確認してください。\n別のボットを追加すると、第三者がチャンネルやグループにアクセスできるようになります。",
+  "telegram_open_in_telegram": "Telegramで開く",
+  "telegram_bot_added": "ボットを追加したので続行する",
+  "telegram_still_waiting": "まだ応答がありませんか？ コマンドを投稿したチャットで、ボットが管理者に設定されていることを確認してください。",
+  "billing_cancel_unpaid_confirmation": "前回のお支払いが完了しなかったため、解約は即時に適用されます。解約を確定すると、すぐにTadweenをご利用いただけなくなります。本当に解約しますか？"
 }

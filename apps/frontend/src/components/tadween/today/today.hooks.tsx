@@ -34,6 +34,7 @@ export type TodayPost = {
   actualDate?: string;
   state: 'QUEUE' | 'PUBLISHED' | 'ERROR' | 'DRAFT';
   error?: string | null;
+  errorCode?: string | null;
   releaseURL?: string | null;
   intervalInDays?: number | null;
   integration: {

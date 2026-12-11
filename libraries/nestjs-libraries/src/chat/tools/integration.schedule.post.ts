@@ -15,6 +15,9 @@ import {
   isDirectoryProvider,
 } from '@gitroom/nestjs-libraries/chat/validation.schemas.helper';
 import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { POSTS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import {
   ValidUrlExtension,
   ValidUrlPath,
@@ -25,7 +28,11 @@ type SchedulePost = {
   date: string;
   shortLink: boolean;
   type: 'draft' | 'schedule' | 'now';
-  postsAndComments: Array<{ content: string; attachments: string[] }>;
+  // a URL string or { path, alt?, thumbnail?, thumbnailTimestamp? }
+  postsAndComments: Array<{
+    content: string;
+    attachments: Array<z.infer<typeof attachment>>;
+  }>;
   settings: Record<string, any>;
 };
 
@@ -78,6 +85,8 @@ export const toMedia = (
         thumbnail: a.thumbnail,
         thumbnailTimestamp: a.thumbnailTimestamp,
       };
+
+dayjs.extend(utc);
 
 @Injectable()
 export class IntegrationSchedulePostTool implements AgentToolInterface {
@@ -290,6 +299,12 @@ If validation fails, the result contains output.errors describing what to fix; t
           idempotentHint: false,
           openWorldHint: true,
         },
+        // apps that support MCP Apps show the created posts in a widget
+        _meta: {
+          ui: {
+            resourceUri: POSTS_WIDGET_URI,
+          },
+        },
       },
       description: `
 Use this when the user wants to create a draft, scheduled, or immediate social media post on their connected channels, based on the integrationSchema tool.
@@ -379,6 +394,22 @@ If validation fails, the result contains output.errors describing what to fix; t
                 .describe(
                   'Public preview page of the created post, share it with the user'
                 ),
+              integrationName: z.string().optional(),
+              platform: z.string().optional(),
+              integrationPicture: z
+                .string()
+                .nullable()
+                .optional()
+                .describe("The channel's profile picture URL, null when it has none"),
+              // what was created, for the posts widget: hosts don't all send
+              // the tool input to the widget
+              publishDate: z.string().optional().describe('UTC time'),
+              type: z.enum(['draft', 'schedule', 'now']).optional(),
+              content: z.string().optional().describe('The content of the post'),
+              attachments: z
+                .array(attachment)
+                .optional()
+                .describe('The media of the post'),
             })
           )
           .or(z.object({ errors: z.string() })),
@@ -435,9 +466,7 @@ If validation fails, the result contains output.errors describing what to fix; t
             settings: platform.settings,
             value: platform.postsAndComments.map((p: any) => ({
               content: p.content,
-              image: (p.attachments || []).map((path: string) => ({
-                path,
-              })),
+              image: (p.attachments || []).map(toMedia),
             })),
           },
         ]
@@ -525,9 +554,9 @@ If validation fails, the result contains output.errors describing what to fix; t
                 content: p.content,
                 id: makeId(10),
                 delay: 0,
-                image: p.attachments.map((p: any) => ({
+                image: p.attachments.map((a: any) => ({
                   id: makeId(10),
-                  path: p,
+                  ...toMedia(a),
                 })),
               })),
             },
@@ -540,6 +569,15 @@ If validation fails, the result contains output.errors describing what to fix; t
         ...output.map((p) => ({
           ...p,
           previewUrl: `${process.env.FRONTEND_URL}/p/${p.postId}?share=true`,
+          // the channel, as postsListTool names it, and what was created,
+          // for the posts widget (hosts don't all send it the tool input)
+          integrationName: integration.name,
+          platform: integration.providerIdentifier,
+          integrationPicture: integration.picture || null,
+          publishDate: dayjs.utc(post.date).format('YYYY-MM-DDTHH:mm:ss'),
+          type: post.type,
+          content: post.postsAndComments[0]?.content || '',
+          attachments: post.postsAndComments[0]?.attachments || [],
         }))
       );
     }

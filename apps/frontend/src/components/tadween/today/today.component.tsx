@@ -16,6 +16,7 @@ import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validatio
 import { useFeatures } from '@gitroom/frontend/components/tadween/instance/instance.settings';
 import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { usePostErrorText } from '@gitroom/frontend/components/tadween/workspace/chip.preview';
 import {
   Button,
   Icon,
@@ -461,6 +462,7 @@ const Attention: FC<{
   onReconnect: (i: TodayIntegration) => () => void;
 }> = ({ failed, channels, loading, onOpen, onReconnect }) => {
   const t = useT();
+  const errorText = usePostErrorText();
   const total = failed.length + channels.length;
   return (
     <section className="tdw-card" aria-label={t('today_needs_attention', 'Needs attention')}>
@@ -485,7 +487,7 @@ const Attention: FC<{
               <span className="tdw-attn-ico is-bad"><Icon name="triangle-alert" size={16} /></span>
               <div>
                 <b dir="auto">{textOf(p) || p.integration?.name}</b>
-                <span dir="auto">{p.error || t('today_failed_generic', 'Publishing to {{name}} failed.', { name: p.integration?.name })}</span>
+                <span dir="auto">{errorText(p) || t('today_failed_generic', 'Publishing to {{name}} failed.', { name: p.integration?.name, interpolation: { escapeValue: false } })}</span>
               </div>
               <Button size="sm" variant="secondary" onClick={onOpen(p)}>
                 {t('today_open', 'Open')}

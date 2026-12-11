@@ -33,6 +33,33 @@ const fullText = (content: string) =>
     false
   ).trim();
 
+// A failed post's text in the user's language: the API marks its fixed reasons
+// with errorCode, anything else is the platform's own message as it came
+export const usePostErrorText = () => {
+  const t = useT();
+  return useCallback(
+    (post: {
+      error?: string | null;
+      errorCode?: string | null;
+      integration?: { name?: string } | null;
+    }) => {
+      // the channel's name as typed ("Tom & Jerry's"), not HTML-escaped
+      const vars = { name: post.integration?.name || '', interpolation: { escapeValue: false } };
+      switch (post.errorCode) {
+        case 'reconnect':
+          return t('tdw_post_error_reconnect', "We couldn't post to {{name}} because the channel needs to be reconnected.", vars);
+        case 'disabled':
+          return t('tdw_post_error_disabled', "We couldn't post to {{name}} because the channel is disabled.", vars);
+        case 'unconfirmed':
+          return t('tdw_post_error_unconfirmed', "Your post was sent to {{name}}, but we couldn't confirm it was published. Check the account before posting again to avoid a duplicate.", vars);
+        default:
+          return post.error || '';
+      }
+    },
+    [t]
+  );
+};
+
 export const ChipPreview: FC<{
   anchor: RefObject<HTMLElement>;
   post: any;
@@ -41,6 +68,7 @@ export const ChipPreview: FC<{
   actions: ChipAction[];
 }> = ({ anchor, post, stateKey, onEdit, actions }) => {
   const t = useT();
+  const errorText = usePostErrorText();
   const card = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [open, setOpen] = useState(false);
@@ -191,7 +219,7 @@ export const ChipPreview: FC<{
       {stateKey === 'failed' && (
         <div className="tdw-chip-card-error" role="note">
           <Icon name="triangle-alert" size={14} />
-          <span>{post.error || t('tdw_ws_failed_unknown', 'Publishing failed. Open the post to try again.')}</span>
+          <span>{errorText(post) || t('tdw_ws_failed_unknown', 'Publishing failed. Open the post to try again.')}</span>
         </div>
       )}
       <p className="tdw-chip-card-text" dir="auto" tabIndex={text.length > 280 ? 0 : -1}>

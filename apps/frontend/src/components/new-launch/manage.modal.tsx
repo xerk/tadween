@@ -143,6 +143,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     serverChecks,
     setServerChecks,
     blockers,
+    stripLinks,
   } = useLaunchStore(
     useShallow((state) => ({
       hide: state.hide,
@@ -165,6 +166,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       serverChecks: state.serverChecks,
       setServerChecks: state.setServerChecks,
       blockers: state.blockers,
+      stripLinks: state.stripLinks,
     }))
   );
   // the date sheet applies its changes only on save
@@ -515,7 +517,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               messages: allValues
                 // platforms that remove links won't keep shortlinks either
                 .filter(
-                  (p: any) => !integrationById(p.id)?.integration?.stripLinks
+                  (p: any) =>
+                    !(
+                      stripLinks[p.id] ??
+                      integrationById(p.id)?.integration?.stripLinks
+                    )
                 )
                 .flatMap((p: any) => p.values.flatMap((a: any) => a.content)),
             }),
@@ -612,7 +618,16 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         }
       }
     },
-    [ref, repeater, tags, date, addEditSets, dummy, shortlinkPreferenceData]
+    [
+      ref,
+      repeater,
+      tags,
+      date,
+      addEditSets,
+      dummy,
+      shortlinkPreferenceData,
+      stripLinks,
+    ]
   );
 
   const scheduleLabel = dummy

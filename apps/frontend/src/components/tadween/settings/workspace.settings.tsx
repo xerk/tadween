@@ -185,7 +185,8 @@ export const GeneralSettings: FC = () => {
           <Pill tone={user?.role === 'USER' ? 'neutral' : 'brand'}>{role}</Pill>
         </SettingsRow>
       </SettingsSection>
-      {isOn('shortLinks') ? (
+      {/* saving it needs an admin on the server, like renaming */}
+      {isOn('shortLinks') && canRename ? (
         <SettingsSection
           title={t('shortlink_settings', 'Shortlink Settings')}
           description={t(

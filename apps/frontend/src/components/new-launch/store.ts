@@ -146,6 +146,9 @@ interface StoreState {
   setLoaded?: (loaded: boolean) => void;
   setChars: (id: string, chars: number) => void;
   chars: Record<string, number>;
+  // per channel, whether its links will be removed with its post settings
+  setStripLinks: (id: string, stripLinks: boolean) => void;
+  stripLinks: Record<string, boolean>;
   setComments: (comments: boolean | 'no-media') => void;
   baseline?: string;
   setBaseline: () => void;
@@ -182,6 +185,7 @@ const initialState = {
   baseline: undefined as undefined | string,
   serverChecks: [] as ServerCheck[],
   blockers: {} as Record<string, string>,
+  stripLinks: {},
 };
 
 // everything the user can change in the composer, to tell if closing it loses work
@@ -709,6 +713,13 @@ export const useLaunchStore = create<StoreState>()((set) => ({
       chars: {
         ...state.chars,
         [id]: chars,
+      },
+    })),
+  setStripLinks: (id: string, stripLinks: boolean) =>
+    set((state) => ({
+      stripLinks: {
+        ...state.stripLinks,
+        [id]: stripLinks,
       },
     })),
   setComments: (comments: boolean | 'no-media') =>

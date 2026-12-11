@@ -181,16 +181,28 @@ export const MainBillingComponent: FC<{
   const toggleCancel = useCallback(
     async (resume: boolean) => {
       let feedback = '';
+      // after a failed renewal, Stripe cancels at once instead of at the end
+      // of the period (StripeService.setToCancel), so the dialog says so
+      let unpaid = false;
       if (!resume) {
         const current = planFor(subscription?.subscriptionTier || '');
+        unpaid = await fetch('/billing/renewal')
+          .then((r) => r.json())
+          .then((r) => !!r?.unpaid)
+          .catch(() => false);
         if (
           !(await dialogs.confirm({
             title: t('tdw_cancel_subscription_q', 'Cancel your subscription?'),
-            description: t(
-              'tdw_cancel_subscription_desc_plan',
-              'You keep {{name}} until the end of this billing period. After that the workspace has no plan.',
-              { name: current?.name || '' }
-            ),
+            description: unpaid
+              ? t(
+                  'billing_cancel_unpaid_confirmation',
+                  'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Tadween as soon as you confirm, are you sure?'
+                )
+              : t(
+                  'tdw_cancel_subscription_desc_plan',
+                  'You keep {{name}} until the end of this billing period. After that the workspace has no plan.',
+                  { name: current?.name || '' }
+                ),
             confirmLabel: t('tdw_yes_cancel', 'Yes, cancel'),
             cancelLabel: t('tdw_billing_keep_plan', 'Keep my plan'),
             tone: 'destructive',
@@ -221,6 +233,14 @@ export const MainBillingComponent: FC<{
           body: JSON.stringify({ feedback }),
         })
       ).json();
+      if (unpaid && cancel_at) {
+        // the subscription is gone already: show the workspace without a plan
+        mutate('/user/subscription');
+        mutate('/user/self');
+        toast.show(t('tdw_cancelled_now', 'Your subscription is cancelled.'));
+        setLoading(false);
+        return;
+      }
       setSubscription((subs) => ({ ...subs!, cancelAt: cancel_at || null }));
       toast.show(
         cancel_at

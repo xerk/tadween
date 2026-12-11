@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
-import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, type ChannelFacts } from '@/lib/channels';
+import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, networkName, otherNetworks, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
@@ -18,7 +18,7 @@ import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
 import { PricingTable } from './PricingTable';
-import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons, networkName } from './sections';
+import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons } from './sections';
 import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
@@ -86,8 +86,7 @@ function PricingSection({ t, children }: { t: Dict; children: ReactNode }) {
 export async function LandingPage({ t }: { t: Dict }) {
   const [pricing, active] = await Promise.all([loadPricing(), loadActiveProviders()]);
   // "{networks}": the networks beyond the five that customers can connect now (Admin → Providers)
-  const networks = OTHER_CHANNELS.filter(connectable(active)).map((c) => networkName(t, c.slug)).join(t.homeFaq.networksSep);
-  const faq = t.homeFaq.items.map((f) => ({ ...f, content: f.content.replace('{networks}', networks) }));
+  const faq = t.homeFaq.items.map((f) => ({ ...f, content: f.content.replace('{networks}', otherNetworks(t, active)) }));
   return (
     <Shell t={t} path={PATHS.home} jsonLd={[softwareApplication(t), faqPage(faq)]} intro>
       <Hero t={t} />

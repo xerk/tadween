@@ -6,6 +6,7 @@
 //   settings → the provider's settings DTO in libraries/nestjs-libraries/src/dtos/posts/providers-settings
 // The words (titles, rules, FAQ) live in content/channels.en.ts and content/channels.ar.ts.
 
+import type { Dict } from '@/content/types';
 import { API_URL } from './config';
 
 /** How the page's mini preview draws a post on this network. */
@@ -102,6 +103,14 @@ export const providersOf = (net: { icon: string; providers?: string[] }) => net.
 /** Whether customers can connect a network now, by the list from loadActiveProviders. While
     that list can't be read (null), every network counts, so a page still lists them all. */
 export const connectable = (active: Set<string> | null) => (net: { icon: string; providers?: string[] }) => !active || providersOf(net).some((id) => active.has(id));
+
+/** A network's name in a language: its page's name, the local spelling of one without a page, or
+    the brand spelling. */
+export const networkName = (t: Dict, slug: string) => t.channels.items[slug]?.name ?? t.channels.others[slug]?.name ?? networkBySlug(slug)!.name;
+
+/** The networks beyond the five that customers can connect now, by name, joined for the home FAQ's
+    "{networks}" (its `networksSep`). */
+export const otherNetworks = (t: Dict, active: Set<string> | null) => OTHER_CHANNELS.filter(connectable(active)).map((c) => networkName(t, c.slug)).join(t.homeFaq.networksSep);
 
 /** The networks customers can connect now (switched on in Admin → Providers, with the app's
     keys set), as provider identifiers, from the app's public GET /integrations (the list the

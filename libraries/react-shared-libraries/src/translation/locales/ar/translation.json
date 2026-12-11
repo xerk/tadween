@@ -634,6 +634,7 @@
   "tdw_yes_cancel": "نعم، ألغِ",
   "tdw_billing_keep_plan": "أبقِ خطتي",
   "tdw_cancel_scheduled": "تنتهي خطتك في {{date}}.",
+  "tdw_cancelled_now": "تم إلغاء اشتراكك.",
   "tdw_resumed": "اشتراكك مستمر.",
   "tdw_change_plan_q": "تغيير خطتك؟",
   "tdw_team_removed": "سيُزال أعضاء فريقك من مساحة العمل هذه.",
@@ -3105,6 +3106,7 @@
   "tdw_cookie_settings": "إعدادات ملفات تعريف الارتباط",
   "telegram_channel_tab": "قناة",
   "telegram_group_tab": "مجموعة",
+  "telegram_chat_type": "نوع المحادثة",
   "telegram_option_qr": "امسح رمز الاستجابة السريعة (QR) باستخدام هاتفك",
   "telegram_option_link": "افتح الرابط على جهاز مثبّت عليه تيليجرام",
   "telegram_option_search_channel": "ابحث عن البوت في تيليجرام وأضفه مشرفًا في قناتك",
@@ -3113,5 +3115,5 @@
   "telegram_open_in_telegram": "فتح في تيليجرام",
   "telegram_bot_added": "أضفت البوت، متابعة",
   "telegram_still_waiting": "هل ما زلت تنتظر؟ تأكّد من أن البوت مشرف في المحادثة التي أرسلت فيها الأمر.",
-  "billing_cancel_unpaid_confirmation": "لم تنجح عملية الدفع الأخيرة، لذا سيسري الإلغاء فورًا. ستفقد إمكانية الوصول إلى Tadween بمجرد تأكيد الإلغاء. هل أنت متأكد؟"
+  "billing_cancel_unpaid_confirmation": "لم تنجح عملية الدفع الأخيرة، لذا سيسري الإلغاء فورًا. ستفقد إمكانية الوصول إلى تدوين بمجرد تأكيد الإلغاء. هل أنت متأكد؟"
 }

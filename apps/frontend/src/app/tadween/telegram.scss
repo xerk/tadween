@@ -1,0 +1,40 @@
+// Tadween: the Telegram connect dialog (components/launches/web3/providers/
+// telegram.provider.tsx, opened from add.provider.component.tsx in the app
+// modal). It draws inside the UI kit scope (.tdw-ui), so the tokens below are
+// the kit's names. Loaded from global.scss.
+
+body {
+  .tdw-telegram { display: flex; flex-direction: column; align-items: stretch; gap: 16px; white-space: normal; }
+  .tdw-telegram > .pz-seg { align-self: center; }
+  .tdw-telegram-loading { display: flex; justify-content: center; padding: 24px 0; }
+
+  // ── The three ways to add the bot ────────────────────────────────────────
+  .tdw-telegram-option { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .tdw-telegram-hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .tdw-telegram-hint strong { font-weight: 600; color: var(--foreground); }
+  // the QR code needs a light ground to scan, in both themes
+  .tdw-telegram-qr { width: 200px; height: 200px; padding: 8px; border-radius: var(--radius-lg); background: #fff; box-shadow: 0 0 0 1px var(--border); }
+
+  // "or" between the options: a hairline each side
+  .tdw-telegram-or { display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .tdw-telegram-or::before,
+  .tdw-telegram-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  // the bot's username, and the warning about look-alike bots
+  .tdw-telegram-bot { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; line-height: 20px; color: var(--foreground); }
+  .tdw-telegram-bot strong { font-weight: 600; }
+  .tdw-telegram-risk { display: inline-flex; color: var(--warning); cursor: help; border-radius: var(--radius-sm); }
+  .tdw-telegram-risk:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tdw-telegram .pz-tip { white-space: pre-line; width: max-content; max-width: 280px; }
+
+  // ── Actions ──────────────────────────────────────────────────────────────
+  .tdw-telegram-foot { display: flex; justify-content: flex-end; padding-top: 4px; }
+  .tdw-telegram-foot.is-start { justify-content: flex-start; }
+  // continue and back point the way the text reads
+  html[dir='rtl'] & .tdw-telegram-foot .pz-icon { transform: scaleX(-1); }
+
+  // Phones: the modal is a bottom sheet; the actions span its width
+  @media (max-width: 640px) {
+    .tdw-telegram-foot > .pz-btn { flex: 1; }
+  }
+}

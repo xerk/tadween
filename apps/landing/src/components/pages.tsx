@@ -30,7 +30,8 @@ function Shell({ t, path, children, jsonLd, langs = LANGS, intro }: { t: Dict; p
   const altHref = localePath(other, langs.includes(other) ? path : PATHS.home);
   // Every page states which organization it belongs to (name, URL, logo and the brand's own
   // profiles), so search engines and AI assistants tie each page to Tadween, not just the home page.
-  const ld = [organization(t), ...(jsonLd ?? [])];
+  // The site node names that organization as its publisher by @id, so each page's graph links to it.
+  const ld = [organization(t), website(), ...(jsonLd ?? [])];
   return (
     <div className={cx('pz-landing', t.lang === 'ar' && 'is-ar')} data-landing>
       {intro ? <HomeIntro /> : null}
@@ -88,7 +89,7 @@ export async function LandingPage({ t }: { t: Dict }) {
   const networks = OTHER_CHANNELS.filter(connectable(active)).map((c) => networkName(t, c.slug)).join(t.homeFaq.networksSep);
   const faq = t.homeFaq.items.map((f) => ({ ...f, content: f.content.replace('{networks}', networks) }));
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[website(), softwareApplication(t), faqPage(faq)]} intro>
+    <Shell t={t} path={PATHS.home} jsonLd={[softwareApplication(t), faqPage(faq)]} intro>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />

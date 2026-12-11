@@ -31,11 +31,17 @@ $phone: '(max-width: 1025px)';
   .tdw-fb-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; color: var(--muted-foreground); }
   .tdw-fb-icon:hover { color: var(--foreground); }
 
-  .tdw-fb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--space-12); align-items: start; width: 100%; box-sizing: border-box; }
+  // Plans (and the questions under them) beside the payment, which spans both
+  // rows so it stays in view while it fits the window (`is-tall`: it doesn't).
+  // The payment column takes about a third of the width, 340 to 440px.
+  .tdw-fb-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 36%, 440px); grid-template-rows: auto 1fr; gap: var(--space-12); align-items: start; width: 100%; box-sizing: border-box; }
   // the full screen; on Billing the page has its own padding
   &.tdw-fb .tdw-fb-body { max-width: 1280px; margin: 0 auto; padding: var(--space-10, 40px) var(--space-10, 40px) 64px; }
-  .tdw-fb-plans { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
-  .tdw-fb-pay { position: sticky; top: var(--space-6); display: grid; gap: var(--space-3); min-width: 0; scroll-margin-top: var(--space-4); }
+  // the tiers lay themselves out on the column's width (container queries below)
+  .tdw-fb-plans { grid-column: 1; grid-row: 1; container: tdw-fb-plans / inline-size; display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
+  .tdw-fb-pay { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--space-6); display: grid; gap: var(--space-3); min-width: 0; scroll-margin-top: var(--space-4); }
+  .tdw-fb-pay.is-tall { position: static; }
+  .tdw-fb-after { grid-column: 1; grid-row: 2; min-width: 0; }
 
   .tdw-fb-intro { display: grid; gap: var(--space-3); justify-items: start; }
   .tdw-fb-title { margin: 0; font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
@@ -50,34 +56,52 @@ $phone: '(max-width: 1025px)';
   .tdw-fb-choose { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
   .tdw-fb-h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
 
-  // Tier cards (Postiz's plan boxes): a radio group, one tap each
+  // Tier cards (Postiz's plan boxes): a radio group, one tap each. Every card
+  // has the same rows (name, price, founder tag) so the prices share a line;
+  // "Most popular" sits on the card's top edge, as the kit's pricing tiers.
   .tdw-tiers { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-3); }
   .tdw-tiers[data-count='1'] { --cols: 1; }
   .tdw-tiers[data-count='2'] { --cols: 2; }
   .tdw-tiers[data-count='4'] { --cols: 4; }
-  .tdw-tier { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; min-height: 104px; margin: 0; padding: var(--space-4) var(--space-5); border: 0; border-radius: var(--radius-xl); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
+  .tdw-tier { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; min-height: 104px; margin: 0; padding: var(--space-5) var(--space-5) var(--space-4); border: 0; border-radius: var(--radius-xl); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
   .tdw-tier:hover { box-shadow: 0 0 0 1px var(--input), var(--shadow-md); }
   .tdw-tier:active { transform: scale(0.98); }
   .tdw-tier:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .tdw-tier.is-on { background: color-mix(in oklab, var(--primary-soft) 65%, var(--card)); box-shadow: 0 0 0 2px var(--primary), var(--shadow-md); }
   .tdw-tier:disabled { cursor: default; transform: none; }
   .tdw-tier:disabled:not(.is-on) { opacity: 0.6; }
-  .tdw-tier-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-  .tdw-tier-name { font-size: 16px; line-height: 22px; font-weight: 600; }
-  .tdw-tier-flag { padding: 2px 8px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
-  .tdw-tier-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
-  .tdw-tier-amount { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tdw-tier-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; }
+  .tdw-tier-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 22px; font-weight: 600; }
+  // out of the flow: it never pushes its card's price down
+  .tdw-tier-flag { position: absolute; top: 0; inset-inline: 0; width: max-content; max-width: calc(100% - var(--space-6)); margin-inline: auto; transform: translateY(-50%); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; padding: 3px 10px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+  // the price and "/ month" on one line, on the price's baseline
+  .tdw-tier-price { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 6px; min-width: 0; }
+  .tdw-tier-amount { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   // a tile's price (PriceAmount) keeps its cents full size
   .tdw-tier-amount .tdw-price-cents { font-size: inherit; line-height: inherit; vertical-align: baseline; letter-spacing: inherit; }
-  .tdw-tier-per { font-size: 13px; color: var(--muted-foreground); }
-  .tdw-tier .tdw-founder { margin: 0; }
+  .tdw-tier-per { font-size: 13px; line-height: 18px; color: var(--muted-foreground); white-space: nowrap; }
+  .tdw-tier .tdw-founder { margin: auto 0 0; }
   // the tile keeps the tag; the regular price is under Features
   .tdw-tier .tdw-founder-regular { display: none; }
 
   .tdw-fb-features { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
   .tdw-fb-features .tdw-plan-features { margin: 0; padding: 0; border: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
-  .tdw-fb-faq { margin-top: var(--space-6); }
   .tdw-fb-pay .tdw-plan-later { padding-top: var(--space-1); }
+
+  // A narrow plans column (the payment beside it, a sidebar open): one row
+  // per plan, as on phones, and one column of features
+  @container tdw-fb-plans (max-width: 599px) {
+    .tdw-tiers { --cols: 1 !important; gap: var(--space-2); }
+    .tdw-tier { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px var(--space-3); min-height: 72px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); }
+    .tdw-tier-top { grid-column: 1; justify-content: flex-start; }
+    .tdw-tier-flag { position: static; max-width: none; margin: 0; transform: none; font-size: 11px; padding: 2px 8px; }
+    .tdw-tier-price { grid-column: 2; grid-row: 1 / span 2; }
+    .tdw-tier .tdw-founder { grid-column: 1; margin: 0; }
+    .tdw-tier-amount { font-size: 26px; line-height: 30px; }
+  }
+  @container tdw-fb-plans (max-width: 479px) {
+    .tdw-fb-features .tdw-plan-features { grid-template-columns: minmax(0, 1fr); }
+  }
   .tdw-fb-bar { display: none; }
 
   &.is-ar .tdw-fb-title { font-size: 32px; line-height: 48px; letter-spacing: 0; }
@@ -86,22 +110,25 @@ $phone: '(max-width: 1025px)';
   @media #{$phone} {
     .tdw-fb-head { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
     .tdw-fb-tools { gap: 2px; }
-    .tdw-fb-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    // stacked in source order: plans, payment, questions
+    .tdw-fb-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-8); }
+    .tdw-fb-plans, .tdw-fb-pay, .tdw-fb-after { grid-column: auto; grid-row: auto; }
     &.tdw-fb .tdw-fb-body { padding: var(--space-6) var(--space-4) 112px; }
     .tdw-fb-pay { position: static; }
     .tdw-fb-title { font-size: 28px; line-height: 34px; }
     &.is-ar .tdw-fb-title { font-size: 26px; line-height: 40px; }
     .tdw-fb-checks { flex-direction: column; gap: var(--space-2); }
-    // as Postiz: the questions stay on wide screens, the payment comes sooner
-    .tdw-fb-faq { display: none; }
+    // as Postiz: the first billing screen keeps the questions for wide screens
+    .tdw-fb-faq, &.tdw-fb .tdw-fb-after { display: none; }
     .tdw-fb-features { margin-top: var(--space-2); }
     .tdw-fb-features .tdw-plan-features { grid-template-columns: minmax(0, 1fr); }
     // one row per plan: name and tags at the start, the price at the end
     .tdw-tiers { --cols: 1 !important; gap: var(--space-2); }
     .tdw-tier { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px var(--space-3); min-height: 72px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); }
     .tdw-tier-top { grid-column: 1; justify-content: flex-start; }
+    .tdw-tier-flag { position: static; max-width: none; margin: 0; transform: none; font-size: 11px; padding: 2px 8px; }
     .tdw-tier-price { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
-    .tdw-tier .tdw-founder { grid-column: 1; }
+    .tdw-tier .tdw-founder { grid-column: 1; margin: 0; }
     .tdw-tier-amount { font-size: 26px; line-height: 30px; }
     .tdw-fb-bar { position: fixed; z-index: 50; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.35); animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
     .tdw-fb-bar-text { display: grid; min-width: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }

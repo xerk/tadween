@@ -52,7 +52,6 @@
 
   // ── Billing (design system: BillingScreen / PricingTable) ─────────────────
   // BillingToggle + PlanCard pieces the kit doesn't carry (bundle.css)
-  .pz-billtoggle-save { padding: 3px 8px; border-radius: var(--radius-full); background: var(--success-soft); color: var(--success); font-weight: 600; }
   .pz-plan-flag { font-size: 12px; line-height: 16px; font-weight: 500; padding: 3px 8px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); }
   .pz-plan-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: var(--space-2); font-size: 14px; line-height: 20px; flex: 1; }
   .pz-plan-list li { display: flex; gap: var(--space-2); align-items: flex-start; }
@@ -129,7 +128,7 @@
   .tdw-plan-flag.is-current { background: var(--muted); color: var(--foreground); }
   .tdw-plan-for { margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .tdw-plan-price { display: flex; align-items: baseline; gap: 6px; margin-top: var(--space-4); }
-  .tdw-plan-amount { font-family: var(--font-mono); font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .tdw-plan-amount { font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .tdw-plan-per { font-size: 15px; color: var(--muted-foreground); }
   // The cents of a price (PriceAmount): half size and raised, so $7.99 shows a large 7 and a small .99.
   // A line of their own size, which their rolling digits need.
@@ -152,7 +151,11 @@
 
 
   .tdw-section-title { margin: 0 0 var(--space-4); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; text-align: center; }
-  .tdw-billing-faq { width: 100%; max-width: 720px; margin: 0 auto; }
+  // The questions take the column they sit in (beside the payment, or the
+  // page's width under the plan cards), titled like the page's other sections
+  .tdw-billing-faq { width: 100%; min-width: 0; }
+  .tdw-billing-faq .tdw-section-title { font-size: 20px; line-height: 26px; text-align: start; }
+  .tdw-billing-faq .pz-acc-body { max-width: 760px; }
 
   // Current plan (subscribed workspaces)
   .tdw-current-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
@@ -169,7 +172,7 @@
   .tdw-order-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
   .tdw-order-name { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
   .tdw-order-price { display: flex; align-items: baseline; gap: 4px; flex: none; }
-  .tdw-order-amount { font-family: var(--font-mono); font-size: 28px; line-height: 32px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tdw-order-amount { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tdw-order-more { margin-top: var(--space-2); padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--primary); cursor: pointer; }
   .tdw-checkout-state { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); text-align: center; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
   .tdw-checkout-state h3 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
@@ -301,10 +304,20 @@
 // filled in the brand colour), the payment method, AI credits, the billing
 // history and the questions
 .tdw-ui {
-  &.tdw-billing-page:has(> .tdw-billing-head), .tdw-billing-page:has(> .tdw-billing-head) { gap: var(--space-6); max-width: 1120px; padding-inline: var(--space-6); }
+  &.tdw-billing-page:has(> .tdw-billing-head), .tdw-billing-page:has(> .tdw-billing-head) { gap: var(--space-6); max-width: 1280px; padding-inline: var(--space-6); }
   .tdw-billing-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
   .tdw-billing-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
   .tdw-billing-lead { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--muted-foreground); }
+
+  // A workspace without a paid plan: the one-page checkout (PlanCheckout,
+  // onboarding.scss). Too narrow for the payment beside the plans (the sidebar
+  // takes its share), it stacks: plans, payment, questions.
+  .tdw-billing-checkout { container: tdw-billing-checkout / inline-size; }
+  @container tdw-billing-checkout (max-width: 899px) {
+    .tdw-billing-checkout .tdw-fb-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-8); }
+    .tdw-billing-checkout :is(.tdw-fb-plans, .tdw-fb-pay, .tdw-fb-after) { grid-column: auto; grid-row: auto; }
+    .tdw-billing-checkout .tdw-fb-pay { position: static; }
+  }
 
   // The current plan: the brand fill, its own tokens so everything inside
   // (meters, buttons, notes) follows

@@ -6,6 +6,7 @@ import React, { FC } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
   Icon,
+  Pill,
   RollingNumber,
   SegmentedControl,
 } from '@gitroom/frontend/components/tadween/ui';
@@ -59,9 +60,9 @@ export const PeriodToggle: FC<{
         ]}
       />
       {save > 0 ? (
-        <span className="pz-billtoggle-save caption">
+        <Pill tone="ok">
           {t('tdw_save_percent', 'Save {{n}}%', { n: save })}
-        </span>
+        </Pill>
       ) : null}
     </div>
   );

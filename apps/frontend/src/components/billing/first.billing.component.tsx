@@ -267,7 +267,8 @@ const TierPicker: FC<{
 export const PlanCheckout: FC<{
   // above the picker (the first billing screen's headline)
   intro?: ReactNode;
-  // under the features (the questions)
+  // under the features, beside the payment (the questions); phones show it
+  // after the payment
   after?: ReactNode;
   // under the payment form ("Maybe later"); hidden once the payment is sent
   aside?: ReactNode;
@@ -290,6 +291,10 @@ export const PlanCheckout: FC<{
   const [locked, setLocked] = useState(false);
   const pay = useRef<HTMLDivElement>(null);
   const [payInView, setPayInView] = useState(true);
+  // The payment stays in view beside the plans only while all of it fits the
+  // window: a taller form (Stripe Link's code) scrolls with the page, so its
+  // button is never out of reach
+  const [payFits, setPayFits] = useState(true);
   const plan = plans.find((p) => p.tier === picked) || featured;
 
   useEffect(() => {
@@ -304,6 +309,23 @@ export const PlanCheckout: FC<{
     observer.observe(el);
     return () => observer.disconnect();
   }, [plans.length]);
+
+  useEffect(() => {
+    const el = pay.current;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    // its top offset and as much room under it (onboarding.scss)
+    const measure = () =>
+      setPayFits(el.offsetHeight <= window.innerHeight - 48);
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
 
   return (
     <div className="tdw-fb-body">
@@ -345,10 +367,9 @@ export const PlanCheckout: FC<{
             <Skeleton height={104} radius={16} />
           </div>
         )}
-        {after}
       </section>
 
-      <aside ref={pay} className="tdw-fb-pay">
+      <aside ref={pay} className={cx('tdw-fb-pay', !payFits && 'is-tall')}>
         {plan ? (
           <CheckoutPanel
             plan={plan}
@@ -361,6 +382,8 @@ export const PlanCheckout: FC<{
         )}
         {locked ? null : aside}
       </aside>
+
+      {after ? <div className="tdw-fb-after">{after}</div> : null}
 
       {standalone && plan && !payInView && !locked ? (
         <div className="tdw-fb-bar">

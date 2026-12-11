@@ -1379,6 +1379,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-nav-dd .pz-nav-link svg { transition: transform var(--duration-fast) ease; }
 .pz-nav-dd:hover .pz-nav-link svg, .pz-nav-dd:focus-within .pz-nav-link svg { transform: rotate(180deg); }
 .pz-sheet-sub { display: flex !important; align-items: center; gap: 10px; padding-inline-start: 28px !important; font-size: 15px !important; color: var(--muted-foreground) !important; }
+.pz-sheet-sub.is-all { color: var(--primary) !important; }
 .pz-sheet-group { display: contents; }
 /* product marks sit on a white tile so dark marks (Cursor) stay visible in dark mode */
 .pz-tile-ic.is-logo, .pz-aichip-ic.is-logo { background: #fff; border: 1px solid var(--border); }

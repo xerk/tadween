@@ -43,14 +43,15 @@ export const usePostErrorText = () => {
       errorCode?: string | null;
       integration?: { name?: string } | null;
     }) => {
-      const name = post.integration?.name || '';
+      // the channel's name as typed ("Tom & Jerry's"), not HTML-escaped
+      const vars = { name: post.integration?.name || '', interpolation: { escapeValue: false } };
       switch (post.errorCode) {
         case 'reconnect':
-          return t('tdw_post_error_reconnect', "We couldn't post to {{name}} because the channel needs to be reconnected.", { name });
+          return t('tdw_post_error_reconnect', "We couldn't post to {{name}} because the channel needs to be reconnected.", vars);
         case 'disabled':
-          return t('tdw_post_error_disabled', "We couldn't post to {{name}} because the channel is disabled.", { name });
+          return t('tdw_post_error_disabled', "We couldn't post to {{name}} because the channel is disabled.", vars);
         case 'unconfirmed':
-          return t('tdw_post_error_unconfirmed', "Your post was sent to {{name}}, but we couldn't confirm it was published. Check the account before posting again to avoid a duplicate.", { name });
+          return t('tdw_post_error_unconfirmed', "Your post was sent to {{name}}, but we couldn't confirm it was published. Check the account before posting again to avoid a duplicate.", vars);
         default:
           return post.error || '';
       }

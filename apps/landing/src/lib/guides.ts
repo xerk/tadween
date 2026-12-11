@@ -150,8 +150,8 @@ export const GUIDES: GuideFacts[] = [
       { label: 'Postilik pricing', url: 'https://postilik.com/en/pricing', checked: '2026-12-10' },
     ],
   },
-  // Teams and agencies, and writing Arabic posts with AI: one per language each. Prices and
-  // approvals are the /compare pages' facts, from each tool's pricing page.
+  // Teams and agencies, and writing Arabic posts with AI: one per language each. Prices,
+  // approvals and Arabic interfaces are the /compare pages' facts, from each tool's own pages.
   {
     slug: 'social-media-tools-for-teams-and-agencies',
     lang: 'en',
@@ -169,10 +169,17 @@ export const GUIDES: GuideFacts[] = [
       { label: 'Planable pricing', url: 'https://planable.io/pricing/', checked: '2026-12-10' },
       { label: 'Post Araby pricing', url: 'https://www.postaraby.com/en/pricing', checked: '2026-12-10' },
       { label: 'Postilik pricing', url: 'https://postilik.com/en/pricing', checked: '2026-12-10' },
+      { label: 'Postilik for agencies (FAQ: client approval)', url: 'https://postilik.com/en/solutions/social-media-agencies', checked: '2026-12-11' },
       { label: 'SocialPilot plans', url: 'https://www.socialpilot.co/plans', checked: '2026-12-10' },
       { label: 'SocialBee pricing', url: 'https://socialbee.com/pricing/', checked: '2026-12-10' },
       { label: 'Sendible pricing', url: 'https://www.sendible.com/pricing', checked: '2026-12-11' },
       { label: 'Vista Social pricing', url: 'https://vistasocial.com/pricing/', checked: '2026-12-11' },
+      { label: 'Hootsuite Help: Change your language', url: 'https://help.hootsuite.com/s/article/change-language', checked: '2026-12-10' },
+      { label: 'Vista Social Help Center: dashboard language', url: 'https://support.vistasocial.com/hc/en-us/articles/49933697466523', checked: '2026-12-11' },
+      { label: 'SocialBee Help Center: Multiple languages', url: 'https://help.socialbee.com/hc/en-us/articles/29979125509271', checked: '2026-12-10' },
+      { label: 'Metricool Help: Manage your account settings', url: 'https://help.metricool.com/manage-your-account-settings-lgz76', checked: '2026-12-10' },
+      { label: 'Later Help Center: app languages', url: 'https://help.later.com/en/articles/14689601', checked: '2026-12-10' },
+      { label: 'Post Araby', url: 'https://www.postaraby.com/en', checked: '2026-12-10' },
     ],
   },
   {
@@ -203,10 +210,17 @@ export const GUIDES: GuideFacts[] = [
       { label: 'Planable pricing', url: 'https://planable.io/pricing/', checked: '2026-12-10' },
       { label: 'Post Araby pricing', url: 'https://www.postaraby.com/en/pricing', checked: '2026-12-10' },
       { label: 'Postilik pricing', url: 'https://postilik.com/en/pricing', checked: '2026-12-10' },
+      { label: 'Postilik for agencies (FAQ: client approval)', url: 'https://postilik.com/en/solutions/social-media-agencies', checked: '2026-12-11' },
       { label: 'SocialPilot plans', url: 'https://www.socialpilot.co/plans', checked: '2026-12-10' },
       { label: 'SocialBee pricing', url: 'https://socialbee.com/pricing/', checked: '2026-12-10' },
       { label: 'Sendible pricing', url: 'https://www.sendible.com/pricing', checked: '2026-12-11' },
       { label: 'Vista Social pricing', url: 'https://vistasocial.com/pricing/', checked: '2026-12-11' },
+      { label: 'Hootsuite Help: Change your language', url: 'https://help.hootsuite.com/s/article/change-language', checked: '2026-12-10' },
+      { label: 'Vista Social Help Center: dashboard language', url: 'https://support.vistasocial.com/hc/en-us/articles/49933697466523', checked: '2026-12-11' },
+      { label: 'SocialBee Help Center: Multiple languages', url: 'https://help.socialbee.com/hc/en-us/articles/29979125509271', checked: '2026-12-10' },
+      { label: 'Metricool Help: Manage your account settings', url: 'https://help.metricool.com/manage-your-account-settings-lgz76', checked: '2026-12-10' },
+      { label: 'Later Help Center: app languages', url: 'https://help.later.com/en/articles/14689601', checked: '2026-12-10' },
+      { label: 'Post Araby', url: 'https://www.postaraby.com/en', checked: '2026-12-10' },
     ],
   },
   {

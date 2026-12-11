@@ -180,10 +180,10 @@ export const guidesEn: GuidesDict = {
       ],
     },
     'social-media-tools-for-teams-and-agencies': {
-      title: 'Social media tools for teams and agencies, compared | Tadween',
+      title: 'Social media tools for teams and agencies | Tadween',
       description: 'Approvals, clients kept apart and what a team of 5 pays: 15 social media schedulers compared for teams and agencies, from each tool’s own pricing page.',
       h1: 'Social media tools for teams and agencies, compared',
-      intro: 'A scheduler for one person is easy to pick. For a team, or an agency with clients, the questions change: who can publish, who approves, how clients stay apart, and how the price grows with every person you add. We read the pricing pages of 15 tools on 10 and 11 December 2026 and wrote down what each one states.',
+      intro: 'A scheduler for one person is easy to pick. For a team, or an agency with clients, the questions change: who can publish, who approves, how clients stay apart, and how the price grows with every person you add. We read the pricing pages and help centers of 15 tools between 8 and 11 December 2026 and wrote down what each one states.',
       blurb: '15 tools compared on approvals and what a team of 5 pays.',
       summary: 'Planable and Vista Social have approvals on every plan, and Post Araby gives clients a review link; most of the others add approvals on a higher plan. For 15 channels and a team of 5, list prices run from $60 a month (SocialPilot Standard) to $1,995 a month (Sprout Social Professional). Tadween keeps each client apart as a customer in one workspace and collects feedback on a preview link, but has no approval step yet.',
       sections: [
@@ -217,7 +217,7 @@ export const guidesEn: GuidesDict = {
               ['Publer', 'Professional and up', '$64 a month on Professional', 'No'],
               ['Planable', 'Every plan; required on Pro', '$118 a month on Pro', 'No'],
               ['Post Araby', 'A client review link', '—', 'Yes, right to left'],
-              ['Postilik', 'Not listed', '—', 'Yes, right to left'],
+              ['Postilik', 'Not yet, by its FAQ', '—', 'Yes, right to left'],
               ['SocialPilot', 'Standard and up', '$60 a month on Standard', 'Not mentioned'],
               ['SocialBee', 'Accelerate and up', '$99 a month on Bootstrap', 'No; right to left in the editor'],
               ['Sendible', 'Plus and up', '$99 a month on Plus', 'No; removed in 2025'],
@@ -230,7 +230,7 @@ export const guidesEn: GuidesDict = {
           title: 'Which tools let clients approve posts before they go out',
           body: [
             'Planable has approvals on every plan and makes them required on Pro. Vista Social has approvals on every plan, with multi-step approvals on Advanced. Post Araby makes a private review link where a client approves each post or sends it back with a comment.',
-            'Buffer, Hootsuite, Sprout Social, Metricool, Later, Agorapulse, Publer, SocialPilot, SocialBee and Sendible add approval workflows on a higher plan; the table names the first plan that has them. Of those, Metricool lets clients approve from an email link, Sprout Social lets reviewers outside your team approve, and SocialPilot includes approvals by clients. Postilik’s pricing page lists no approvals.',
+            'Buffer, Hootsuite, Sprout Social, Metricool, Later, Agorapulse, Publer, SocialPilot, SocialBee and Sendible add approval workflows on a higher plan; the table names the first plan that has them. Of those, Metricool lets clients approve from an email link, Sprout Social lets reviewers outside your team approve on Advanced, and SocialPilot includes approvals by clients. Postilik’s FAQ says it has no approvals yet.',
             'Tadween has no approval step yet. Teams share a post’s preview link and collect comments on it before they schedule.',
           ],
         },
@@ -239,6 +239,7 @@ export const guidesEn: GuidesDict = {
           title: 'How the price grows with a team',
           body: [
             'The same team of 5 with 15 channels costs from $60 to $1,995 a month at list price, depending on the tool. Tools that charge per user cost more with each person you add; tools that price per plan or per channel cost more as you add accounts.',
+            'For Hootsuite, Agorapulse and SocialBee the priced plan comes before the first plan with approvals, so a team that needs approvals pays more than the table shows.',
             'Three tools give no price at that size: no Post Araby or Vista Social plan seats 5 people at a published price, and Postilik’s plans don’t count accounts.',
             'Tadween prices by plan: each plan includes a set number of channels and team members, listed on the pricing page, and every paid plan starts with seven days free.',
           ],

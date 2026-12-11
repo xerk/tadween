@@ -444,7 +444,7 @@ export const guidesEn: GuidesDict = {
       h1: 'Social media schedulers with an AI assistant, compared',
       intro: 'Almost every scheduler now has some AI. What it does varies a lot: some write captions, some plan a calendar, a few schedule and publish for you. We read the pricing pages and help centers of 15 tools between 8 and 11 December 2026 and wrote down what each one states about its AI, approvals and free plan.',
       blurb: 'What the AI does in 15 tools, with approvals and free plans.',
-      summary: 'Most schedulers put an AI writer in the post editor. Fewer have an agent that also schedules: Tadween’s agent writes and schedules posts, and Vista Social’s Ask Vista schedules, publishes, reports and engages. Six tools state an MCP server on every plan, so Claude or ChatGPT can schedule for you. For agencies, Planable and Vista Social have approvals on every plan; Tadween has none yet but keeps each client apart.',
+      summary: 'Most schedulers put an AI writer in the post editor. Fewer have an agent that also schedules: Tadween’s agent writes and schedules posts, and Vista Social’s Ask Vista schedules, publishes, reports and engages. Six tools state an MCP server on every plan, and Tadween, Post Araby, SocialPilot and Vista Social state that theirs schedules posts, so Claude or ChatGPT can schedule for you. For agencies, Planable and Vista Social have approvals on every plan; Tadween has none yet but keeps each client apart.',
       sections: [
         {
           id: 'what-to-check',
@@ -488,7 +488,7 @@ export const guidesEn: GuidesDict = {
           title: 'AI that writes, and AI that schedules',
           body: [
             'Most of these tools put an AI writer in the post editor for captions, hashtags and rewrites. Fewer state an agent that also acts: Tadween’s agent writes and schedules posts, Vista Social’s Ask Vista schedules, publishes, reports and engages, and Sprout Social describes Trellis as its AI agent.',
-            'Through an MCP server, Claude or ChatGPT can do the scheduling instead. Tadween, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state MCP on every plan; Buffer and Planable state it without naming a plan; Publer from its Business plan. Agorapulse’s puts posts in Agorapulse for you to review, and Sprout Social’s connects to ChatGPT only, without posting.',
+            'Through an MCP server, Claude or ChatGPT can work with your scheduler. Tadween, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state MCP on every plan, and Tadween, Post Araby, SocialPilot and Vista Social state that theirs schedules posts. Buffer and Planable state MCP without naming a plan, and Publer from its Business plan. Agorapulse and Planable put the posts in the tool for you to review, and Sprout Social’s connects to ChatGPT only, without posting.',
           ],
         },
         {
@@ -496,15 +496,15 @@ export const guidesEn: GuidesDict = {
           title: 'Managing agency clients',
           body: [
             'For client approvals, Planable has them on every plan and Vista Social on every plan with multi-step approvals on Advanced; Post Araby gives clients a review link. Most of the others add approvals on a higher plan, as the table shows.',
-            'Tadween keeps each client apart as a customer with their own channels, and its agent lists your customers and their channels, so it drafts and schedules for one client at a time. It has no approval step yet: clients comment on a post’s preview link.',
+            'Tadween keeps each client apart as a customer with their own channels, and its agent lists your customers and their channels, so agencies keep clients apart. It has no approval step yet: clients comment on a post’s preview link.',
           ],
         },
         {
           id: 'plan-fit',
           title: 'Alternatives and plan fit',
           points: [
-            'You want a free plan with AI: Tadween, Buffer, Metricool, Agorapulse and Publer state a free plan, and Buffer lists its AI Assistant on every plan.',
-            'You want Claude or ChatGPT to schedule for you: Tadween, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state MCP on every plan.',
+            'You want a free plan: Tadween, Buffer, Metricool, Agorapulse and Publer state one. Buffer lists its AI Assistant on every plan; check the others’ pricing pages for what AI their free plan includes.',
+            'You want Claude or ChatGPT to schedule for you: Tadween, Post Araby, SocialPilot and Vista Social state that their MCP server schedules posts, on every plan.',
             'Your clients approve every post: Planable or Vista Social.',
             'You want AI that writes Arabic dialects: Post Araby and Postilik name dialects in their AI writers.',
             'You want AI writing with no usage limit: SocialBee and Sendible state it on every plan, and Publer on Business and up.',
@@ -513,9 +513,9 @@ export const guidesEn: GuidesDict = {
       ],
       faq: [
         { title: 'What is the best social media scheduler with an AI assistant?', content: 'It depends on what you want the AI to do. For an agent that writes and schedules, and an MCP server so Claude or ChatGPT can schedule on every plan, Tadween fits. For client approvals next to AI, Planable or Vista Social. For AI writing in Arabic dialects, Post Araby or Postilik.' },
-        { title: 'Which schedulers let Claude or ChatGPT schedule my posts?', content: 'Tadween, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state an MCP server on every plan; Buffer and Planable state one without naming a plan, and Publer from its Business plan. Agorapulse’s puts the posts in Agorapulse for review.' },
+        { title: 'Which schedulers let Claude or ChatGPT schedule my posts?', content: 'Tadween, Post Araby, SocialPilot and Vista Social state that their MCP servers schedule posts, on every plan. Hootsuite and Metricool state an MCP server on every plan, Buffer and Planable without naming a plan, and Publer from its Business plan; Agorapulse and Planable put the posts in the tool for review.' },
         { title: 'Which AI social media schedulers have a free plan?', content: 'Of the 15 we checked: Tadween, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead.' },
-        { title: 'Is Tadween a good fit for agencies?', content: 'If you want each client kept apart, an agent that works one client at a time, and pricing by plan rather than per person, yes. It has no client approval step yet; clients comment on a post’s preview link.' },
+        { title: 'Is Tadween a good fit for agencies?', content: 'If you want each client kept apart, an agent that lists your customers and their channels, and pricing by plan rather than per person, yes. It has no client approval step yet; clients comment on a post’s preview link.' },
       ],
     },
   },

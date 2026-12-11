@@ -256,8 +256,10 @@ export const GUIDES: GuideFacts[] = [
     sources: [
       { label: 'Hootsuite plans', url: 'https://www.hootsuite.com/plans', checked: '2026-12-10' },
       { label: 'Hootsuite Help: Change your language', url: 'https://help.hootsuite.com/s/article/change-language', checked: '2026-12-10' },
+      { label: 'Hootsuite: MCP integrations', url: 'https://www.hootsuite.com/integrations/mcp', checked: '2026-12-10' },
       { label: 'Vista Social pricing', url: 'https://vistasocial.com/pricing/', checked: '2026-12-11' },
       { label: 'Vista Social Help Center: dashboard language', url: 'https://support.vistasocial.com/hc/en-us/articles/49933697466523', checked: '2026-12-11' },
+      { label: 'Vista Social: MCP integration', url: 'https://vistasocial.com/integrations/mcp', checked: '2026-12-11' },
       { label: 'Post Araby pricing', url: 'https://www.postaraby.com/en/pricing', checked: '2026-12-10' },
       { label: 'Post Araby', url: 'https://www.postaraby.com/en', checked: '2026-12-10' },
       { label: 'Postilik pricing', url: 'https://postilik.com/en/pricing', checked: '2026-12-10' },
@@ -282,6 +284,7 @@ export const GUIDES: GuideFacts[] = [
       { label: 'Planable pricing', url: 'https://planable.io/pricing/', checked: '2026-12-10' },
       { label: 'Planable: MCP ecosystem', url: 'https://planable.io/mcp-ecosystem/', checked: '2026-12-10' },
       { label: 'Post Araby pricing', url: 'https://www.postaraby.com/en/pricing', checked: '2026-12-10' },
+      { label: 'Post Araby', url: 'https://www.postaraby.com/en', checked: '2026-12-10' },
       { label: 'Hootsuite plans', url: 'https://www.hootsuite.com/plans', checked: '2026-12-10' },
       { label: 'Sprout Social pricing', url: 'https://sproutsocial.com/pricing/', checked: '2026-12-10' },
       { label: 'Later pricing', url: 'https://later.com/pricing/', checked: '2026-12-10' },

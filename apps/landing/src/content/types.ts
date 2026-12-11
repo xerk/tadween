@@ -672,7 +672,9 @@ export interface Dict {
     title: string;
     items: { title: string; body: string }[];
   };
-  homeFaq: { title: string; items: Faq[] };
+  /** "{networks}" in an answer is the other networks customers can connect now (the app's live
+      list), joined with `networksSep`. */
+  homeFaq: { title: string; networksSep: string; items: Faq[] };
   featuresIndex: Head & { agentNav: FeatureNav };
   featurePage: {
     start: string;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
-import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, networkBySlug, type ChannelFacts } from '@/lib/channels';
+import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
@@ -83,9 +83,12 @@ function PricingSection({ t, children }: { t: Dict; children: ReactNode }) {
 
 /** The home page, in either language. */
 export async function LandingPage({ t }: { t: Dict }) {
-  const pricing = await loadPricing();
+  const [pricing, active] = await Promise.all([loadPricing(), loadActiveProviders()]);
+  // "{networks}": the networks beyond the five that customers can connect now (Admin → Providers)
+  const networks = OTHER_CHANNELS.filter(connectable(active)).map((c) => networkName(t, c.slug)).join(t.homeFaq.networksSep);
+  const faq = t.homeFaq.items.map((f) => ({ ...f, content: f.content.replace('{networks}', networks) }));
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[website(), softwareApplication(t), faqPage(t.homeFaq.items)]} intro>
+    <Shell t={t} path={PATHS.home} jsonLd={[website(), softwareApplication(t), faqPage(faq)]} intro>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />
@@ -97,7 +100,7 @@ export async function LandingPage({ t }: { t: Dict }) {
         <PricingTable p={t.pricing} numberLocale={t.numberLocale} pricing={pricing} agree={legalText(t, t.legal.pricingAgree)} compact moreHref={localePath(t.lang, PATHS.pricing)} />
       </PricingSection>
       {REFERRAL_PROGRAM ? <ReferralSection t={t} /> : null}
-      <FaqSection id="faq" title={t.homeFaq.title} items={t.homeFaq.items} />
+      <FaqSection id="faq" title={t.homeFaq.title} items={faq} />
       <CTA t={t} />
     </Shell>
   );
@@ -448,8 +451,10 @@ export function AgentPage({ t }: { t: Dict }) {
   );
 }
 
-export function ChannelsIndexPage({ t }: { t: Dict }) {
+export async function ChannelsIndexPage({ t }: { t: Dict }) {
   const c = t.channels;
+  // "Also supported" lists the networks customers can connect now (Admin → Providers)
+  const on = connectable(await loadActiveProviders());
   const crumbs = trail(t, { name: t.footer.channelsTitle, href: localePath(t.lang, PATHS.channels) });
   return (
     <Shell t={t} path={PATHS.channels} jsonLd={[trailLd(crumbs)]}>
@@ -476,7 +481,7 @@ export function ChannelsIndexPage({ t }: { t: Dict }) {
             <p className="t-body pz-group-sub">{c.index.more.sub}</p>
             <ul className="pz-chgrid" aria-labelledby="g-more">
               {/* The networks with a slug keep it as the tile's id: their old pages redirect here. */}
-              {OTHER_CHANNELS.map((ch) => (
+              {OTHER_CHANNELS.filter(on).map((ch) => (
                 <li key={ch.slug} id={ch.slug}>
                   <span className="pz-chtile">
                     <img src={ch.icon} width={28} height={28} alt="" loading="lazy" />
@@ -484,7 +489,7 @@ export function ChannelsIndexPage({ t }: { t: Dict }) {
                   </span>
                 </li>
               ))}
-              {MORE_CHANNELS.map((m) => (
+              {MORE_CHANNELS.filter(on).map((m) => (
                 <li key={m.name}>
                   <span className="pz-chtile">
                     <img src={m.icon} width={28} height={28} alt="" loading="lazy" />
@@ -1003,12 +1008,14 @@ const CompareCell = ({ text }: { text: string }) =>
     can do, the MCP server, example requests, every channel, the client beside its siblings,
     pricing, security and troubleshooting, questions (FAQPage data), related pages and the call
     to action. Each client shows its own mark next to its name. */
-export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
+export async function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
   const facts = clientBySlug(slug)!;
   // A client whose vendor documents no way in gets the status page, which claims no connection.
   if (facts.tier !== 'documented') return <AiClientStatusPage t={t} facts={facts} />;
   const copy = t.aiClients.items[slug];
   const p = t.aiClients.page;
+  // The networks it can reach: those customers can connect now (Admin → Providers)
+  const on = connectable(await loadActiveProviders());
   const updated = p.updated.replace('{date}', checkedDate(t, facts));
   const lead = facts.methods[0];
   const fill = (s: string) => s.replaceAll('{name}', facts.name).replaceAll('{n}', new Intl.NumberFormat(t.numberLocale).format(lead.steps.length));
@@ -1260,7 +1267,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
           <div className="pz-container">
             <SectionHead id="nets-title" start title={fill(p.channelsTitle)} sub={fill(p.channelsSub)} />
             <ul className="pz-chgrid is-dense" data-stagger>
-              {ALL_NETS.map((s) => (
+              {ALL_NETS.filter((s) => on(networkBySlug(s)!)).map((s) => (
                 <li key={s}>
                   <a className="pz-chtile is-link" href={netHref(t, s)}>
                     <NetIcon slug={s} size={24} />
@@ -1268,7 +1275,7 @@ export function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
                   </a>
                 </li>
               ))}
-              {MORE_CHANNELS.map((c) => (
+              {MORE_CHANNELS.filter(on).map((c) => (
                 <li key={c.name}>
                   <span className="pz-chtile">
                     <img src={c.icon} width={24} height={24} alt="" loading="lazy" />

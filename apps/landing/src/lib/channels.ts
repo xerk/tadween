@@ -99,6 +99,10 @@ const ACTIVE_REVALIDATE = 300;
     otherwise its icon's name (public/channels names each icon after the provider). */
 export const providersOf = (net: { icon: string; providers?: string[] }) => net.providers ?? [net.icon.slice(net.icon.lastIndexOf('/') + 1, -'.png'.length)];
 
+/** Whether customers can connect a network now, by the list from loadActiveProviders. While
+    that list can't be read (null), every network counts, so a page still lists them all. */
+export const connectable = (active: Set<string> | null) => (net: { icon: string; providers?: string[] }) => !active || providersOf(net).some((id) => active.has(id));
+
 /** The networks customers can connect now (switched on in Admin → Providers, with the app's
     keys set), as provider identifiers, from the app's public GET /integrations (the list the
     app's own "add channel" dialog shows), re-read at most every five minutes. null when the
@@ -116,7 +120,7 @@ export async function loadActiveProviders(): Promise<Set<string> | null> {
     if (!ids.length) throw new Error('GET /integrations listed no networks');
     return new Set(ids);
   } catch (e) {
-    console.warn(`[channels] the site bar lists only the channel pages: ${(e as Error).message}`);
+    console.warn(`[channels] no live network list (the site bar lists only the channel pages, other lists every network): ${(e as Error).message}`);
     return null;
   }
 }

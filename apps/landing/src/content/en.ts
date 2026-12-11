@@ -231,9 +231,10 @@ export const en: Dict = {
   },
   homeFaq: {
     title: 'Questions',
+    networksSep: ', ',
     items: [
       { title: 'What is Tadween?', content: 'A social media scheduler with an AI agent. You write, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, for profiles and pages alike, from one calendar and in any language.' },
-      { title: 'Which networks can I post to?', content: 'Tadween is built around five networks: Facebook, Instagram, LinkedIn (profiles and pages), Threads and YouTube. It also publishes to X, TikTok, Pinterest, Bluesky, Mastodon, Reddit, Telegram, Discord, Slack, Google Business Profile, Medium, WordPress and more.' },
+      { title: 'Which networks can I post to?', content: 'Tadween is built around five networks: Facebook, Instagram, LinkedIn (profiles and pages), Threads and YouTube. It also publishes to {networks} and more.' },
       { title: 'Can I write in any language?', content: 'Yes. Posts can be in any language. Right-to-left languages such as Arabic, Hebrew and Persian switch direction on their own in the editor and the previews, with punctuation and numbers where readers expect them. The app itself is in English and Arabic.' },
       { title: 'Can an AI agent schedule for me?', content: 'Yes. Use the agent inside Tadween, or connect Claude, ChatGPT, Cursor or any MCP client. It can write, schedule, list and delete posts, and add media. It can’t rewrite the text of a post that is already scheduled.' },
       { title: 'Can my team and clients work in it?', content: 'Invite teammates, keep each client’s channels under their own customer, and send preview links so people can comment before a post goes out.' },

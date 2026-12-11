@@ -6,7 +6,7 @@ import type { GuidesDict } from './types';
 // own pages don't say, never that it lacks the feature. No stats or claims without a source.
 export const guidesEn: GuidesDict = {
   meta: {
-    title: 'Tadween guides: social media scheduling, compared and explained | Tadween',
+    title: 'Social media scheduling guides and comparisons | Tadween',
     description: 'Practical guides to scheduling social media posts, and comparisons of schedulers for Arabic and AI assistants, with the source and date of every fact.',
   },
   index: {
@@ -26,7 +26,7 @@ export const guidesEn: GuidesDict = {
   },
   items: {
     'arabic-social-media-schedulers-compared': {
-      title: 'Social media schedulers with Arabic support, compared | Tadween',
+      title: 'Social media schedulers with Arabic support | Tadween',
       description: '15 social media schedulers checked for Arabic: which run in Arabic, which write right to left, and which connect to Claude and ChatGPT, from each tool’s own pages.',
       h1: 'Social media schedulers with Arabic support, compared',
       intro: 'Most schedulers let you type Arabic into a post. Fewer run in Arabic, write and preview right to left, or say anything about it at all. We read the pricing pages and help centers of 15 tools on 10 and 11 December 2026 and wrote down what each one states.',
@@ -102,7 +102,7 @@ export const guidesEn: GuidesDict = {
       ],
     },
     'social-media-scheduling-mcp-compared': {
-      title: 'Social media schedulers with an MCP server for Claude and ChatGPT, compared | Tadween',
+      title: 'Social media schedulers with MCP, compared | Tadween',
       description: 'Which social media schedulers let Claude and ChatGPT work with them through MCP, on which plans, and what each can do, from 15 tools’ own pages.',
       h1: 'Social media schedulers with an MCP server, compared',
       intro: 'An MCP server lets an AI assistant such as Claude or ChatGPT use another app’s tools. For a social media scheduler, that means asking your assistant to list your channels, write a post and schedule it. We read the pages of 15 schedulers on 10 and 11 December 2026 to see which have one, on which plans, and what it can do.',
@@ -177,6 +177,181 @@ export const guidesEn: GuidesDict = {
         { title: 'Can ChatGPT schedule my social media posts?', content: 'Yes, through a scheduler with an MCP server that ChatGPT can add. Tadween, SocialPilot, Vista Social and Post Araby state that theirs can schedule posts; Agorapulse and Planable put the posts in the scheduler for you to review.' },
         { title: 'What is an MCP server for social media?', content: 'A set of tools a scheduler offers to AI assistants through the Model Context Protocol, so Claude or ChatGPT can list your channels, draft posts and schedule them for you.' },
         { title: 'Is Tadween’s MCP server included in every plan?', content: 'Yes, it comes with every Tadween plan, Free included. Images and videos the agent makes use your plan’s AI credits.' },
+      ],
+    },
+    'social-media-tools-for-teams-and-agencies': {
+      title: 'Social media tools for teams and agencies, compared | Tadween',
+      description: 'Approvals, clients kept apart and what a team of 5 pays: 15 social media schedulers compared for teams and agencies, from each tool’s own pricing page.',
+      h1: 'Social media tools for teams and agencies, compared',
+      intro: 'A scheduler for one person is easy to pick. For a team, or an agency with clients, the questions change: who can publish, who approves, how clients stay apart, and how the price grows with every person you add. We read the pricing pages of 15 tools on 10 and 11 December 2026 and wrote down what each one states.',
+      blurb: '15 tools compared on approvals and what a team of 5 pays.',
+      summary: 'Planable and Vista Social have approvals on every plan, and Post Araby gives clients a review link; most of the others add approvals on a higher plan. For 15 channels and a team of 5, list prices run from $60 a month (SocialPilot Standard) to $1,995 a month (Sprout Social Professional). Tadween keeps each client apart as a customer in one workspace and collects feedback on a preview link, but has no approval step yet.',
+      sections: [
+        {
+          id: 'what-to-check',
+          title: 'What a team or an agency needs from a scheduler',
+          points: [
+            'Seats: how many people a plan includes, and whether every extra person costs more.',
+            'Roles: who can connect channels, who can schedule and who can only comment.',
+            'Clients kept apart: a workspace, brand or group per client, so nobody posts to the wrong account.',
+            'Approvals: a step where a teammate or the client approves a post before it goes out, and whether the client needs an account to do it.',
+            'Feedback without an account: a link a client can open to see the post and comment on it.',
+            'One shared calendar, with a notice when a post goes out or fails.',
+            'A price that grows the way you do: per user, per channel or per plan changes what you pay as you add clients and people.',
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'The 15 tools side by side',
+          body: ['Prices are each tool’s monthly list price for 15 channels and a team of 5, on its cheapest plan that fits, from its own pricing page. A dash means the page gives no price at that size. Tadween’s prices are on its pricing page and change with the plans.'],
+          table: {
+            head: ['Tool', 'Approval before publishing', '15 channels, a team of 5', 'Arabic interface'],
+            rows: [
+              ['Tadween', 'Not yet; comments on a preview link', 'See the pricing page', 'Yes, with right-to-left writing'],
+              ['Buffer', 'Team plan', '$140 a month on Team', 'Not mentioned'],
+              ['Hootsuite', 'Advanced and up', '$1,495 a month on Professional', 'Yes'],
+              ['Sprout Social', 'Professional and up', '$1,995 a month on Professional', 'No; AI translation to Arabic'],
+              ['Metricool', 'Advanced and up', '$67 a month on Advanced', 'No'],
+              ['Later', 'Growth and up', '$65 a month on Growth', 'No'],
+              ['Agorapulse', 'Professional and up', '$570 a month on Standard', 'No'],
+              ['Publer', 'Professional and up', '$64 a month on Professional', 'No'],
+              ['Planable', 'Every plan; required on Pro', '$118 a month on Pro', 'No'],
+              ['Post Araby', 'A client review link', '—', 'Yes, right to left'],
+              ['Postilik', 'Not listed', '—', 'Yes, right to left'],
+              ['SocialPilot', 'Standard and up', '$60 a month on Standard', 'Not mentioned'],
+              ['SocialBee', 'Accelerate and up', '$99 a month on Bootstrap', 'No; right to left in the editor'],
+              ['Sendible', 'Plus and up', '$99 a month on Plus', 'No; removed in 2025'],
+              ['Vista Social', 'Every plan; multi-step on Advanced', '—', 'Yes, right to left'],
+            ],
+          },
+        },
+        {
+          id: 'approvals',
+          title: 'Which tools let clients approve posts before they go out',
+          body: [
+            'Planable has approvals on every plan and makes them required on Pro. Vista Social has approvals on every plan, with multi-step approvals on Advanced. Post Araby makes a private review link where a client approves each post or sends it back with a comment.',
+            'Buffer, Hootsuite, Sprout Social, Metricool, Later, Agorapulse, Publer, SocialPilot, SocialBee and Sendible add approval workflows on a higher plan; the table names the first plan that has them. Of those, Metricool lets clients approve from an email link, Sprout Social lets reviewers outside your team approve, and SocialPilot includes approvals by clients. Postilik’s pricing page lists no approvals.',
+            'Tadween has no approval step yet. Teams share a post’s preview link and collect comments on it before they schedule.',
+          ],
+        },
+        {
+          id: 'pricing',
+          title: 'How the price grows with a team',
+          body: [
+            'The same team of 5 with 15 channels costs from $60 to $1,995 a month at list price, depending on the tool. Tools that charge per user cost more with each person you add; tools that price per plan or per channel cost more as you add accounts.',
+            'Three tools give no price at that size: no Post Araby or Vista Social plan seats 5 people at a published price, and Postilik’s plans don’t count accounts.',
+            'Tadween prices by plan: each plan includes a set number of channels and team members, listed on the pricing page, and every paid plan starts with seven days free.',
+          ],
+        },
+        {
+          id: 'in-tadween',
+          title: 'Running a team and clients in Tadween',
+          steps: [
+            'Invite your teammates and give each one a role.',
+            'Add each client as a customer and put their channels under it, so you pick one client’s channels at a time.',
+            'Write the post once, adjust it for each network and check the preview.',
+            'Share the post’s preview link with the client or a teammate and collect their comments.',
+            'Schedule it, and get a notice when it goes out or if it fails.',
+            'Ask the AI agent to draft or schedule for one client: it lists your customers and their channels, so it keeps clients apart.',
+          ],
+        },
+        {
+          id: 'other-tools',
+          title: 'When another tool fits better',
+          points: [
+            'Approvals are part of how you work: Planable and Vista Social have them on every plan, and Post Araby has a client review link.',
+            'You need a shared inbox and social listening for a large team: Hootsuite’s higher plans and Agorapulse’s Professional plan and up have them.',
+            'You publish to WhatsApp or Telegram: Post Araby publishes there.',
+          ],
+        },
+      ],
+      faq: [
+        { title: 'Can clients approve posts in Tadween before they go out?', content: 'Not yet. Share the post’s preview link and your client can see it and comment before you schedule it. We’ll announce approvals if we build them.' },
+        { title: 'Which social media tools let clients approve posts?', content: 'Planable and Vista Social have approvals on every plan, and Post Araby has a client review link. Metricool, Sprout Social and SocialPilot let clients or outside reviewers approve on their higher plans; the table above names the plan for each tool.' },
+        { title: 'Can I manage several clients’ accounts in one place?', content: 'Yes. In Tadween each client is a customer with their own channels, inside one workspace, so your team works on every client from one calendar.' },
+        { title: 'Do I pay for each team member in Tadween?', content: 'Tadween prices by plan, not per person: each plan includes a set number of team members and channels, listed on the pricing page.' },
+        { title: 'Does Tadween work in Arabic for my team?', content: 'Yes. The interface is in Arabic and English, and the editor and previews switch to right to left when you write Arabic.' },
+      ],
+    },
+    'write-arabic-social-media-posts-with-ai': {
+      title: 'How to write Arabic social media posts with AI | Tadween',
+      description: 'Write Arabic social media posts with AI and schedule them: what to tell the AI, what to check before publishing, and how to schedule from Claude or ChatGPT.',
+      h1: 'How to write and schedule Arabic social media posts with AI',
+      intro: 'AI can draft a week of Arabic posts in minutes, but it doesn’t know your dialect, your brand or your audience until you tell it. This guide covers what to ask for, what to check before anything goes out, and three ways to get the drafts onto your calendar.',
+      blurb: 'What to ask for, what to check, and how to schedule from Claude or ChatGPT.',
+      summary: 'Tell the AI the dialect, the network, the length and the tone, then check facts, numbers and mixed Arabic and English before you schedule. You can use a scheduler’s own AI, connect Claude or ChatGPT to a scheduler over MCP so they schedule for you, or copy drafts across by hand. In Tadween the agent writes in your language for each network and asks before it schedules anything.',
+      sections: [
+        {
+          id: 'what-to-ask',
+          title: 'What to tell the AI before it writes',
+          points: [
+            'The dialect, or Modern Standard Arabic: Gulf, Egyptian and Levantine Arabic read differently, and your audience notices.',
+            'The network and the length: a LinkedIn post, an Instagram caption and a post on X each need their own length and tone.',
+            'Who it’s for and the tone: formal for a company page, warmer for a personal account.',
+            'What stays in English: brand names, product names and the terms your audience writes in English.',
+            'Hashtags: how many, and whether in Arabic, English or both.',
+            'Occasions and timing: Ramadan, Eid, national days and the weekend in your country change what you post and when.',
+          ],
+        },
+        {
+          id: 'what-to-check',
+          title: 'What to check before you schedule',
+          points: [
+            'Facts: prices, dates, offers and names. AI can state them confidently and get them wrong.',
+            'Numbers: Western digits (1, 2, 3) or Eastern Arabic digits (١، ٢، ٣); keep one style across your posts.',
+            'Mixed Arabic and English: punctuation, links and English words inside an Arabic sentence can land in the wrong place, so check the preview, not just the editor.',
+            'The dialect stays the same from the first line to the last.',
+            'Tone, and religious or cultural references: read the post as your audience would.',
+            'Read it aloud once. If it sounds translated, ask for a rewrite that sounds written in Arabic.',
+          ],
+        },
+        {
+          id: 'three-ways',
+          title: 'Three ways to get AI drafts onto your calendar',
+          body: [
+            'The scheduler’s own AI: you write and schedule in one place, and the AI knows your channels. Check that it writes Arabic and which plans include it.',
+            'Claude or ChatGPT connected to your scheduler: through the scheduler’s MCP server, the assistant can read your calendar and schedule posts for you. Claude offers custom connectors on its Free, Pro, Max, Ultra, Team and Enterprise plans; ChatGPT offers custom MCP servers on its Business and Enterprise/Edu plans, on the web.',
+            'Copy and paste: draft in any chat and paste the text into your scheduler. It works with any tool, but every post is a manual step.',
+          ],
+        },
+        {
+          id: 'workflow',
+          title: 'A weekly workflow for Arabic posts',
+          steps: [
+            'Pick the week’s themes, any occasions, and the networks for each.',
+            'Ask the AI for one draft per network, in your dialect, with the length and hashtags you want.',
+            'Check facts, numbers and names, and rewrite whatever doesn’t sound like you.',
+            'Open each network’s preview and check the right-to-left layout.',
+            'Schedule the week, and look at what did best before you plan the next one.',
+          ],
+        },
+        {
+          id: 'prompts',
+          title: 'Prompts that work',
+          points: [
+            '“Write three Instagram captions in Gulf Arabic for our new café menu, under 300 characters each, with two Arabic hashtags.”',
+            '“Turn this English LinkedIn post into Modern Standard Arabic for a company page. Keep the product names in English.”',
+            '“Plan five posts for Ramadan week for a clothing shop in Egypt, in Egyptian Arabic, one a day.”',
+            '“Rewrite this post so it sounds written in Arabic, not translated.”',
+          ],
+        },
+        {
+          id: 'in-tadween',
+          title: 'Doing it in Tadween',
+          points: [
+            'The agent writes posts in your language, shaped for each network and its character limit, and asks before it schedules anything.',
+            'It reads your calendar, so you can ask what goes out this week, and it keeps each client’s channels apart.',
+            'It makes images and short videos for a post with your plan’s AI credits.',
+            'Claude, ChatGPT and other MCP clients connect to Tadween on every plan, so you can schedule from them too.',
+            'The editor and the previews switch to right to left when you write Arabic.',
+          ],
+        },
+      ],
+      faq: [
+        { title: 'Can AI write in a specific Arabic dialect?', content: 'Most AI assistants take a dialect as part of the request. Name it in your prompt, check that the whole post stays in it, and correct whatever doesn’t sound right.' },
+        { title: 'Can ChatGPT or Claude schedule my social media posts?', content: 'Yes, once you connect them to a scheduler with an MCP server. With Tadween connected, the assistant can schedule posts, save drafts and read your calendar.' },
+        { title: 'Does Tadween’s AI agent write Arabic?', content: 'Yes, and most other languages. Ask in your own language and say which language and dialect the post should be in.' },
+        { title: 'Is the AI agent on every Tadween plan?', content: 'The agent comes with every plan that includes AI writing, as the pricing page shows for each plan, and the MCP connection comes with every plan. Images and videos the agent makes use your plan’s AI credits.' },
       ],
     },
   },

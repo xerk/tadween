@@ -376,7 +376,7 @@ export const en: Dict = {
       { title: 'Will the agent post without asking me?', content: 'It does what you ask, and it asks before it schedules anything. You can always open the post on the calendar, edit it or delete it.' },
       { title: 'Can it delete posts?', content: 'Yes, when you ask it to: it finds the post and deletes it from your calendar. If it’s already published, it stays live on the network. It can’t rewrite the text of a post that is already scheduled; you do that in the calendar.' },
       { title: 'Which languages does it write in?', content: 'Most languages. Ask in your own language and say which language the post should be in.' },
-      { title: 'Is the agent on every plan?', content: 'The agent and the MCP connection come with every paid plan. Generated images and videos use your plan’s AI credits.' },
+      { title: 'Is the agent on every plan?', content: 'The agent comes with every plan that includes AI writing, as each plan’s card shows, and the MCP connection comes with every plan. Generated images and videos use your plan’s AI credits.' },
     ],
   },
   pricing: {

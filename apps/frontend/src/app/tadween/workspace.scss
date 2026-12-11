@@ -282,12 +282,6 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
   padding: 0 10px 0 14px;
 }
 
-.tdw-ws .tdw-ws-gen > div {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-}
-
 @media #{$tdw-ws-side} {
   .tdw-ws-sidebtn {
     display: none !important;
@@ -2145,11 +2139,17 @@ html[dir='rtl'] .tdw-ws-sheet-head {
     align-items: center;
     gap: 12px;
 
-    .tdw-ws-fab-gen > div {
+    // the generator's kit icon button (launches/generator/generator.tsx)
+    .tdw-ws-fab-gen .pz-iconbtn {
       width: 44px;
       height: 44px;
       border-radius: 50%;
       box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+
+      .pz-icon {
+        width: 20px;
+        height: 20px;
+      }
     }
   }
 

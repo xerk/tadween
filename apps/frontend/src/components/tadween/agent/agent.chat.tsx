@@ -21,12 +21,14 @@ import {
   AssistantMessage as CopilotAssistantMessage,
   AssistantMessageProps,
   CopilotChat,
+  ErrorMessageProps,
   InputProps,
   UserMessageProps,
 } from '@copilotkit/react-ui';
 import {
   CopilotKit,
   useCopilotChatInternal,
+  useCopilotContext,
   useDefaultTool,
 } from '@copilotkit/react-core';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -42,7 +44,13 @@ import {
   Hooks,
   LoadMessages,
 } from '@gitroom/frontend/components/agents/agent.chat';
-import { Icon, cx } from '@gitroom/frontend/components/tadween/ui';
+import {
+  Banner,
+  Button,
+  Icon,
+  IconButton,
+  cx,
+} from '@gitroom/frontend/components/tadween/ui';
 import { AgentChannel, useAgentThreads, useAgentWorkspace } from './agent.hooks';
 import { ChatBubble, SuggestedPrompts, ToolCard } from './agent.parts';
 
@@ -393,6 +401,48 @@ const Thinking: FC = () => {
   );
 };
 
+// ── A failed run ─────────────────────────────────────────────────────────────
+// A run that fails on the server (the AI provider down or out of credit) ends
+// with no reply. CopilotKit reports it to the error handlers registered on its
+// context (<CopilotKit onError> only fires with a CopilotKit Cloud key), with
+// the core's error code as request.operation; these are the codes of a failed
+// run, so tool and connection errors don't count. The provider's text only goes
+// to the console: the thread says the agent couldn't answer.
+const RUN_FAILED_CODES = [
+  'agent_run_failed',
+  'agent_run_failed_event',
+  'agent_run_error_event',
+];
+const RUN_FAILED_HANDLER = 'tdw-agent-run-failed';
+const RunFailedContext = createContext<{ failed: boolean; retry?: () => void }>(
+  { failed: false }
+);
+
+/* Where the reply would be (CopilotChat's ErrorMessage slot): the failed run,
+   and Try again when ChatSurface offers it */
+const RunFailed: FC<ErrorMessageProps> = () => {
+  const t = useT();
+  const { failed, retry } = useContext(RunFailedContext);
+  if (!failed) {
+    return null;
+  }
+  return (
+    <div className="tdw-ag-failed">
+      <Banner
+        tone="error"
+        title={t('tdw_agent_error', 'The agent couldn’t answer. Try again in a moment.')}
+        action={
+          retry ? (
+            <Button size="sm" icon="refresh-cw" onClick={retry}>
+              {t('tdw_try_again', 'Try again')}
+            </Button>
+          ) : null
+        }
+      />
+    </div>
+  );
+};
+
 type RunStatus = 'thinking' | 'writing' | 'stopped';
 
 /* Composer: text, attachments, channels, send / stop */
@@ -490,7 +540,11 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
         className="tdw-ag-composer"
         onClick={(e) => {
           const target = e.target as HTMLElement;
-          if (!target.closest('button, a, input, textarea, [role="dialog"]')) {
+          if (
+            !target.closest(
+              'button, a, input, textarea, [role="button"], [role="dialog"]'
+            )
+          ) {
             textareaRef.current?.focus();
           }
         }}
@@ -512,57 +566,67 @@ const Composer: FC<InputProps> = ({ inProgress, onSend, onStop, hideStopButton }
             }}
           />
         </div>
-        <div className="tdw-ag-composer-bar">
-          <div className="tdw-ag-composer-media editor rm-bg">
-            <MultiMediaComponent
-              allData={[{ content: text }]}
-              text={text}
-              label={t('attachments', 'Attachments')}
-              description=""
-              value={media}
-              dummy={false}
-              name="image"
-              onChange={(e) => setMedia(e.target.value || [])}
-              onOpen={() => {}}
-              onClose={() => {}}
-            />
-          </div>
-          {/* what the reply is doing, beside the stop button; the live region for a run */}
-          <span
-            className={cx(
-              'tdw-ag-status',
-              status && 'is-on',
-              shownStatus && `is-${shownStatus}`
-            )}
-            aria-live="polite"
-          >
-            {shownStatus ? (
-              <>
-                <span className="tdw-ag-status-mark" aria-hidden="true" />
-                <span key={shownStatus} className="tdw-ag-status-label">
-                  {statusLabel[shownStatus]}
+        {/* The attachments, then one footer row: the media component's own tools
+            row (.tdw-ag-tools) with the media actions at the start and, as its
+            toolBarEnd, the run's status and send at the end */}
+        <div className="tdw-ag-composer-media">
+          <MultiMediaComponent
+            allData={[{ content: text }]}
+            text={text}
+            label={t('attachments', 'Attachments')}
+            description=""
+            value={media}
+            dummy={false}
+            name="image"
+            onChange={(e) => setMedia(e.target.value || [])}
+            onOpen={() => {}}
+            onClose={() => {}}
+            toolsClassName="tdw-ag-tools"
+            toolBarEnd={
+              <div className="tdw-ag-composer-end">
+                {/* what the reply is doing, beside the stop button; the live region for a run */}
+                <span
+                  className={cx(
+                    'tdw-ag-status',
+                    status && 'is-on',
+                    shownStatus && `is-${shownStatus}`
+                  )}
+                  aria-live="polite"
+                >
+                  {shownStatus ? (
+                    <>
+                      <span className="tdw-ag-status-mark" aria-hidden="true" />
+                      <span key={shownStatus} className="tdw-ag-status-label">
+                        {statusLabel[shownStatus]}
+                      </span>
+                    </>
+                  ) : null}
                 </span>
-              </>
-            ) : null}
-          </span>
-          {/* one button that morphs between send and stop, so focus stays on it */}
-          <button
-            ref={sendRef}
-            type="button"
-            className={cx('tdw-ag-send', canStop && 'is-stop')}
-            disabled={!canSend && !canStop}
-            onClick={canStop ? stop : send}
-            aria-label={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
-            title={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
-            data-copilotkit-in-progress={inProgress}
-          >
-            <span className="tdw-ag-send-icon is-arrow" aria-hidden="true">
-              <Icon name="arrow-up" size={18} />
-            </span>
-            <span className="tdw-ag-send-icon is-square" aria-hidden="true">
-              <span className="tdw-ag-stop" />
-            </span>
-          </button>
+                {/* one button that morphs between send and stop, so focus stays
+                    on it; the kit's primary icon button */}
+                <button
+                  ref={sendRef}
+                  type="button"
+                  className={cx(
+                    'pz-iconbtn pz-iconbtn-md pz-btn-primary tdw-ag-send',
+                    canStop && 'is-stop'
+                  )}
+                  disabled={!canSend && !canStop}
+                  onClick={canStop ? stop : send}
+                  aria-label={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
+                  title={canStop ? t('tdw_ag_stop', 'Stop') : t('tdw_ag_send', 'Send')}
+                  data-copilotkit-in-progress={inProgress}
+                >
+                  <span className="tdw-ag-send-icon is-arrow" aria-hidden="true">
+                    <Icon name="arrow-up" size={16} />
+                  </span>
+                  <span className="tdw-ag-send-icon is-square" aria-hidden="true">
+                    <span className="tdw-ag-stop" />
+                  </span>
+                </button>
+              </div>
+            }
+          />
         </div>
       </div>
       <p className="tdw-ag-composer-note">
@@ -585,11 +649,52 @@ const ToolRenderers: FC = () => {
 const ChatSurface: FC = () => {
   const t = useT();
   const { id } = useParams<{ id: string }>();
-  const { messages, isLoading } = useCopilotChatInternal();
+  const { messages, isLoading, deleteMessage, sendMessage } =
+    useCopilotChatInternal();
   const { setDraft } = useAgentWorkspace();
   const { mutate } = useAgentThreads();
   const empty = id === 'new' && !messages?.length && !isLoading;
   const replyMemory = useRef<ReplyMemory>(newReplyMemory());
+
+  // the chat whose last run failed (RUN_FAILED_CODES); the next run clears it
+  const [failedIn, setFailedIn] = useState<string | null>(null);
+  const { setInternalErrorHandler, removeInternalErrorHandler } =
+    useCopilotContext();
+  useEffect(() => {
+    setInternalErrorHandler({
+      [RUN_FAILED_HANDLER]: (event) => {
+        if (!RUN_FAILED_CODES.includes(event?.context?.request?.operation ?? '')) {
+          return;
+        }
+        console.error('[agent] The run failed:', event.error);
+        setFailedIn(id);
+      },
+    });
+    return () => removeInternalErrorHandler(RUN_FAILED_HANDLER);
+  }, [id, setInternalErrorHandler, removeInternalErrorHandler]);
+  // the hook calls onInProgress after every render, so only a run starting clears a failure
+  const wasRunning = useRef(false);
+
+  // Try again, only when the failed run left nothing after the last message (no
+  // words, no tool run, so nothing is done twice): that message and its empty
+  // reply go, and the same message (same id) is sent once more
+  const list = messages || [];
+  let lastUser = list.length - 1;
+  while (lastUser >= 0 && list[lastUser].role !== 'user') {
+    lastUser--;
+  }
+  const after = list.slice(lastUser + 1);
+  const retry =
+    lastUser >= 0 &&
+    after.every(
+      (m) => m.role === 'assistant' && !m.content && !m.toolCalls?.length
+    )
+      ? () => {
+          const message = list[lastUser];
+          [...after, message].forEach((m) => deleteMessage(m.id));
+          sendMessage(message);
+        }
+      : undefined;
 
   // the greeting sits between the header and the composer, which grows as
   // the user types: its height lives in a CSS variable
@@ -612,22 +717,29 @@ const ChatSurface: FC = () => {
   return (
     <div ref={surface} className={cx('tdw-ag-chat', empty && 'is-empty')}>
       <ReplyMemoryContext.Provider value={replyMemory}>
-        <CopilotChat
-          className="tdw-ag-copilot"
-          labels={{
-            title: t('your_assistant', 'Your Assistant'),
-            placeholder: t('tdw_ag_placeholder', 'Ask the agent to draft, schedule or review posts…'),
-          }}
-          icons={{ activityIcon: <Thinking /> }}
-          UserMessage={UserMessage}
-          AssistantMessage={AssistantMessage}
-          markdownTagRenderers={REPLY_MARKDOWN}
-          Input={Composer}
-          // a finished run may have created or renamed the chat
-          onInProgress={(running) => {
-            if (!running) mutate();
-          }}
-        />
+        <RunFailedContext.Provider value={{ failed: failedIn === id, retry }}>
+          <CopilotChat
+            className="tdw-ag-copilot"
+            labels={{
+              title: t('your_assistant', 'Your Assistant'),
+              placeholder: t('tdw_ag_placeholder', 'Ask the agent to draft, schedule or review posts…'),
+            }}
+            icons={{ activityIcon: <Thinking /> }}
+            UserMessage={UserMessage}
+            AssistantMessage={AssistantMessage}
+            ErrorMessage={RunFailed}
+            markdownTagRenderers={REPLY_MARKDOWN}
+            Input={Composer}
+            onInProgress={(running) => {
+              if (running && !wasRunning.current) {
+                setFailedIn(null);
+              }
+              wasRunning.current = running;
+              // a finished run may have created or renamed the chat
+              if (!running) mutate();
+            }}
+          />
+        </RunFailedContext.Provider>
       </ReplyMemoryContext.Provider>
       {/* an empty chat greets with suggested prompts above the composer */}
       {empty ? (
@@ -733,17 +845,24 @@ const AiNotConfigured: FC = () => {
       </div>
       <div className="tdw-ag-composer-wrap">
         <div className="tdw-ag-composer is-disabled">
-          <textarea
-            disabled
-            rows={1}
-            aria-label={offPlaceholder}
-            placeholder={offPlaceholder}
-          />
+          <div className="tdw-ag-field">
+            <textarea
+              disabled
+              rows={1}
+              aria-label={offPlaceholder}
+              placeholder={offPlaceholder}
+            />
+          </div>
           <div className="tdw-ag-composer-bar">
-            <span className="flex-1" />
-            <button type="button" className="tdw-ag-send" disabled aria-label={t('tdw_ag_send', 'Send')}>
-              <Icon name="arrow-up" size={18} />
-            </button>
+            <div className="tdw-ag-composer-end">
+              <IconButton
+                icon="arrow-up"
+                label={t('tdw_ag_send', 'Send')}
+                variant="primary"
+                className="tdw-ag-send"
+                disabled
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -28,7 +28,6 @@ import {
   TadweenSheetRow,
 } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
 import { openSupportChat } from '@gitroom/frontend/components/layout/crisp.component';
-import { openCookieSettings } from '@gitroom/frontend/components/layout/consent.banner';
 import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
 import { useGlide } from '@gitroom/frontend/components/tadween/ui';
 const ModeComponent = dynamic(
@@ -60,13 +59,6 @@ const Icon: FC<{ children: ReactNode }> = ({ children }) => (
   >
     {children}
   </svg>
-);
-
-const CookieIcon: FC = () => (
-  <Icon>
-    <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-    <path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01" />
-  </Icon>
 );
 
 // The profile photo isn't part of /user/self. Same key and fetch as
@@ -153,7 +145,8 @@ export const AccountMenu: FC = () => {
     setStyle({
       bottom: window.innerHeight - (rail ? r.bottom : r.top - 6),
       [rtl ? 'right' : 'left']: side,
-      width: rail ? 248 : Math.max(r.width, 220),
+      // as wide as the account button at least; a longer label widens it
+      minWidth: rail ? 248 : Math.max(r.width, 220),
     });
   }, []);
 
@@ -310,17 +303,6 @@ export const AccountMenu: FC = () => {
               <span>{t('feedback', 'Feedback')}</span>
             </div>
           )}
-          <button
-            type="button"
-            role="menuitem"
-            className="tdw-acct-item"
-            onClick={openCookieSettings}
-          >
-            <span className="tdw-acct-ico">
-              <CookieIcon />
-            </span>
-            <span>{t('tdw_cookie_settings', 'Cookie settings')}</span>
-          </button>
           <span className="tdw-acct-sep" role="separator" />
           <div
             role="menuitem"
@@ -418,14 +400,6 @@ export const AccountSheetGroup: FC<{ onNavigate: () => void }> = ({
       {host(<ModeComponent />, t('appearance', 'Appearance'))}
       {host(<LanguageComponent />, t('change_language', 'Change Language'))}
       {!!sentryDsn && host(<AttachToFeedbackIcon />, t('feedback', 'Feedback'))}
-      <TadweenSheetRow
-        icon={<CookieIcon />}
-        label={t('tdw_cookie_settings', 'Cookie settings')}
-        onClick={() => {
-          onNavigate();
-          openCookieSettings();
-        }}
-      />
       {host(<LogoutComponent isIcon={true} />, t('log_out', 'Log out'), true)}
     </TadweenSheetGroup>
   );

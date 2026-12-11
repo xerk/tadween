@@ -12,9 +12,12 @@ import React, {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
+import copy from 'copy-to-clipboard';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
   Icon,
+  IconButton,
   IconName,
   Spinner,
 } from '@gitroom/frontend/components/tadween/ui';
@@ -362,6 +365,40 @@ export const SaveState: FC<{ status: SaveStatus }> = ({ status }) => {
           {t('tdw_save_failed', "Couldn't save")}
         </>
       ) : null}
+    </span>
+  );
+};
+
+// Copies a value and says so (API & MCP, Invite & earn)
+export const useCopy = () => {
+  const t = useT();
+  const toaster = useToaster();
+  return useCallback(
+    (text: string) => {
+      copy(text);
+      toaster.show(t('tdw_api_copied', 'Copied'), 'success');
+    },
+    [t, toaster]
+  );
+};
+
+// A value on one line (an address, a header) with a copy button. Also the
+// invite link and code on Invite & earn (referral/invite.earn.tsx).
+export const CopyField: FC<{ value: string; shown?: string; label: string }> = ({
+  value,
+  shown,
+  label,
+}) => {
+  const copyText = useCopy();
+  return (
+    <span className="tdw-api-field">
+      <code className="tdw-set-ltr">{shown ?? value}</code>
+      <IconButton
+        icon="copy"
+        size="sm"
+        label={label}
+        onClick={() => copyText(value)}
+      />
     </span>
   );
 };

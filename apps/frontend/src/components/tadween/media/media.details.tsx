@@ -314,36 +314,25 @@ export const MediaDetails: FC<
 
   return (
     <div className="tdw-media-details">
+      {/* at the media's own shape; a click opens it in the lightbox, where
+          a video plays full size */}
       <div className="tdw-media-details-preview">
-        {kind === 'video' ? (
-          <video
-            key={media.id}
-            src={media.path}
-            controls
-            playsInline
-            preload="metadata"
-            poster={media.thumbnail || undefined}
-            onLoadedMetadata={(e) =>
-              setMeta({
-                width: e.currentTarget.videoWidth,
-                height: e.currentTarget.videoHeight,
-                duration: e.currentTarget.duration,
-              })
-            }
-          />
-        ) : (
-          <button
-            type="button"
-            className="tdw-media-details-zoom"
-            onClick={onPreview}
-            aria-label={t('tdw_media_open_preview', 'Open preview')}
-          >
-            <MediaThumb media={media} onMeta={setMeta} />
-            <span className="tdw-media-details-zoom-hint" aria-hidden="true">
-              <Icon name="zoom-in" size={16} />
+        <button
+          type="button"
+          className="tdw-media-details-zoom"
+          onClick={onPreview}
+          aria-label={t('tdw_media_open_preview', 'Open preview')}
+        >
+          <MediaThumb key={media.id} media={media} onMeta={setMeta} />
+          {kind === 'video' && (
+            <span className="tdw-media-details-play" aria-hidden="true">
+              <Icon name="play" size={20} />
             </span>
-          </button>
-        )}
+          )}
+          <span className="tdw-media-details-zoom-hint" aria-hidden="true">
+            <Icon name={kind === 'video' ? 'maximize-2' : 'zoom-in'} size={16} />
+          </span>
+        </button>
       </div>
       <InlineName value={mediaName(media)} onSave={onRename} />
       <div className="tdw-media-details-actions">

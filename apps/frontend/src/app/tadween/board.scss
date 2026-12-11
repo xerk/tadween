@@ -67,6 +67,11 @@ $tdw-board-phone: '(max-width: 768px)';
     &::-webkit-search-cancel-button {
       appearance: none;
     }
+
+    // the field shows the ring: no second, square one on the input
+    &:focus-visible {
+      outline: none !important;
+    }
   }
 }
 

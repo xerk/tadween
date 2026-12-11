@@ -257,6 +257,12 @@ $tdw-media-phone: '(max-width: 1025px)';
     &::-webkit-search-cancel-button {
       cursor: pointer;
     }
+
+    // the pill shows the ring: no second, square one on the input
+    // (tadween.scss rings every :focus-visible, !important)
+    &:focus-visible {
+      outline: none !important;
+    }
   }
 }
 
@@ -745,7 +751,7 @@ $tdw-media-phone: '(max-width: 1025px)';
   gap: 10px;
   min-width: 0;
   height: 52px;
-  padding: 0 6px 0 14px;
+  padding-inline: 14px 6px;
   border-radius: var(--radius-lg);
   background: var(--muted);
   cursor: pointer;
@@ -819,7 +825,9 @@ $tdw-media-phone: '(max-width: 1025px)';
 .tdw-media-tree {
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 12px 12px 0;
+  // the gap on the divider's side, in Arabic too
+  padding-block: 12px;
+  padding-inline: 0 12px;
   border-inline-end: 1px solid var(--border);
 
   ul {
@@ -901,7 +909,7 @@ $tdw-media-phone: '(max-width: 1025px)';
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 6px 0 2px;
+  padding-inline: 2px 6px;
   border: 0;
   background: none;
   font: inherit;
@@ -1015,31 +1023,55 @@ $tdw-media-phone: '(max-width: 1025px)';
   gap: 16px;
 }
 
+// The preview hugs the media: no bars around a tall video or photo
 .tdw-ui .tdw-media-details-preview {
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--muted);
-
-  video {
-    display: block;
-    width: 100%;
-    max-height: 320px;
-    background: #000;
-  }
+  display: flex;
+  justify-content: center;
 }
 
 .tdw-ui .tdw-media-details-zoom {
   position: relative;
   display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
+  max-width: 100%;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  background: none;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
   cursor: zoom-in;
 
   .tdw-media-thumb {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 420px;
     object-fit: contain;
+
+    &.is-file {
+      width: 288px;
+      aspect-ratio: 4 / 3;
+    }
+  }
+}
+
+// a video's play mark, in the middle
+.tdw-ui .tdw-media-details-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  transition: transform var(--duration-spring) var(--ease-spring);
+
+  // the triangle points right in both directions: centred by eye
+  svg {
+    transform: translateX(1.5px);
+    fill: currentColor;
   }
 }
 
@@ -1057,9 +1089,18 @@ $tdw-media-phone: '(max-width: 1025px)';
   opacity: 0;
   transition: opacity var(--duration-fast) ease;
 
-  .tdw-media-details-zoom:hover &,
-  .tdw-media-details-zoom:focus-visible & {
+}
+
+// written out in full: nested under `.tdw-ui …`, `:hover &` would put the
+// scope inside the button and never match
+.tdw-ui .tdw-media-details-zoom:hover,
+.tdw-ui .tdw-media-details-zoom:focus-visible {
+  .tdw-media-details-zoom-hint {
     opacity: 1;
+  }
+
+  .tdw-media-details-play {
+    transform: scale(1.08);
   }
 }
 
@@ -1287,7 +1328,8 @@ $tdw-media-phone: '(max-width: 1025px)';
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 10px 8px 10px 14px;
+  padding-block: 10px;
+  padding-inline: 14px 8px;
 }
 
 .tdw-media-dock-state {
@@ -1351,7 +1393,8 @@ $tdw-media-phone: '(max-width: 1025px)';
   grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 6px 4px 6px 6px;
+  padding-block: 6px;
+  padding-inline: 6px 4px;
   border-radius: var(--radius-md);
   animation:
     tdw-media-row-in 550ms var(--tdw-media-spring-soft) both,
@@ -1585,7 +1628,8 @@ $tdw-media-phone: '(max-width: 1025px)';
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px 10px 20px;
+  padding-block: 10px;
+  padding-inline: 20px 12px;
 }
 
 .tdw-ui .tdw-media-lightbox-title {

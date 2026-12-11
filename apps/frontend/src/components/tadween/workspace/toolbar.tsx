@@ -14,7 +14,7 @@ import { useCalendarNavigation } from '@gitroom/frontend/components/launches/fil
 import { NewPost } from '@gitroom/frontend/components/launches/new.post';
 import { GeneratorComponent } from '@gitroom/frontend/components/launches/generator/generator';
 import { useChannelSelection } from '@gitroom/frontend/components/launches/select.channels';
-import { Button, Icon, IconButton, SegmentedControl } from '@gitroom/frontend/components/tadween/ui';
+import { Button, Icon, IconButton, SegmentedControl, Tooltip } from '@gitroom/frontend/components/tadween/ui';
 
 type View = 'day' | 'week' | 'month' | 'list';
 
@@ -178,9 +178,9 @@ export const WorkspaceToolbar: FC<{
 
         <div className="tdw-ws-create">
           {showGenerator && hasChannels && (
-            <span className="tdw-ws-gen" data-tooltip-id="tooltip" data-tooltip-content={t('generate_posts', 'Generate posts')}>
+            <Tooltip label={t('generate_posts', 'Generate Posts')} side="bottom">
               <GeneratorComponent />
-            </span>
+            </Tooltip>
           )}
           {hasChannels ? (
             <span className="tdw-ws-new">

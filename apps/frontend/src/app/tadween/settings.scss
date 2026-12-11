@@ -687,7 +687,9 @@ body {
   }
 
   // ── API & MCP (components/tadween/settings/api.settings.tsx) ─────────────
-  // Overview card: icon, title and status chips above the two MCP addresses
+  // Overview card: icon, title and status chips above the two MCP addresses.
+  // Invite & earn's banner (referral/invite.earn.tsx) is built from the same
+  // pieces, so the copy-chip rules below cover `.tdw-ref-page` too.
   .tdw-api-hero {
     background:
       radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--tdw-primary) 9%, transparent), transparent 60%),
@@ -699,7 +701,7 @@ body {
     align-items: flex-start;
     gap: 14px;
     padding: 20px 20px 0;
-    h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+    h2, h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
     .tdw-set-desc { margin-top: 4px; max-width: 640px; font-size: 14px; line-height: 20px; }
   }
   .tdw-api-hero-ico {
@@ -716,9 +718,11 @@ body {
 
   // An address or header on one line, with its copy button; long ones
   // shorten with an ellipsis instead of pushing the row wider
-  .tdw-api .tdw-set-row-control:has(.tdw-api-field) { flex-shrink: 1; min-width: 0; }
+  .tdw-api .tdw-set-row-control:has(.tdw-api-field),
+  .tdw-ref-page .tdw-set-row-control:has(.tdw-api-field) { flex-shrink: 1; min-width: 0; }
   // grid items default to their min-content width, which a nowrap URL widens
-  .tdw-api .tdw-set-sec-body > * { min-width: 0; }
+  .tdw-api .tdw-set-sec-body > *,
+  .tdw-ref-page .tdw-set-sec-body > * { min-width: 0; }
   .tdw-api-field {
     display: inline-flex;
     align-items: center;
@@ -1038,8 +1042,10 @@ body {
     .tdw-api-hero-head { padding: 16px 16px 0; }
     .tdw-api-chips { padding-inline: 16px; }
     // addresses take the full width under their label
-    .tdw-api .tdw-set-row-control:has(.tdw-api-field) { flex: 1 1 100%; min-width: 0; justify-content: flex-start; margin-inline-start: 0; }
-    .tdw-api .tdw-set-row-control .tdw-api-field { flex: 1; justify-content: space-between; }
+    .tdw-api .tdw-set-row-control:has(.tdw-api-field),
+    .tdw-ref-page .tdw-set-row-control:has(.tdw-api-field) { flex: 1 1 100%; min-width: 0; justify-content: flex-start; margin-inline-start: 0; }
+    .tdw-api .tdw-set-row-control .tdw-api-field,
+    .tdw-ref-page .tdw-set-row-control .tdw-api-field { flex: 1; justify-content: space-between; }
     .tdw-api-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tdw-api-key-foot, .tdw-api-examples-foot { flex-wrap: wrap; }
     .tdw-api-guide { padding: 4px 16px 24px; }
@@ -1048,6 +1054,8 @@ body {
 
 html[dir='rtl'] body {
   .tdw-settings-nav .tdw-flip, .tdw-settings-head .tdw-flip, .tdw-api-tile .tdw-flip { transform: scaleX(-1); }
+  // Arabic letters join, so the hero title keeps its natural spacing
+  .tdw-api-hero-head :is(h2, h3) { letter-spacing: 0; }
   .tdw-api-tile .tdw-api-tile-go { transform: scaleX(-1) translateX(4px); }
   .tdw-api-tile:hover .tdw-api-tile-go { transform: scaleX(-1); }
   @media (max-width: 1025px) {

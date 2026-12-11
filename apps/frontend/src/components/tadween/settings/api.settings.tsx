@@ -2,7 +2,6 @@
 
 import React, { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
-import copy from 'copy-to-clipboard';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -41,6 +40,8 @@ import {
   SettingsListRow,
   SettingsRow,
   SettingsSection,
+  CopyField,
+  useCopy,
 } from '@gitroom/frontend/components/tadween/settings/settings.nav';
 
 // Tadween settings, Developers group: API & MCP and Approved apps. Same
@@ -62,18 +63,6 @@ const KEY_PLACEHOLDER = 'YOUR_API_KEY';
 // so people can tell two keys apart without any of the start being shown
 const maskKey = (key: string) =>
   key.length > 8 ? `${'•'.repeat(16)}${key.slice(-4)}` : '•'.repeat(16);
-
-const useCopy = () => {
-  const t = useT();
-  const toaster = useToaster();
-  return useCallback(
-    (text: string) => {
-      copy(text);
-      toaster.show(t('tdw_api_copied', 'Copied'), 'success');
-    },
-    [t, toaster]
-  );
-};
 
 // A config or command to paste. The key shows masked unless `revealed`; the
 // copy button always copies the real text.
@@ -101,26 +90,6 @@ const CodeBlock: FC<{
         onClick={() => copyText(code)}
       />
     </div>
-  );
-};
-
-// A value on one line (an address, a header) with a copy button
-const CopyField: FC<{ value: string; shown?: string; label: string }> = ({
-  value,
-  shown,
-  label,
-}) => {
-  const copyText = useCopy();
-  return (
-    <span className="tdw-api-field">
-      <code className="tdw-set-ltr">{shown ?? value}</code>
-      <IconButton
-        icon="copy"
-        size="sm"
-        label={label}
-        onClick={() => copyText(value)}
-      />
-    </span>
   );
 };
 

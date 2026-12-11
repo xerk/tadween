@@ -370,7 +370,7 @@
   .pz-pop[data-state="closed"] :is(.pz-option, .pz-menu-item) { opacity: 0; }
   .pz-pop[data-state="closed"] :is(.pz-menu-item, .pz-option > *) { transform: translateY(6px); }
   // The highlight under the row the pointer, the arrows or the focus is on (useGlide)
-  .pz-glide { position: absolute; top: 0; left: 0; border-radius: 8px; background: var(--accent); pointer-events: none; opacity: 0;
+  .pz-glide { position: absolute; top: 0; left: 0; border-radius: 8px; background: color-mix(in srgb, var(--foreground) 8%, transparent); pointer-events: none; opacity: 0;
     transition: opacity 150ms ease, transform 450ms var(--tdw-ease-glide), width 450ms var(--tdw-ease-glide), height 450ms var(--tdw-ease-glide); }
   .pz-glide[data-on] { opacity: 1; }
   .pz-glide:not([data-on]) { transition: opacity 150ms ease; }

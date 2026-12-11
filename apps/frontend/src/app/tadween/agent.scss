@@ -374,18 +374,27 @@
   .tdw-ag-prompt-text { font-size: 13px; line-height: 18px; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tdw-ag-hero-note { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12px; color: var(--muted-foreground); }
 
-  // composer
+  // composer: one card that behaves like the app's fields: a hairline border that strengthens
+  // on hover (consistency.scss, .tdw-field-box) and, while typing, turns primary with a 3px
+  // soft ring (tadween-ui.scss, .pz-input:focus-visible).
+  // The textarea grows with its text; under it the attachments, then one footer row with the
+  // media actions at the start and the run's status and send at the end. The footer is the
+  // media component's own tools row (Composer passes toolsClassName .tdw-ag-tools and the
+  // send button as its toolBarEnd), restyled below. Insets are logical, so it mirrors in RTL.
   .tdw-ag-composer-wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 8px 24px 14px; box-sizing: border-box; }
   .tdw-ag-composer {
-    display: grid; gap: 6px; padding: 12px 12px 10px 16px; border-radius: 24px; background: var(--card);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+    padding-block: 12px 10px; padding-inline: 10px; border-radius: var(--radius-xl); background: var(--card);
     box-shadow: 0 0 0 1px var(--border), 0 12px 32px -20px rgba(0, 0, 0, 0.35);
-    cursor: text; transition: box-shadow 180ms ease;
+    cursor: text; transition: box-shadow var(--duration-fast) ease;
+    &:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 22%, transparent), 0 12px 32px -20px rgba(0, 0, 0, 0.35); }
     &:focus-within { box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px var(--primary-soft), 0 12px 32px -20px rgba(0, 0, 0, 0.35); }
     textarea {
-      width: 100%; min-height: 24px; padding: 4px 0; border: 0; outline: none; resize: none; background: none;
+      display: block; width: 100%; min-height: 24px; padding: 4px 0; border: 0; outline: none; resize: none; background: none;
       font: inherit; font-size: 15px; line-height: 22px; color: var(--foreground);
-      &::placeholder { color: var(--muted-foreground); }
-      // the composer card draws the focus ring (:focus-within)
+      &::placeholder { color: var(--muted-foreground); opacity: 1; }
+      // the card draws the one focus ring (:focus-within); tadween.scss gives every
+      // :focus-visible element an !important outline, so the field takes it off here
       &:focus, &:focus-visible { outline: none !important; box-shadow: none; border: 0; }
     }
   }
@@ -393,12 +402,47 @@
   // (Composer sets it from a ResizeObserver). The textarea sits at the bottom, so
   // the line being typed is never the one clipped while the box catches up.
   .tdw-ag-field {
-    display: flex; flex-direction: column; justify-content: flex-end; overflow: clip;
+    display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; padding-inline: 6px;
     transition: height 450ms var(--tdw-ease-ag-field);
     > textarea { flex: none; }
   }
-  .tdw-ag-composer-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: default; }
-  .tdw-ag-composer-media { min-width: 0; max-width: 100%; }
+  // the media component: its column (attachments, then the tools row) and its empty error line
+  .tdw-ag-composer-media {
+    min-width: 0; cursor: default;
+    > :first-child { gap: 8px; background: none; }
+    > :empty { display: none; }
+  }
+  // the attachments row shows only with something attached, lined up with the text
+  .tdw-ag-composer-media > :first-child > :first-child {
+    padding-inline: 6px;
+    &:empty { display: none; }
+    .sortable-container > div { width: 48px; height: 48px; border: 0; border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--border); }
+    .sortable-container img { border-radius: var(--radius-md); }
+  }
+  // The footer row. Upstream draws a partial hairline above it, a vertical divider after the
+  // tools and 10px labels on filled chips; here the tools are quiet ghost buttons after the
+  // kit's .pz-btn-ghost.pz-btn-sm (32px tall, so an icon-only one is square, in the muted
+  // text colour so send stays the one strong action) and nothing else draws a line.
+  .tdw-ag-tools, .tdw-ag-composer-bar {
+    display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; color: var(--muted-foreground);
+  }
+  .tdw-ag-tools {
+    > :first-child { flex: 0 1 auto; min-width: 0; gap: 0; }
+    .b2 { padding-block: 0; gap: 2px; }
+    .text-newColColor { display: none; }
+    .bg-newColColor {
+      height: 32px; min-width: 32px; padding-inline: 8px; border-radius: 8px; background: transparent; color: var(--muted-foreground);
+      transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-instant) ease-out;
+      &:hover { background: var(--accent); color: var(--foreground); }
+      &:active { transform: scale(0.97); }
+      > .flex { gap: 6px; }
+    }
+    .text-\[10px\] { font-size: 13px; line-height: 18px; font-weight: 500; }
+    // every label hides at the same width (upstream hides Insert media's at 1400px, the others
+    // at 1560px); the buttons keep their tooltips
+    @media (max-width: 1560px) { .maxMedia\:hidden { display: none; } }
+  }
+  .tdw-ag-composer-end { flex: 1 1 auto; min-width: 36px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
   // what the reply is doing, beside the stop button; rises in, and the label swaps in place
   .tdw-ag-status {
     flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
@@ -425,16 +469,10 @@
     .tdw-ag-status-mark { background: var(--muted-foreground); }
     .tdw-ag-status-label { color: var(--foreground); }
   }
-  // one button for send and stop: the arrow turns away as the square pops in, and back
-  .tdw-ag-send {
-    position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%;
-    background: var(--tdw-primary-strong); color: #fff; cursor: pointer;
-    transition: transform 160ms var(--ease-spring), background-color 160ms ease, opacity 160ms ease;
-    &:hover:not(:disabled) { filter: brightness(1.08); }
-    &:active:not(:disabled) { transform: scale(0.94); }
-    &:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
-    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-  }
+  // One button for send and stop, the kit's primary icon button (.pz-iconbtn.pz-btn-primary:
+  // its fill, hover, press and disabled state). Its 10px corners sit concentric in the card's
+  // 20px ones, 10px in. The arrow turns away as the square pops in, and back.
+  .tdw-ag-send { position: relative; flex: none; }
   // the leaving glyph fades well before the spring's overshoot would turn its scale negative
   .tdw-ag-send-icon {
     position: absolute; inset: 0; display: grid; place-items: center;
@@ -452,6 +490,13 @@
     cursor: not-allowed; background: var(--muted); box-shadow: 0 0 0 1px var(--border);
     textarea { cursor: not-allowed; }
     .tdw-ag-composer-bar { cursor: default; }
+  }
+
+  // a run that failed: the kit's error banner where the reply would be, under the agent's mark
+  .tdw-ag-failed {
+    // the mark's 28px and its 12px gap (.tdw-ag-assistant)
+    display: flex; padding-inline-start: calc(28px + 12px);
+    .pz-banner { width: fit-content; max-width: 100%; }
   }
 
   // AI off
@@ -485,6 +530,9 @@
     .tdw-ag-copilot .copilotKitMessagesFooter { padding: 0 16px; }
     .tdw-ag-composer-wrap { padding: 6px 12px 12px; }
     .tdw-ag-composer-note { display: none; }
+    // icon-only tools, each a 36px touch target like send
+    .tdw-ag-tools .bg-newColColor { height: 36px; min-width: 36px; }
+    .tdw-ag-failed { padding-inline-start: 0; }
     .tdw-ag-prompts { grid-template-columns: minmax(0, 1fr); }
     .tdw-ag-hero-title { font-size: 24px; }
     .tdw-ag-bubble { max-width: 88%; }
@@ -495,6 +543,8 @@
   @media (prefers-reduced-motion: reduce) {
     .tdw-ag-channels { transition: none; }
     .tdw-ag-user, .tdw-ag-assistant, .tdw-ag-tool, .tdw-ag-hero, .tdw-ag-thinking { animation: none; }
+    // like the kit's buttons, the tools don't shrink on press
+    .tdw-ag-tools .bg-newColColor:active { transform: none; }
   }
 }
 

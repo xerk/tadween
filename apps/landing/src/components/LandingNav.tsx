@@ -141,23 +141,30 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
             <a href={l.href} aria-current={here(l.href)}>
               {l.label}
             </a>
-            {l.href === lp(PATHS.agent)
-              ? clients.map((c) => (
+            {l.href === lp(PATHS.agent) ? (
+              <>
+                {/* As many tools as the footer lists, then the agent page's list of all of them */}
+                {clients.slice(0, CHANNELS.length).map((c) => (
                   <a key={c.slug} className="pz-sheet-sub" href={c.href} aria-current={here(c.href)}>
                     <ClientIcon c={c} size={18} />
                     <span lang="en" dir="ltr">
                       {c.name}
                     </span>
                   </a>
-                ))
-              : l.href === lp(PATHS.channels)
-                ? pageNets.map((n) => (
-                    <a key={n.href} className="pz-sheet-sub" href={n.href} aria-current={here(n.href)}>
-                      <img src={n.icon} width={18} height={18} alt="" />
-                      {n.name}
-                    </a>
-                  ))
-                : null}
+                ))}
+                <a className="pz-sheet-sub is-all" href={`${l.href}#clients`}>
+                  <Icon name="arrow-right" size={18} className="pz-flip-rtl" />
+                  {t.aiClients.page.allClients}
+                </a>
+              </>
+            ) : l.href === lp(PATHS.channels) ? (
+              pageNets.map((n) => (
+                <a key={n.href} className="pz-sheet-sub" href={n.href} aria-current={here(n.href)}>
+                  <img src={n.icon} width={18} height={18} alt="" />
+                  {n.name}
+                </a>
+              ))
+            ) : null}
           </div>
         ))}
         <div className="pz-sheet-cta">

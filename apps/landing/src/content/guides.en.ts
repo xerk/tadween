@@ -355,5 +355,88 @@ export const guidesEn: GuidesDict = {
         { title: 'Is the AI agent on every Tadween plan?', content: 'The agent comes with every plan that includes AI writing, as the pricing page shows for each plan, and the MCP connection comes with every plan. Images and videos the agent makes use your plan’s AI credits.' },
       ],
     },
+    'free-social-media-schedulers-with-ai': {
+      title: 'Free social media schedulers with AI, compared | Tadween',
+      description: 'Which social media schedulers have a free plan, what it covers, and which add AI writing or a connection to Claude and ChatGPT, from each tool’s own pages.',
+      h1: 'Free social media schedulers with AI, compared',
+      intro: 'Most schedulers offer a trial; fewer have a plan that stays free. We read the pricing pages of 15 schedulers between 8 and 11 December 2026 to see which have a free plan, what it covers, and how each one brings in AI.',
+      blurb: 'Which schedulers stay free, and how each one brings in AI.',
+      summary: 'Of the 15 schedulers we checked, five state a free plan: Tadween, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead, and Post Araby’s pages disagree. Tadween’s free plan includes the MCP connection, so Claude or ChatGPT can schedule for you without a paid plan, and the pricing page shows which plans include its AI agent.',
+      sections: [
+        {
+          id: 'what-free-means',
+          title: 'What “free” means in a scheduler',
+          points: [
+            'A free plan stays free, with limits, usually on channels, posts or people.',
+            'A free trial gives you a paid plan for a set number of days, then asks you to pay.',
+            'Some tools count something else: scheduled posts at a time, or brands.',
+            'Check what the free plan leaves out: AI, analytics, teammates, or a connection to AI assistants.',
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'Free plans and AI, side by side',
+          body: [
+            'Each row says only what the tool’s own pages state, on the dates in the sources below. A row about AI doesn’t say which plans include it unless the tool’s page does.',
+            'Hootsuite, Sprout Social, Later, SocialPilot, SocialBee, Sendible, Vista Social and Postilik have no free plan; all but Postilik offer a free trial of 14 to 30 days.',
+          ],
+          table: {
+            head: ['Tool', 'Free plan', 'AI in the app', 'Claude and ChatGPT (MCP)'],
+            rows: [
+              ['Tadween', 'Yes; the pricing page lists its limits', 'An AI agent that writes and schedules posts', 'Yes, on every plan, Free included'],
+              ['Buffer', 'Yes, 3 channels', 'An AI Assistant that refines and repurposes posts, on every plan', 'Yes'],
+              ['Metricool', 'Yes, 1 brand', 'An AI assistant with 5 to 35 credits per brand a month, by plan', 'Yes, on every plan'],
+              ['Agorapulse', 'Yes, 10 scheduled posts at a time', 'An AI Writing Assistant, AI alt text and AI report summaries', 'Yes; posts wait in Agorapulse'],
+              ['Publer', 'Yes, 3 accounts', 'AI Assist for captions, replies, hashtags and images; unlimited on Business and up', 'Business plan and up'],
+              ['Planable', 'No permanent free plan; 50 posts with no time limit', 'Planable AI for captions, hashtags, ideas, rewrites and alt text, on every plan', 'Yes'],
+              ['Post Araby', 'Unclear; its pages disagree', 'An AI writer in Gulf, Egyptian and Modern Standard Arabic and English, with a monthly quota by plan', 'Yes, on every plan'],
+            ],
+          },
+        },
+        {
+          id: 'multi-network',
+          title: 'Scheduling across networks on a free plan',
+          body: [
+            'On a free plan, the limit decides how many networks you can cover, and each tool counts differently: Tadween and Buffer count channels, Publer counts accounts, Metricool counts brands, and Agorapulse counts the posts waiting to go out.',
+            'Tadween publishes to Facebook, Instagram, LinkedIn, Threads, YouTube, TikTok, Pinterest and more from one calendar, with a preview for each network, so one post can go to several networks with a version for each.',
+          ],
+        },
+        {
+          id: 'ai-agents',
+          title: 'Connecting a free scheduler to AI agents',
+          body: [
+            'An MCP server lets Claude, ChatGPT and other AI assistants work with your scheduler: list your channels, draft posts and schedule them. Tadween’s comes with every plan, Free included. Metricool lists MCP on every plan, Buffer and Planable list it without naming a plan, and Publer from its Business plan.',
+            'Your AI assistant has its own plan rules: Claude offers custom connectors on its Free, Pro, Max, Ultra, Team and Enterprise plans, and ChatGPT offers custom MCP servers on its Business and Enterprise/Edu plans, on the web.',
+          ],
+        },
+        {
+          id: 'trade-offs',
+          title: 'What you give up on a free plan',
+          points: [
+            'Fewer channels and posts: start with the networks that matter most.',
+            'AI credits: check how many the free plan includes and what uses them.',
+            'Teammates: free plans are often for one person, and Tadween’s is.',
+            'When you outgrow it: Tadween’s paid plans start with seven days free.',
+          ],
+        },
+        {
+          id: 'in-tadween',
+          title: 'Starting free in Tadween',
+          steps: [
+            'Sign up for the free plan; no card is needed.',
+            'Connect your channels, then write your first post, or ask the AI agent if your plan includes it.',
+            'Check each network’s preview and schedule the post.',
+            'Connect Claude or ChatGPT through the MCP server if you’d rather schedule from there.',
+          ],
+        },
+      ],
+      faq: [
+        { title: 'Which social media schedulers have a free plan?', content: 'Of the 15 we checked: Tadween, Buffer (3 channels), Metricool (1 brand), Agorapulse (10 scheduled posts at a time) and Publer (3 accounts). Planable gives 50 posts with no time limit instead.' },
+        { title: 'Is there a free social media scheduler with AI?', content: 'Yes. Tadween’s free plan includes the MCP connection, so Claude or ChatGPT can schedule through it, and the pricing page shows which plans include its AI agent. Buffer’s pricing page lists its AI Assistant on every plan. Check each tool’s pricing page for what AI its free plan includes.' },
+        { title: 'Can I schedule posts from ChatGPT or Claude for free?', content: 'On Tadween’s side, yes: its MCP server comes with every plan, Free included. Claude’s free plan allows custom connectors, while ChatGPT needs a Business or Enterprise/Edu plan for custom MCP servers.' },
+        { title: 'Does Tadween’s free plan need a card?', content: 'No. It’s free for as long as you use it, and paid plans start with seven days free.' },
+        { title: 'Does it work for Arabic posts?', content: 'Yes. Posts can be in any language, and the editor and previews switch to right to left for Arabic. The app is in English and Arabic.' },
+      ],
+    },
   },
 };

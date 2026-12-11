@@ -1135,8 +1135,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-col a.has-icon { display: inline-flex; align-items: center; gap: 10px; }
 .pz-foot-ic { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; overflow: hidden; }
 .pz-foot-ic img { display: block; width: 20px; height: 20px; }
-.pz-foot-ic.is-logo { background: #fff; box-shadow: inset 0 0 0 1px var(--border); }
-.pz-foot-ic.is-logo img { width: 13px; height: 13px; }
 .pz-foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
 .pz-foot-legal a { color: inherit; }
 .pz-foot-legal:has(.pz-foot-badge) { align-items: center; }
@@ -1369,7 +1367,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   font-size: 14px; font-weight: 500; color: var(--foreground); text-decoration: none;
 }
 .pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
-.pz-nav-menu-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--primary); flex: none; }
+/* The agent's own entry, an app icon like the tools after it: the sparkles on the brand colour */
+.pz-nav-menu-ic { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 25%; background: var(--primary); color: var(--primary-foreground); flex: none; }
 /* Channels and AI agent: the same menu as a three-column grid (every network, every AI tool), with a
    link to the overview; it scrolls on a short screen */
 .pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
@@ -1386,6 +1385,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-tile-ic.is-logo img, .pz-aichip-ic.is-logo img { display: block; }
 /* an AI tool with no openly licensed mark shows its initial, dark on the same white tile */
 .pz-mark-initial { color: #1c1c1f; font-weight: 700; line-height: 1; }
-/* the AI agent menu lists every AI tool on those tiles */
-.pz-nav-menu.is-mega .pz-nav-menu-ic img { border-radius: 0; }
+/* An AI tool's app icon (ClientIcon), rounded like the network icons beside it */
+.pz-app-ic { display: block; flex: none; border-radius: 25%; }
+.pz-app-ic.is-plate { background: #fff; padding: 3px; }
 @media (prefers-reduced-motion: reduce) { .pz-nav-menu, .pz-nav-dd .pz-nav-link svg { transition: none; } }

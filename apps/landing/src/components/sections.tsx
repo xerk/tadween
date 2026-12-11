@@ -311,6 +311,12 @@ export function AgentChat({ t, demo, compact, frame }: { t: Dict; demo: ChatDemo
   );
 }
 
+/** An AI tool's app icon, a rounded square for the site bar's menu and the footer; a mark
+    without a background of its own sits on white with a little room around it. */
+export function ClientIcon({ c, size }: { c: Pick<AiClientListing, 'icon'>; size: number }) {
+  return <img className={cx('pz-app-ic', c.icon.plate && 'is-plate')} src={c.icon.src} width={size} height={size} alt="" loading="lazy" />;
+}
+
 /** An AI tool's mark inside a tile: its logo, or its initial when it has no openly licensed
     mark. */
 export function ClientMark({ c, size }: { c: Pick<AiClientListing, 'name' | 'logo'>; size: number }) {
@@ -735,11 +741,14 @@ export function CTA({ t, title, body, visual, primary, secondary }: { t: Dict; t
 
 export function Footer({ t }: { t: Dict }) {
   const lp = (path: string) => localePath(t.lang, path);
-  // Channel and AI tool links carry their mark: a network's own icon, or a tool's logo on a
-  // white tile (dark logos such as Cursor's stay visible in the dark theme).
+  // Channel and AI tool links carry their icon: a network's own, or a tool's app icon.
   const channels = { title: t.footer.channelsTitle, links: CHANNELS.map((c) => ({ href: lp(channelPath(c.slug)), label: networkName(t, c.slug), icon: c.icon })) };
-  // Every AI tool, each to its own page or to the agent page's list until it has one.
-  const aiTools = { title: t.nav.aiClients, links: ALL_AI_CLIENTS.map((c) => ({ id: c.slug, href: lp(clientHref(c.slug)), label: c.name, client: c })) };
+  // As many AI tools as there are channels, so the two columns end together, then the agent
+  // page's list of all of them (the site bar's menu has every one).
+  const aiTools = {
+    title: t.nav.aiClients,
+    links: [...ALL_AI_CLIENTS.slice(0, CHANNELS.length).map((c) => ({ id: c.slug, href: lp(clientHref(c.slug)), label: c.name, client: c })), { href: `${lp(PATHS.agent)}#clients`, label: t.aiClients.page.allClients }],
+  };
   const columns: { title: string; links: (Dict['footer']['columns'][number]['links'][number] & { id?: string; icon?: string; client?: AiClientListing })[] }[] = [t.footer.columns[0], channels, aiTools, ...t.footer.columns.slice(1)];
   return (
     <footer className="pz-foot">
@@ -792,8 +801,8 @@ export function Footer({ t }: { t: Dict }) {
               {c.links.map((l) => (
                 <a key={l.id ?? l.href} href={l.href} className={l.icon || l.client ? 'has-icon' : undefined} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})} role={l.role}>
                   {l.client ? (
-                    <span className="pz-foot-ic is-logo" aria-hidden="true">
-                      <ClientMark c={l.client} size={13} />
+                    <span className="pz-foot-ic" aria-hidden="true">
+                      <ClientIcon c={l.client} size={20} />
                     </span>
                   ) : l.icon ? (
                     <span className="pz-foot-ic" aria-hidden="true">

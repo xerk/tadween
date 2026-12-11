@@ -695,7 +695,7 @@ export const compareEn: CompareDict = {
       chooseThem: {
         title: 'Choose Post Araby if',
         items: [
-          'You publish to WhatsApp Status, Telegram, Viber, Discord or a blog: Post Araby publishes there as well as to social networks.',
+          'You publish to WhatsApp Status, Viber or Discord: Post Araby publishes there as well as to social networks.',
           'You want AI that writes in a dialect: Post Araby’s AI writer writes in Gulf and Egyptian Arabic as well as Modern Standard Arabic and English.',
           'Your clients approve posts: Post Araby makes a private review link where a client approves each post or returns it with a comment, and Tadween has no approvals yet.',
         ],

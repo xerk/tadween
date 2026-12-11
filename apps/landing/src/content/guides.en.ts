@@ -262,7 +262,7 @@ export const guidesEn: GuidesDict = {
           points: [
             'Approvals are part of how you work: Planable and Vista Social have them on every plan, and Post Araby has a client review link.',
             'You need a shared inbox and social listening for a large team: Hootsuite’s higher plans and Agorapulse’s Professional plan and up have them.',
-            'You publish to WhatsApp or Telegram: Post Araby publishes there.',
+            'You publish to WhatsApp Status, Viber or Discord: Post Araby publishes there.',
           ],
         },
       ],

@@ -6,12 +6,12 @@ import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, loadActiveProviders, providers
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { NavController } from './NavController';
-import { ClientMark, networkName } from './sections';
+import { ClientIcon, networkName } from './sections';
 import { ThemeToggle } from './ThemeToggle';
 
 /** The site bar: logo, the four main pages (Channels opens a menu of the networks customers
     can connect now, in three columns; AI agent a menu of the agent's page and every AI tool,
-    with their marks, each to its own page or to the agent page's list until it has one), the
+    with their app icons, each to its own page or to the agent page's list until it has one), the
     language switch, theme, sign in and trial.
     Below 960px the links move into a sheet that the menu button opens (NavController).
     `altHref` is the same page in the other language (its home page when this page has no
@@ -25,7 +25,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
     { href: lp(PATHS.agent), label: t.nav.agent },
     { href: lp(PATHS.pricing), label: t.nav.pricing },
   ];
-  const clients = ALL_AI_CLIENTS.map((c) => ({ slug: c.slug, href: lp(clientHref(c.slug)), name: c.name, logo: c.logo }));
+  const clients = ALL_AI_CLIENTS.map((c) => ({ slug: c.slug, href: lp(clientHref(c.slug)), name: c.name, icon: c.icon }));
   // The networks the Channels page lists, in its order, that customers can connect now
   // (Admin → Providers): those with a page link to it, the others to their tile on the
   // overview (the ones listed by name only, to their group). Without the app's list, only
@@ -94,9 +94,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
                       {clients.map((c) => (
                         <li key={c.slug}>
                           <a href={c.href} aria-current={here(c.href)}>
-                            <span className="pz-nav-menu-ic">
-                              <ClientMark c={c} size={16} />
-                            </span>
+                            <ClientIcon c={c} size={24} />
                             <span lang="en" dir="ltr">
                               {c.name}
                             </span>
@@ -146,9 +144,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
             {l.href === lp(PATHS.agent)
               ? clients.map((c) => (
                   <a key={c.slug} className="pz-sheet-sub" href={c.href} aria-current={here(c.href)}>
-                    <span className="pz-nav-menu-ic">
-                      <ClientMark c={c} size={16} />
-                    </span>
+                    <ClientIcon c={c} size={18} />
                     <span lang="en" dir="ltr">
                       {c.name}
                     </span>

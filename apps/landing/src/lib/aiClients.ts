@@ -55,6 +55,11 @@ export interface AiClientListing {
       public/logos. Used to say "works with"; the footer carries the trademark notice.
       Without one (no openly licensed mark), the tool shows its initial on a tile. */
   logo?: string;
+  /** The product's app icon, as the vendor's own site serves it (public/ai-icons; a mark from
+      public/logos for a tool without one), shown as a rounded square in the site bar's menu
+      and the footer. `plate` sets a mark with no background of its own on white, so dark
+      marks stay visible in the dark theme. */
+  icon: { src: string; plate?: boolean };
   /** The brand's colour, where a mark drawn as a mask takes it on hover. Near-black brands
       leave it out and keep the text colour. */
   brand?: string;
@@ -124,6 +129,7 @@ export const CLAUDE_CODE_ADD = `claude mcp add --transport http tadween ${OAUTH_
 export const AI_CLIENTS: AiClientFacts[] = [
   {
     slug: 'chatgpt',
+    icon: { src: '/ai-icons/chatgpt.png' },
     logo: '/logos/chatgpt.svg',
     brand: '#10a37f',
     name: 'ChatGPT',
@@ -145,6 +151,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'codex',
+    icon: { src: '/ai-icons/codex.png' },
     logo: '/logos/chatgpt.svg',
     brand: '#10a37f',
     name: 'Codex',
@@ -175,6 +182,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   {
     // The same custom connector as Claude's, so the same steps up to the last one.
     slug: 'claude-cowork',
+    icon: { src: '/ai-icons/claude-orange.png' },
     logo: '/logos/claude.svg',
     brand: '#d97757',
     name: 'Claude Cowork',
@@ -204,6 +212,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   {
     // Octicons' Copilot mark (MIT, notice in the file); Simple Icons has no VS Code mark.
     slug: 'vscode',
+    icon: { src: '/ai-icons/vscode.png', plate: true },
     logo: '/logos/github-copilot.svg',
     name: 'GitHub Copilot in VS Code',
     kind: 'coding',
@@ -236,6 +245,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // The terminal (the grok command). Its desktop app, the Agents Window, is the former
     // Cursor and has the cursor page. No openly licensed mark, so it shows its initial.
     slug: 'grok-build',
+    icon: { src: '/ai-icons/grok.png' },
     name: 'Grok Build',
     kind: 'coding',
     tier: 'documented',
@@ -263,6 +273,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   {
     // Also covers Perplexity Computer, which shares the Plugins page and its connectors.
     slug: 'perplexity',
+    icon: { src: '/ai-icons/perplexity.png' },
     logo: '/logos/perplexity.svg',
     brand: '#1fb8cd',
     name: 'Perplexity',
@@ -303,6 +314,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'claude',
+    icon: { src: '/ai-icons/claude.png' },
     logo: '/logos/claude.svg',
     brand: '#d97757',
     name: 'Claude',
@@ -337,6 +349,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // The Gemini app (gemini.google.com), not Gemini CLI: Google's help page documents custom
     // apps for it, in the US only (see the page's notes).
     slug: 'gemini',
+    icon: { src: '/ai-icons/gemini.png', plate: true },
     logo: '/logos/gemini.svg',
     brand: '#8e75b2',
     name: 'Gemini',
@@ -365,6 +378,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'grok-bot',
+    icon: { src: '/ai-icons/grok.png' },
     name: 'Grok Bot',
     kind: 'agent',
     tier: 'documented',
@@ -384,6 +398,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Key first: Kimi Code's doc gives the bearer-key entry in full, and doesn't say how its
     // OAuth sign-in registers a client.
     slug: 'kimi-code',
+    icon: { src: '/ai-icons/kimi.png' },
     logo: '/logos/kimi.svg',
     name: 'Kimi Code',
     kind: 'coding',
@@ -424,6 +439,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // DeepSeek Harness (dsh), not the DeepSeek chat app. A developer preview, and key only: the
     // harness has no browser sign-in for a server you add yourself.
     slug: 'deepseek-harness',
+    icon: { src: '/logos/deepseek.svg', plate: true },
     logo: '/logos/deepseek.svg',
     brand: '#5786fe',
     name: 'DeepSeek Harness',
@@ -475,6 +491,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'claude-code',
+    icon: { src: '/logos/claude-code.svg', plate: true },
     logo: '/logos/claude-code.svg',
     brand: '#d97757',
     name: 'Claude Code',
@@ -496,6 +513,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Self-hosted: the commands run on the machine that runs the OpenClaw Gateway. The entry
     // names its transport, because a URL entry without one uses SSE.
     slug: 'openclaw',
+    icon: { src: '/ai-icons/openclaw.png', plate: true },
     name: 'OpenClaw',
     kind: 'agent',
     tier: 'documented',
@@ -533,6 +551,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Self-hosted. Hermes offers a CIMD client ID first and falls back to DCR, which is what
     // Tadween serves. A URL entry with no transport uses Streamable HTTP.
     slug: 'hermes-agent',
+    icon: { src: '/ai-icons/hermes-agent.png' },
     name: 'Hermes Agent',
     kind: 'agent',
     tier: 'documented',
@@ -555,6 +574,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Self-hosted. The connector on the Plugins page is the documented path on every runner;
     // agents never speak MCP themselves, Paperclip attaches the connector to their runs.
     slug: 'paperclip',
+    icon: { src: '/ai-icons/paperclip.svg' },
     name: 'Paperclip',
     kind: 'agent',
     tier: 'documented',
@@ -577,6 +597,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Hosted at app.rakazo.com or self-hosted. The docs leave one gap in the OAuth steps (which
     // authentication choice comes before Connect OAuth); the Bearer token steps are exact.
     slug: 'rakazo',
+    icon: { src: '/ai-icons/rakazo.png' },
     name: 'Rakazo',
     kind: 'agent',
     tier: 'documented',
@@ -596,6 +617,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // Cursor's own site now calls the app Grok Build; its config file and this page's steps
     // are unchanged, so the page keeps the name people search for.
     slug: 'cursor',
+    icon: { src: '/ai-icons/cursor.png' },
     logo: '/logos/cursor.svg',
     name: 'Cursor',
     kind: 'coding',
@@ -617,6 +639,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'openai-dots',
+    icon: { src: '/ai-icons/chatgpt.png' },
     logo: '/logos/chatgpt.svg',
     brand: '#10a37f',
     name: 'OpenAI dots',
@@ -640,6 +663,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'claude-duet',
+    icon: { src: '/ai-icons/claude.png' },
     logo: '/logos/claude.svg',
     brand: '#d97757',
     name: 'Claude Duet',
@@ -668,6 +692,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'nanoclaw',
+    icon: { src: '/ai-icons/nanoclaw.png', plate: true },
     name: 'NanoClaw',
     kind: 'agent',
     tier: 'vague',
@@ -682,6 +707,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'muse',
+    icon: { src: '/ai-icons/muse.svg', plate: true },
     name: 'Muse',
     kind: 'agent',
     tier: 'vague',
@@ -706,6 +732,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // The MCP route is the unclear one. The Custom API route to the public API is documented,
     // but not how Manus sends the secret, so the note tells it which header to use.
     slug: 'manus',
+    icon: { src: '/ai-icons/manus.png' },
     name: 'Manus',
     kind: 'agent',
     tier: 'vague',
@@ -736,6 +763,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
     // The MCP Client Tool docs still name only an "SSE Endpoint", so the page gives the HTTP
     // Request node's route to the public API. The key goes in the header as it is.
     slug: 'n8n',
+    icon: { src: '/ai-icons/n8n.png' },
     logo: '/logos/n8n.svg',
     brand: '#ea4b71',
     name: 'n8n',
@@ -771,6 +799,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     slug: 'cue',
+    icon: { src: '/ai-icons/cue.svg', plate: true },
     name: 'Cue',
     kind: 'agent',
     tier: 'none',

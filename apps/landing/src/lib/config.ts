@@ -10,6 +10,9 @@ export const APP_URL = trim(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ? trim(process.env.NEXT_PUBLIC_API_URL) : '';
 /** Where this marketing site is served from (canonical URLs, sitemap, Open Graph). */
 export const SITE_URL = trim(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4300');
+/** The day this build was made (next.config.ts). The landing image is rebuilt only when the site
+    or its install files change, so it's the last day the site's description of the app changed. */
+export const BUILT_ON = process.env.LANDING_BUILT_ON ?? '';
 
 /** The base of the MCP addresses the agent and AI client pages show ({api}/mcp,
     {api}/mcp-oauth-dynamic). Like the app's MCP_URL, NEXT_PUBLIC_MCP_URL wins when MCP is

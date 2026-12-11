@@ -65,24 +65,35 @@ export const siteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}
 /** Where a listed AI tool links: its own page, or the agent page's list of tools until it has one. */
 export const clientHref = (slug: string) => (AI_CLIENTS.some((c) => c.slug === slug) ? clientPath(slug) : `${PATHS.agent}#clients`);
 
-/** Every page, for the sitemap; `langs` lists the languages a page exists in (both when unset).
-    `updated` is the date the page shows as its last update or check (the sitemap's lastmod);
-    pages that show none leave it out rather than claim one. */
-export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; updated?: string }[] = [
+/** The sitemaps, one per kind of page in each language (/sitemaps/sitemap/en-compare.xml…), so
+    Search Console reports how each kind is indexed. /sitemap.xml is their index. */
+export const SITEMAP_KINDS = ['pages', 'channels', 'ai', 'compare', 'guides'] as const;
+export type SitemapKind = (typeof SITEMAP_KINDS)[number];
+
+/** Every page, for the sitemaps; `langs` lists the languages a page exists in (both when unset),
+    and `sitemap` the kind it's listed under ('pages' when unset). `updated` is the date the page
+    shows as its last update or check (the sitemap's lastmod); pages that show none leave it out
+    rather than claim one. */
+export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; updated?: string; sitemap?: SitemapKind }[] = [
   { path: PATHS.home, priority: 1 },
   { path: PATHS.pricing, priority: 0.9 },
   { path: PATHS.features, priority: 0.8 },
   { path: PATHS.agent, priority: 0.8 },
-  { path: PATHS.channels, priority: 0.8 },
+  { path: PATHS.channels, priority: 0.8, sitemap: 'channels' },
   { path: ARABIC_SCHEDULER_PATH, priority: 0.8, langs: ARABIC_SCHEDULER_LANGS },
   // The focus networks are equals, so every channel page gets the same priority.
-  ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8 })),
-  ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7, updated: c.checked })),
-  { path: PATHS.compare, priority: 0.6 },
-  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked })),
-  { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS },
-  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated })),
+  ...CHANNELS.map((c) => ({ path: channelPath(c.slug), priority: 0.8, sitemap: 'channels' as const })),
+  ...AI_CLIENTS.map((c) => ({ path: clientPath(c.slug), priority: 0.7, updated: c.checked, sitemap: 'ai' as const })),
+  { path: PATHS.compare, priority: 0.6, sitemap: 'compare' },
+  ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked, sitemap: 'compare' as const })),
+  { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS, sitemap: 'guides' },
+  ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated, sitemap: 'guides' as const })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
   // /contact shows no date
   ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3, updated: key === 'contact' ? undefined : LEGAL_UPDATED })),
 ];
+
+/** The pages of one sitemap: those of its kind that exist in its language. */
+export const sitemapPages = (lang: Lang, kind: SitemapKind) => ALL_PAGES.filter((p) => (p.sitemap ?? 'pages') === kind && (p.langs ?? LANGS).includes(lang));
+/** The sitemaps that list at least one page, as `<lang>-<kind>` (the file is /sitemaps/sitemap/<id>.xml). */
+export const sitemapIds = () => LANGS.flatMap((lang) => SITEMAP_KINDS.filter((kind) => sitemapPages(lang, kind).length).map((kind) => `${lang}-${kind}`));

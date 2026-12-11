@@ -26,7 +26,7 @@ export const guidesEn: GuidesDict = {
   },
   items: {
     'arabic-social-media-schedulers-compared': {
-      title: 'Social media schedulers with Arabic support, compared (2026) | Tadween',
+      title: 'Social media schedulers with Arabic support, compared | Tadween',
       description: '15 social media schedulers checked for Arabic: which run in Arabic, which write right to left, and which connect to Claude and ChatGPT, from each tool’s own pages.',
       h1: 'Social media schedulers with Arabic support, compared',
       intro: 'Most schedulers let you type Arabic into a post. Fewer run in Arabic, write and preview right to left, or say anything about it at all. We read the pricing pages and help centers of 15 tools on 10 and 11 December 2026 and wrote down what each one states.',

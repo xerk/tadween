@@ -377,6 +377,10 @@ export const MainBillingComponent: FC<{
     !trialInfo.hasPaymentMethod;
   // No paid plan yet: Postiz's one page, the plan picker beside the payment
   const onePage = !subscription || cardless || !!payTier;
+  // The questions go beside the payment when the page is only the checkout;
+  // under a subscription's cards (payment method, credits, invoices) they
+  // stay last, as on a paid plan
+  const faqBeside = onePage && !subscription;
   // What the subscription pays a month (a founder price stays locked)
   const currentAmount =
     samePeriod && typeof subscription?.priceCents === 'number'
@@ -492,11 +496,13 @@ export const MainBillingComponent: FC<{
         </Banner>
       ) : null}
       {onePage ? (
-        <div id="tdw-plans">
+        <div id="tdw-plans" className="tdw-billing-checkout">
+          {/* the questions sit in the plans column, beside the payment */}
           <PlanCheckout
             initialTier={payTier || preselect}
             initialPeriod={period}
             onDone={() => setPayTier(null)}
+            after={faqBeside ? faq : undefined}
           />
         </div>
       ) : (
@@ -577,7 +583,7 @@ export const MainBillingComponent: FC<{
       )}
       {!!subscription && <AiCreditsCard onBuy={() => setBuyCredits(true)} />}
       {!!subscription && <BillingHistory />}
-      {faq}
+      {faqBeside ? null : faq}
       <BuyCreditsDrawer
         open={buyCredits}
         onClose={() => setBuyCredits(false)}

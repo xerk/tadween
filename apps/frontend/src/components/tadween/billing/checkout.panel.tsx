@@ -152,10 +152,15 @@ const tadweenAppearance = (light: boolean): Appearance => {
       fontSizeBase: '15px',
       borderRadius: '10px',
     },
+    // The kit's inputs (.pz-input): the input border, the brand focus ring
     rules: {
       '.Input': {
-        borderColor: token('--tdw-border') || '',
+        borderColor: token('--tdw-input') || '',
         boxShadow: 'none',
+      },
+      '.Input:focus': {
+        borderColor: token('--tdw-primary') || '',
+        boxShadow: `0 0 0 3px ${token('--tdw-primary-soft') || 'transparent'}`,
       },
       '.Label': { fontWeight: '500' },
       '.Tab': { borderColor: token('--tdw-border') || '', boxShadow: 'none' },

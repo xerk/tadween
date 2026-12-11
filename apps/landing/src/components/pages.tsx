@@ -1615,7 +1615,7 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
   const faq = copy.faq.map((f) => ({ title: fill(f.title), content: fill(f.content) }));
   const date = new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(facts.source.checked));
   return (
-    <Shell t={t} path={comparePath(slug)} jsonLd={[faqPage(faq), trailLd(crumbs)]}>
+    <Shell t={t} path={comparePath(slug)} jsonLd={[webPage({ path: localePath(t.lang, comparePath(slug)), name: copy.h1, description: copy.description, lang: t.lang, updated: facts.source.checked }), faqPage(faq), trailLd(crumbs)]}>
       <PageHead t={t} crumbs={crumbs} title={copy.h1} sub={copy.intro}>
         <TrialButtons t={t} primary={p.start} />
       </PageHead>

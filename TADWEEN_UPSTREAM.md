@@ -9,8 +9,8 @@ This file is the rulebook for every sync, by a person or an agent. When a rule h
 | | |
 | --- | --- |
 | Upstream remote | `https://github.com/gitroomhq/postiz-app.git`, branch `main` |
-| Last synced upstream commit | `46e9fdd3` (v2.26.4 plus 11 commits), PR #201, 2026-12-11 |
-| Previous sync | `2a4f078e` (v2.26.2 plus 13 commits), PR #145, 2026-12-09 |
+| Last synced upstream commit | `9e77f126` (v2.26.4 plus 12 commits), the sync follow-up PR, 2026-12-11 (one calendar badge fix, ported into `tadween.scss`) |
+| Previous sync | `46e9fdd3` (v2.26.4 plus 11 commits), PR #201, 2026-12-11 |
 | Weekly automation | `.github/workflows/upstream-sync.yml` mirrors upstream into `upstream-main` every Monday and opens a sync PR (or an issue with a compare link). Never merge that PR as it is: every merge into `tadween` deploys, so a sync always goes through the procedure below |
 
 Update this table at the end of every sync.

@@ -331,7 +331,11 @@ export const PreferencesSettings: FC = () => {
   );
 };
 
-type EmailKey = 'sendSuccessEmails' | 'sendFailureEmails' | 'sendStreakEmails';
+type EmailKey =
+  | 'sendSuccessEmails'
+  | 'sendFailureEmails'
+  | 'sendStreakEmails'
+  | 'sendInfoEmails';
 type EmailSettings = Record<EmailKey, boolean>;
 
 const NotificationRow: FC<{
@@ -364,6 +368,7 @@ export const NotificationSettings: FC = () => {
     sendSuccessEmails: true,
     sendFailureEmails: true,
     sendStreakEmails: true,
+    sendInfoEmails: true,
   });
   // the latest values, so two quick toggles don't overwrite each other
   const latest = useRef(local);
@@ -416,6 +421,14 @@ export const NotificationSettings: FC = () => {
       description: t(
         'streak_emails_description',
         'Receive email reminders when your posting streak is about to end'
+      ),
+    },
+    {
+      key: 'sendInfoEmails',
+      label: t('info_emails', 'Channel Status Emails'),
+      description: t(
+        'info_emails_description',
+        'Receive email notifications when a channel needs to be reconnected or is disabled, including for each post that could not be published because of it'
       ),
     },
   ];

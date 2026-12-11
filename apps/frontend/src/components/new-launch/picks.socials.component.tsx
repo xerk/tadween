@@ -79,7 +79,7 @@ export const PicksSocialsComponent: FC<{
     if (exising.integration) {
       return f.id === exising.integration;
     }
-    return !f.inBetweenSteps && !f.disabled;
+    return !f.inBetweenSteps && !f.disabled && !f.refreshNeeded;
   });
 
   const toggleIntegration = (integration: Integrations) => () => {

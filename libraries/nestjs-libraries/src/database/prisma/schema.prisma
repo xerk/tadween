@@ -133,6 +133,7 @@ model User {
   /// Tadween: the app language the user last used (en, ar…), for emails.
   /// Null until they sign up or switch language after this was added.
   language              String?
+  sendInfoEmails        Boolean              @default(true)
   reviewAskCount        Int                  @default(0)
   reviewAskedAt         DateTime?
   reviewClickedAt       DateTime?

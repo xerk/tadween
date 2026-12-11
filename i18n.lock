@@ -918,3 +918,16 @@ checksums:
     tiktok_music_library_only: 579057f214606ce46f6687a390e08b58
     tiktok_music_preview_unavailable: 5a96edd920b6cde71032b178decdc71b
     instagram_audio_preview_unavailable: 5a96edd920b6cde71032b178decdc71b
+    telegram_channel_tab: 89535a22807168b618310afdf02be9a3
+    telegram_group_tab: f21779a23c82c0eebd40d6ac403f360e
+    telegram_option_qr: e264d6359578336c55e9a9b4fa649737
+    telegram_option_link: 4f81fa437ddf59447a606f8f9c50b70a
+    telegram_option_search_channel: d94172610913f51e5f30cee56b3687b4
+    telegram_option_search_group: 628953175417c810681242b43342a734
+    telegram_search_risk: 4d5f7bf0d21dcf9b61a7676c524556ee
+    telegram_open_in_telegram: eaa9211c761f9e0f29ae9ca1e5900493
+    telegram_bot_added: eda7b336d6e826b03a4285eeeddc8b9b
+    telegram_still_waiting: ca0695985747effa7faa55081db56df7
+    label_made_with_ai: 2802faf2fece45bea413db4008f61bb1
+    amount: a0ae9c6ff98b57475cdce56f66066aa4
+    billing_cancel_unpaid_confirmation: afc5520e1d1336c4da720f773351f6a5

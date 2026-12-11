@@ -81,6 +81,13 @@ export const FacebookSettings = () => {
         </>
       )}
 
+      <div className="mb-[18px]">
+        <Checkbox
+          label={t('label_made_with_ai', 'Made with AI')}
+          {...register('made_with_ai')}
+        />
+      </div>
+
       {presetAvailable && (
         <>
           <Select

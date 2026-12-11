@@ -370,6 +370,7 @@ export class UsersRepository {
         sendSuccessEmails: true,
         sendFailureEmails: true,
         sendStreakEmails: true,
+        sendInfoEmails: true,
       },
     });
   }
@@ -437,6 +438,7 @@ export class UsersRepository {
         sendSuccessEmails: body.sendSuccessEmails,
         sendFailureEmails: body.sendFailureEmails,
         sendStreakEmails: body.sendStreakEmails,
+        sendInfoEmails: body.sendInfoEmails,
       },
     });
   }

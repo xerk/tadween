@@ -530,15 +530,15 @@ export class NotificationService {
     const userOrg = await this._organizationRepository.getAllUsersOrgs(orgId);
     const email = this.notificationEmail(subject, message);
     for (const user of userOrg?.users || []) {
-      // 'info' type is always sent regardless of preferences
-      if (type !== 'info') {
-        // Filter users based on their email preferences
-        if (type === 'success' && !user.user.sendSuccessEmails) {
-          continue;
-        }
-        if (type === 'fail' && !user.user.sendFailureEmails) {
-          continue;
-        }
+      // Filter users based on their email preferences
+      if (type === 'success' && !user.user.sendSuccessEmails) {
+        continue;
+      }
+      if (type === 'fail' && !user.user.sendFailureEmails) {
+        continue;
+      }
+      if (type === 'info' && !user.user.sendInfoEmails) {
+        continue;
       }
       await this._emailService.sendTemplate(
         { email: user.user.email, language: user.user.language },

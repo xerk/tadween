@@ -64,6 +64,8 @@ export class PermissionsService {
       Ability<[AuthorizationActions, Sections]>
     >(Ability as AbilityClass<AppAbility>);
 
+    const isAdmin = ['ADMIN', 'SUPERADMIN'].includes(permission);
+
     const access = await this._access.forOrganizationId(orgId);
 
     // A waitlisted workspace can do nothing yet (app, API keys and MCP)
@@ -76,9 +78,13 @@ export class PermissionsService {
       });
     }
 
-    // Early access (and servers that enforce no limits): everything
+    // Early access (and servers that enforce no limits): everything except
+    // the admin section, which still needs an admin
     if (requestedPermission.length === 0 || access.mode === 'early') {
       for (const [action, section] of requestedPermission) {
+        if (section === Sections.ADMIN && !isAdmin) {
+          continue;
+        }
         can(action, section);
       }
       return build({
@@ -145,10 +151,7 @@ export class PermissionsService {
         continue;
       }
 
-      if (
-        section === Sections.ADMIN &&
-        ['ADMIN', 'SUPERADMIN'].includes(permission)
-      ) {
+      if (section === Sections.ADMIN && isAdmin) {
         can(action, section);
         continue;
       }
@@ -165,6 +168,11 @@ export class PermissionsService {
         section === Sections.FEATURED_BY_GITROOM &&
         options.featured_by_gitroom
       ) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.AUTO_POST && options.autoPost) {
         can(action, section);
         continue;
       }

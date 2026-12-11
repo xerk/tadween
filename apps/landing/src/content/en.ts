@@ -2,6 +2,7 @@ import { COOKIE_SETTINGS_HREF, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
 import { compareEn } from './compare.en';
+import { guidesEn } from './guides.en';
 import { featuresEn } from './features.en';
 import { legalEn } from './legal.en';
 import type { Dict } from './types';
@@ -513,6 +514,7 @@ export const en: Dict = {
   aiClients: aiClientsEn,
   legal: legalEn,
   compare: compareEn,
+  guides: guidesEn,
   footer: {
     tagline: 'Social media scheduling with an AI agent, for creators, brands and agencies.',
     channelsTitle: 'Channels',
@@ -525,6 +527,7 @@ export const en: Dict = {
           { href: '/channels', label: 'Channels' },
           { href: '/pricing', label: 'Pricing' },
           { href: '/compare', label: 'Compare' },
+          { href: '/resources', label: 'Guides' },
           { href: '/arabic-social-media-scheduler', label: 'Arabic social media scheduler' },
           ...(REFERRAL_PROGRAM ? [{ href: '/referral', label: 'Invite & earn' }] : []),
           { href: SIGN_UP_URL, label: 'Start for free' },

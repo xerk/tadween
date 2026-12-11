@@ -1051,6 +1051,9 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-legal-toc a { color: var(--foreground); text-decoration: none; }
 .pz-legal-toc a:hover { color: var(--primary); text-decoration: underline; }
 .pz-legal-body { font-size: 16px; line-height: 27px; overflow-wrap: anywhere; }
+/* A guide's table keeps words whole (the body wraps anywhere for long links); it scrolls
+   sideways when it doesn't fit. */
+.pz-legal-body .pz-compare-table { overflow-wrap: normal; }
 .pz-legal-body > section + section { margin-top: 40px; }
 .pz-legal-body h2 { margin: 0 0 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
 .pz-legal-body p { margin: 0 0 14px; }

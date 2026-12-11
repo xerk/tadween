@@ -41,7 +41,7 @@ export const guidePath = (slug: string) => `${PATHS.resources}/${slug}`;
 
 /** The languages with a guides index (and a dictionary `guides`). Add one only together with
     its index route and its first guide, or the sitemap would list a missing page. */
-export const GUIDE_LANGS: Lang[] = ['ar'];
+export const GUIDE_LANGS: Lang[] = ['en', 'ar'];
 
 /** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
     scheduler in Arabic, which is what /ar is for. */

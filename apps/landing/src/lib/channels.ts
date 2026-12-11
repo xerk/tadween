@@ -120,7 +120,7 @@ export async function loadActiveProviders(): Promise<Set<string> | null> {
     if (!ids.length) throw new Error('GET /integrations listed no networks');
     return new Set(ids);
   } catch (e) {
-    console.warn(`[channels] the site bar lists only the channel pages: ${(e as Error).message}`);
+    console.warn(`[channels] no live network list (the site bar lists only the channel pages, other lists every network): ${(e as Error).message}`);
     return null;
   }
 }

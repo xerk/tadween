@@ -17,6 +17,8 @@ export const PATHS = {
   privacy: '/privacy',
   refund: '/refund',
   contact: '/contact',
+  /** Who makes Tadween; laid out like /contact. */
+  about: '/about',
   deleteAccount: '/delete-account',
   /** Tadween against other tools; one page per tool in lib/compare.ts. */
   compare: '/compare',
@@ -89,6 +91,7 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; update
   { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS, sitemap: 'guides' },
   ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated, sitemap: 'guides' as const })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
+  { path: PATHS.about, priority: 0.5 },
   // /contact shows no date
   ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3, updated: key === 'contact' ? undefined : LEGAL_UPDATED })),
 ];

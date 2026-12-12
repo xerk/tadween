@@ -41,6 +41,7 @@ export function GET() {
     link(name(en.meta.agent.title), url(en, PATHS.agent), en.meta.agent.description),
     link(name(en.meta.pricingTitle), url(en, PATHS.pricing), en.meta.pricingDescription),
     link(name(arabicSchedulerEn.meta.title), url(en, ARABIC_SCHEDULER_PATH), arabicSchedulerEn.meta.description),
+    link(en.about.title, url(en, PATHS.about), en.about.metaDescription),
     '',
     '## Compare',
     '',

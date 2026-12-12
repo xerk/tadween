@@ -514,6 +514,46 @@ export const en: Dict = {
   channels: channelsEn,
   aiClients: aiClientsEn,
   legal: legalEn,
+  about: {
+    metaTitle: 'About Tadween: who makes it and how to reach us',
+    metaDescription: 'Tadween is a social media scheduler with an AI agent, made by Xerk LLC in the United States. What it does, who it is for and how to contact us.',
+    title: 'About Tadween',
+    sub: 'Tadween is a social media scheduler with an AI agent, made by {company} in the United States.',
+    sections: [
+      {
+        id: 'what',
+        title: 'What Tadween does',
+        body: [
+          'You plan, preview and schedule posts for Facebook, Instagram, LinkedIn, Threads and YouTube, plus more than 25 other networks, from one calendar.',
+          'Each post shows the way its network will display it before it goes out, including Arabic and other right-to-left text.',
+          'The AI agent can write and schedule posts for you, in the app or from Claude, ChatGPT and other AI tools that connect through MCP.',
+        ],
+      },
+      {
+        id: 'who',
+        title: 'Who it is for',
+        body: [
+          'Creators, brands and agencies that post often, and teams that write in more than one language. There is a free plan with no card needed, and paid plans, billed in US dollars, start with 7 days free.',
+        ],
+      },
+      {
+        id: 'company',
+        title: 'The company',
+        body: [
+          'Tadween is a product of {company}, an independent company founded in 2026 by Ahmed Mamdouh. It is not funded by investors.',
+          'Registered address: {address}.',
+        ],
+      },
+      {
+        id: 'contact',
+        title: 'Contact',
+        body: [
+          'Email {email}. A person reads every message, and we aim to reply within two business days.',
+          'More ways to reach us are on the {contact} page.',
+        ],
+      },
+    ],
+  },
   compare: compareEn,
   guides: guidesEn,
   footer: {
@@ -536,8 +576,9 @@ export const en: Dict = {
         ],
       },
       {
-        title: 'Legal',
+        title: 'Company',
         links: [
+          { href: '/about', label: 'About' },
           { href: '/terms', label: 'Terms of Service' },
           { href: '/privacy', label: 'Privacy Policy' },
           { href: '/refund', label: 'Refund Policy' },

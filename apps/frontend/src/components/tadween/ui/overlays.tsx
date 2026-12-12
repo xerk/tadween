@@ -178,7 +178,9 @@ export function usePopupEscape(
   }, [open]);
 }
 
-/* Dialog — modal: scrim dims, the surface materializes (blur + scale) */
+/* Dialog — modal: scrim dims, the surface materializes (blur + scale).
+   `sheet`: on phones it rises from the bottom edge as a sheet instead, like
+   the app's plain modals (.tdw-modal-frame.is-sheet in consistency.scss) */
 export const Dialog: FC<{
   open: boolean;
   onClose: () => void;
@@ -187,7 +189,19 @@ export const Dialog: FC<{
   children?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
-}> = ({ open, onClose, title, description, children, footer, size = 'md' }) => {
+  sheet?: boolean;
+  className?: string;
+}> = ({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = 'md',
+  sheet,
+  className,
+}) => {
   const { mounted, state } = usePresence(open, 280);
   useEscape(open, onClose);
   useOverlayOpen(open);
@@ -201,7 +215,12 @@ export const Dialog: FC<{
           role="dialog"
           aria-modal="true"
           aria-label={typeof title === 'string' ? title : undefined}
-          className={cx('pz-dialog', `pz-dialog-${size}`)}
+          className={cx(
+            'pz-dialog',
+            `pz-dialog-${size}`,
+            sheet && 'is-sheet',
+            className
+          )}
           data-state={state}
         >
           <header className="pz-dialog-head">

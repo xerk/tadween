@@ -1,20 +1,18 @@
 'use client';
 
-// ReferralLinkCard: the workspace's invite link and code, copy buttons and
-// share shortcuts (WhatsApp, LinkedIn, X, and the phone's own share sheet).
+// The referral link and its sharing, used by Invite & earn (invite.earn.tsx)
+// and the top bar's gift dialog (invite.earn.dialog.tsx): the link itself,
+// a copy button that says "Copied" for a moment, the share messages per
+// network and the networks' share pages and marks.
 // The link points at the website when Branding has one (it keeps the code in
-// a cookie for 60 days), else at the app's sign-up page. Styles:
-// app/tadween/referral.scss. Documented in docs/tadween/partners.md.
-// While payments are off (`prelaunch`) nothing is promised that needs a
-// payment: the friend skips the waitlist instead of getting credits.
-// The link, share text and share targets are hooks of their own, also used
-// by Invite & earn's banner (invite.earn.tsx).
-import React, { FC, useEffect, useMemo, useState } from 'react';
+// a cookie for 60 days), else at the app's sign-up page. While payments are
+// off (`prelaunch`) nothing is promised that needs a payment: the friend
+// skips the waitlist instead of getting credits. Rules: docs/tadween/partners.md.
+import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 import copy from 'copy-to-clipboard';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
-import { Button, cx, Icon } from '@gitroom/frontend/components/tadween/ui';
+import { Button, cx } from '@gitroom/frontend/components/tadween/ui';
 
 export const useInviteLink = (code: string) => {
   const { websiteUrl } = useBrandLinks();
@@ -33,66 +31,130 @@ export const useInviteLink = (code: string) => {
   }, [websiteUrl, origin, arabic, code]);
 };
 
-// The phone's own share sheet, where the browser has one
-export const useCanShare = () => {
-  const [canShare, setCanShare] = useState(false);
-  useEffect(() => {
-    setCanShare(typeof navigator !== 'undefined' && !!navigator.share);
-  }, []);
-  return canShare;
+// Copies the value and turns into "Copied" with a check for a moment (no toast)
+export const CopyButton: FC<{
+  value: string;
+  label?: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}> = ({ value, label, variant = 'primary', size = 'md', className }) => {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      icon={copied ? 'check' : 'copy'}
+      disabled={!value}
+      className={cx('tdw-ref-copy', className)}
+      aria-live="polite"
+      onClick={() => {
+        copy(value);
+        setCopied(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), 1600);
+      }}
+    >
+      {copied ? t('tdw_ref_copied', 'Copied') : label || t('tdw_ref_copy', 'Copy')}
+    </Button>
+  );
 };
 
-// What the share shortcuts say before the link. While payments are off
-// (`prelaunch`) the friend skips the waitlist instead of getting credits.
-export const useShareMessage = ({
+export type ShareNetwork = 'email' | 'linkedin' | 'whatsapp' | 'x';
+export const SHARE_NETWORKS: ShareNetwork[] = ['email', 'linkedin', 'whatsapp', 'x'];
+
+// What each network's message says, in the words of someone recommending a
+// tool they use. Email and WhatsApp carry the link in the text; LinkedIn and
+// X get it as the share page's url.
+export const useShareMessages = ({
+  link,
   friendCredits,
   trialDays,
   prelaunch,
 }: {
+  link: string;
   friendCredits: number;
   trialDays?: number | null;
   prelaunch?: boolean;
-}) => {
+}): { subject: string; messages: Record<ShareNetwork, string> } => {
   const t = useT();
-  return prelaunch
-    ? t(
-        'tdw_ref_share_text_prelaunch',
-        'I plan and schedule my social posts with Tadween. Join with my link to skip the waitlist:'
-      )
-    : trialDays
-    ? t(
-        'tdw_ref_share_text_trial',
-        'I plan and schedule my social posts with Tadween. Start a {{days}}-day free trial with my link and get {{n}} AI credits when you subscribe:',
-        { n: friendCredits.toLocaleString(), days: trialDays }
-      )
-    : t(
-        'tdw_ref_share_text',
-        'I plan and schedule my social posts with Tadween. Sign up with my link and get {{n}} AI credits when you subscribe:',
-        { n: friendCredits.toLocaleString() }
-      );
+  const n = friendCredits.toLocaleString('en-US');
+  const subject = t('tdw_gift_email_subject', 'Try Tadween with my link');
+  if (prelaunch) {
+    const text = t(
+      'tdw_ref_share_text_prelaunch',
+      'I plan and schedule my social posts with Tadween. Join with my link to skip the waitlist:'
+    );
+    return {
+      subject,
+      messages: {
+        email: t(
+          'tdw_gift_email_body_prelaunch',
+          "Hi,\n\nI plan and schedule my social posts with Tadween, and I think you'd like it. Join with my link to skip the waitlist.\n\n{{link}}",
+          { link, interpolation: { escapeValue: false } }
+        ),
+        linkedin: text,
+        whatsapp: `${text} ${link}`,
+        x: text,
+      },
+    };
+  }
+  const offer = trialDays
+    ? t('tdw_gift_offer_trial', 'a {{days}}-day free trial and {{n}} AI credits on your first payment', {
+        days: trialDays,
+        n,
+      })
+    : t('tdw_gift_offer', '{{n}} AI credits on your first payment', { n });
+  return {
+    subject,
+    messages: {
+      email: t(
+        'tdw_gift_email_body',
+        "Hi,\n\nI've been using Tadween to plan and schedule my social posts, and I think you'd like it. If you sign up with my link, you get {{offer}}.\n\n{{link}}",
+        { offer, link, interpolation: { escapeValue: false } }
+      ),
+      linkedin: t(
+        'tdw_gift_linkedin_body',
+        "I plan and schedule my social posts with Tadween. If you post a lot, it's worth trying. Sign up with my link and you get {{offer}}.",
+        { offer, interpolation: { escapeValue: false } }
+      ),
+      whatsapp: t(
+        'tdw_gift_whatsapp_body',
+        'Hey! I use Tadween to schedule my social posts. Sign up with my link and you get {{offer}}: {{link}}',
+        { offer, link, interpolation: { escapeValue: false } }
+      ),
+      x: t(
+        'tdw_gift_x_body',
+        'I schedule my social posts with Tadween. Sign up with my link and get {{offer}}:',
+        { offer, interpolation: { escapeValue: false } }
+      ),
+    },
+  };
 };
 
-// The networks' share pages, prefilled with the message and the link
-export const shareTargets = (message: string, link: string) => [
-  {
-    key: 'whatsapp',
-    label: 'WhatsApp',
-    href: `https://wa.me/?text=${encodeURIComponent(`${message} ${link}`)}`,
-  },
-  {
-    key: 'linkedin',
-    label: 'LinkedIn',
-    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`,
-  },
-  {
-    key: 'x',
-    label: 'X',
-    href: `https://x.com/intent/post?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`,
-  },
-];
+// The network's share page, prefilled with the message (and the link)
+export const shareHref = (
+  network: ShareNetwork,
+  { message, link, subject }: { message: string; link: string; subject: string }
+) =>
+  network === 'email'
+    ? `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
+    : network === 'linkedin'
+    ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`
+    : network === 'whatsapp'
+    ? `https://wa.me/?text=${encodeURIComponent(message)}`
+    : `https://x.com/intent/post?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`;
 
-// The networks' marks (Simple Icons, CC0) in currentColor, for the icon-only
-// share buttons on Invite & earn
+export const SHARE_LABELS: Record<Exclude<ShareNetwork, 'email'>, string> = {
+  linkedin: 'LinkedIn',
+  whatsapp: 'WhatsApp',
+  x: 'X',
+};
+
+// The networks' marks (Simple Icons, CC0) in currentColor
 const shareMarks: Record<string, string> = {
   whatsapp:
     'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z',
@@ -106,129 +168,3 @@ export const ShareMark: FC<{ network: string; size?: number }> = ({ network, siz
     <path d={shareMarks[network]} />
   </svg>
 );
-
-export const ReferralLinkCard: FC<{
-  code: string;
-  // what the friend gets on their first payment
-  friendCredits: number;
-  // affiliates: the longer trial their audience gets
-  trialDays?: number | null;
-  // payments are off: no credits or trial to promise yet
-  prelaunch?: boolean;
-  className?: string;
-}> = ({ code, friendCredits, trialDays, prelaunch, className }) => {
-  const t = useT();
-  const toast = useToaster();
-  const link = useInviteLink(code);
-  const canShare = useCanShare();
-  const message = useShareMessage({ friendCredits, trialDays, prelaunch });
-  const shares = shareTargets(message, link);
-
-  const copyText = (text: string, label: string) => {
-    copy(text);
-    toast.show(label);
-  };
-
-  return (
-    <section className={cx('tdw-ref-card', className)} aria-labelledby="tdw-ref-card-title">
-      <div className="tdw-ref-card-head">
-        <span className="tdw-ref-card-badge" aria-hidden="true">
-          <Icon name="gift" size={22} />
-        </span>
-        <div className="min-w-0">
-          <h3 id="tdw-ref-card-title" className="tdw-ref-card-title">
-            {prelaunch
-              ? t('tdw_ref_card_title_prelaunch', 'Invite friends to Tadween')
-              : t('tdw_ref_card_title', 'Give {{n}} AI credits, earn rewards', {
-                  n: friendCredits.toLocaleString(),
-                })}
-          </h3>
-          <p className="tdw-ref-card-sub">
-            {prelaunch
-              ? t(
-                  'tdw_ref_card_sub_prelaunch',
-                  'Friends who join with your link skip the waitlist and get started right away.'
-                )
-              : trialDays
-              ? t(
-                  'tdw_ref_card_sub_trial',
-                  'Your audience gets a {{days}}-day trial and {{n}} AI credits on their first payment.',
-                  { n: friendCredits.toLocaleString(), days: trialDays }
-                )
-              : t(
-                  'tdw_ref_card_sub',
-                  'Friends who join with your link get {{n}} AI credits on their first payment.',
-                  { n: friendCredits.toLocaleString() }
-                )}
-          </p>
-        </div>
-      </div>
-
-      <div className="tdw-ref-link">
-        <label className="tdw-ref-link-label" htmlFor="tdw-ref-link">
-          {t('tdw_ref_your_link', 'Your invite link')}
-        </label>
-        <div className="tdw-ref-link-row">
-          <input
-            id="tdw-ref-link"
-            className="tdw-ref-link-input"
-            readOnly={true}
-            dir="ltr"
-            value={link}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <Button
-            variant="primary"
-            icon="copy"
-            disabled={!link}
-            onClick={() => copyText(link, t('tdw_ref_link_copied', 'Invite link copied'))}
-          >
-            {t('tdw_ref_copy_link', 'Copy link')}
-          </Button>
-        </div>
-      </div>
-
-      <div className="tdw-ref-card-foot">
-        <button
-          type="button"
-          className="tdw-ref-code"
-          onClick={() => copyText(code, t('tdw_ref_code_copied', 'Code copied'))}
-          aria-label={t('tdw_ref_copy_code', 'Copy code {{code}}', { code })}
-        >
-          <span className="tdw-ref-code-label">{t('tdw_ref_code', 'Code')}</span>
-          <span className="tdw-ref-code-value" dir="ltr">
-            {code}
-          </span>
-          <Icon name="copy" size={14} />
-        </button>
-        <div className="tdw-ref-share" role="group" aria-label={t('tdw_ref_share', 'Share')}>
-          {shares.map((s) => (
-            <a
-              key={s.key}
-              className={cx('tdw-ref-share-btn', `is-${s.key}`)}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {s.label}
-            </a>
-          ))}
-          {canShare ? (
-            <button
-              type="button"
-              className="tdw-ref-share-btn is-native"
-              onClick={() =>
-                navigator
-                  .share({ title: 'Tadween', text: message, url: link })
-                  .catch(() => undefined)
-              }
-            >
-              <Icon name="share-2" size={14} />
-              {t('tdw_ref_share', 'Share')}
-            </button>
-          ) : null}
-        </div>
-      </div>
-    </section>
-  );
-};

@@ -263,7 +263,7 @@ export const SettingsPopup: FC<{
         description: user?.paymentsEnabled
           ? t(
               'tdw_invite_earn_desc',
-              'Invite friends: they get AI credits, you climb the rewards ladder.'
+              'Invite friends and earn a share of what they pay.'
             )
           : t(
               'tdw_invite_earn_desc_prelaunch',

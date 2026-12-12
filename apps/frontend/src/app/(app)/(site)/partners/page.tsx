@@ -1,11 +1,7 @@
-export const dynamic = 'force-dynamic';
-import { Metadata } from 'next';
-import { PartnersPage } from '@gitroom/frontend/components/tadween/referral/partners.page';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
-export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Tadween' : 'Gitroom'} Partners`,
-  description: '',
-};
+import { redirect } from 'next/navigation';
+
+// The affiliate dashboard folded into Invite & earn (one program for
+// everyone); emails and old links still point here
 export default async function Page() {
-  return <PartnersPage />;
+  return redirect('/invite?tab=earnings');
 }

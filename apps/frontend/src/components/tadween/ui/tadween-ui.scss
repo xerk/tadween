@@ -251,6 +251,19 @@
   .pz-dialog-desc { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .pz-dialog-body { padding: var(--space-4) var(--space-6); overflow: auto; }
   .pz-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-6); }
+  // `sheet` dialogs on phones: rise from the bottom edge with a grab handle,
+  // like the app's plain modals (.tdw-modal-frame.is-sheet, consistency.scss)
+  @media (max-width: 640px) {
+    .pz-overlay:has(> .pz-dialog.is-sheet) { grid-template-columns: minmax(0, 1fr); place-items: end stretch; padding: 48px 0 0; }
+    .pz-dialog.is-sheet {
+      max-width: 100%; max-height: 100%;
+      border-radius: 20px 20px 0 0;
+      padding-top: 12px;
+      padding-bottom: env(safe-area-inset-bottom);
+      &::before { content: ''; position: absolute; top: 8px; inset-inline-start: 50%; width: 36px; height: 5px; margin-inline-start: -18px; border-radius: 3px; background: var(--border); }
+      &[data-state="closed"] { opacity: 1; transform: translateY(100%); filter: none; }
+    }
+  }
 
   .pz-overlay-sheet { place-items: stretch end; padding: var(--space-3); }
   .pz-overlay-sheet.no-scrim { pointer-events: none; }

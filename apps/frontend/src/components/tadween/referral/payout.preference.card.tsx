@@ -1,10 +1,15 @@
 'use client';
 
-// PayoutPreferenceCard: how an affiliate's commission is paid. The card shows
-// the two choices (Tadween balance worth more, or cash once a month) with the
-// current one marked, whether cash payouts are ready, and a button that opens
-// the payout settings form in a side drawer (PayoutSettingsDrawer). One
-// PUT /partners/payout per save. Used on /partners. Styles: app/tadween/partners.scss.
+// PayoutMethodCard: Invite & earn → Settings, how the commission is paid.
+// Two rows like a payment-method list: Tadween balance (recommended, worth
+// more, applied automatically) and cash once a month, each with what it means,
+// the current one marked, and a button: switching to balance saves at once;
+// cash opens the payout settings form in a side drawer (PayoutSettingsDrawer)
+// for the method, country, details, Mawthooq number and W-8BEN. One
+// PUT /partners/payout per save. Only owners and admins can change it
+// (`payout.canEdit` false: the rows and the drawer are read-only, with a
+// note). Styles: app/tadween/referral.scss (rows) and
+// app/tadween/partners.scss (the drawer form).
 import React, { FC, useEffect, useState } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -29,6 +34,19 @@ import {
 
 const usd = (cents: number) => formatUsd(cents / 100);
 const W8BEN_URL = 'https://www.irs.gov/forms-pubs/about-form-w-8-ben';
+
+// an older API sends no `canEdit`: everyone can still change it
+const canEditPayout = (affiliate: PartnerAffiliate) => affiliate.payout.canEdit !== false;
+
+const ReadOnlyNote: FC = () => {
+  const t = useT();
+  return (
+    <p className="tdw-ref-lock-note">
+      <Icon name="lock" size={14} />
+      {t('tdw_ref_payout_locked', 'Only workspace owners and admins can change how commission is paid.')}
+    </p>
+  );
+};
 const METHODS: PartnerPayoutMethod[] = ['wise', 'payoneer', 'bank'];
 
 export const useMethodLabel = () => {
@@ -42,22 +60,24 @@ export const useMethodLabel = () => {
       ? t('tdw_partners_method_bank', 'Bank transfer')
       : method === 'balance'
       ? t('tdw_partners_method_balance', 'Tadween balance')
-      : method || '—';
+      : method || '';
 };
 
 // ── The settings drawer: owns the form, like the other kit drawers ─────────
 const PayoutSettingsDrawer: FC<{
   affiliate: PartnerAffiliate;
   open: boolean;
+  // the choice the form opens on (the saved one by default)
+  prefer?: PartnerPayoutPreference;
   onClose: () => void;
   onSaved: () => void;
-}> = ({ affiliate, open, onClose, onSaved }) => {
+}> = ({ affiliate, open, prefer, onClose, onSaved }) => {
   const t = useT();
   const toast = useToaster();
   const savePayout = useSavePartnerPayout();
   const methodLabel = useMethodLabel();
   const saved = affiliate.payout;
-  const [preference, setPreference] = useState<PartnerPayoutPreference>(saved.preference);
+  const [preference, setPreference] = useState<PartnerPayoutPreference>(prefer || saved.preference);
   const [method, setMethod] = useState<PartnerPayoutMethod>(saved.method || 'wise');
   const [details, setDetails] = useState('');
   const [country, setCountry] = useState(saved.country || '');
@@ -67,14 +87,15 @@ const PayoutSettingsDrawer: FC<{
 
   // the saved values, each time the drawer opens and after each save
   useEffect(() => {
-    setPreference(saved.preference);
+    setPreference(prefer || saved.preference);
     setMethod(saved.method || 'wise');
     setDetails('');
     setCountry(saved.country || '');
     setMawthooq(saved.mawthooqNumber || '');
     setTaxForm(!!saved.taxFormAcceptedAt);
-  }, [open, saved.preference, saved.method, saved.details, saved.country, saved.mawthooqNumber, saved.taxFormAcceptedAt]);
+  }, [open, prefer, saved.preference, saved.method, saved.details, saved.country, saved.mawthooqNumber, saved.taxFormAcceptedAt]);
 
+  const canEdit = canEditPayout(affiliate);
   const saudi = country.toUpperCase() === 'SA';
   const countryValid = !country || /^[A-Za-z]{2}$/.test(country);
   const multiplier = affiliate.balanceMultiplier.toLocaleString('en-US');
@@ -84,11 +105,11 @@ const PayoutSettingsDrawer: FC<{
       ? t('tdw_partners_details_wise', 'Your Wise email or account number')
       : method === 'payoneer'
       ? t('tdw_partners_details_payoneer', 'Your Payoneer email')
-      : t('tdw_partners_details_bank', 'IBAN, SWIFT/BIC and the account holder’s name');
+      : t('tdw_partners_details_bank', "IBAN, SWIFT/BIC and the account holder's name");
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!countryValid || saving) {
+    if (!countryValid || saving || !canEdit) {
       return;
     }
     setSaving(true);
@@ -126,13 +147,17 @@ const PayoutSettingsDrawer: FC<{
           <Button variant="ghost" onClick={onClose}>
             {t('tdw_partners_cancel', 'Cancel')}
           </Button>
-          <Button variant="primary" loading={saving} disabled={!countryValid} onClick={() => submit()}>
-            {t('tdw_partners_save', 'Save payout settings')}
-          </Button>
+          {canEdit ? (
+            <Button variant="primary" loading={saving} disabled={!countryValid} onClick={() => submit()}>
+              {t('tdw_partners_save', 'Save payout settings')}
+            </Button>
+          ) : null}
         </>
       }
     >
       <form className="tdw-partners-form" onSubmit={submit}>
+      {canEdit ? null : <ReadOnlyNote />}
+      <fieldset className="tdw-partners-fieldset" disabled={!canEdit}>
       <RadioGroup<PartnerPayoutPreference>
         label={t('tdw_partners_payout_preference', 'Payout preference')}
         value={preference}
@@ -213,7 +238,7 @@ const PayoutSettingsDrawer: FC<{
             onChange={setTaxForm}
             label={
               <>
-                {t('tdw_partners_w8ben', 'I’m not a US person and I confirm the details of the')}{' '}
+                {t('tdw_partners_w8ben', "I'm not a US person and I confirm the details of the")}{' '}
                 <a href={W8BEN_URL} target="_blank" rel="noopener noreferrer" className="tdw-partners-link">
                   {t('tdw_partners_w8ben_link', 'W-8BEN (IRS)')}
                 </a>
@@ -223,98 +248,140 @@ const PayoutSettingsDrawer: FC<{
           />
         </div>
       ) : null}
+      </fieldset>
       </form>
     </Drawer>
   );
 };
 
 // ── The card ────────────────────────────────────────────────────────────────
-export const PayoutPreferenceCard: FC<{
+export const PayoutMethodCard: FC<{
   affiliate: PartnerAffiliate;
   onSaved: () => void;
   className?: string;
 }> = ({ affiliate, onSaved, className }) => {
   const t = useT();
+  const toast = useToaster();
+  const savePayout = useSavePartnerPayout();
   const methodLabel = useMethodLabel();
-  const [open, setOpen] = useState(false);
+  const [drawer, setDrawer] = useState<PartnerPayoutPreference | null>(null);
+  const [switching, setSwitching] = useState(false);
   const saved = affiliate.payout;
-  const multiplier = affiliate.balanceMultiplier.toLocaleString('en-US');
+  const canEdit = canEditPayout(affiliate);
+  const min = usd(affiliate.payoutMinimumCents);
 
-  const options = [
-    {
-      key: 'BALANCE' as const,
-      icon: 'sparkles',
-      title: t('tdw_partners_pref_balance', 'Tadween balance ({{x}}×)', { x: multiplier }),
-      body: t('tdw_partners_pref_balance_short', '$1 of commission = ${{x}} off your Tadween invoices, applied automatically.', {
-        x: multiplier,
-      }),
-    },
-    {
-      key: 'CASH' as const,
-      icon: 'credit-card',
-      title: t('tdw_partners_pref_cash', 'Cash, monthly'),
-      body:
-        saved.preference === 'CASH' && saved.method
-          ? t('tdw_partners_pref_cash_saved', '{{method}} around the 15th, from {{min}} available. {{details}}', {
-              method: methodLabel(saved.method),
-              min: usd(affiliate.payoutMinimumCents),
-              details: saved.details || '',
-            }).trim()
-          : t('tdw_partners_pref_cash_short', 'Wise, Payoneer or bank transfer around the 15th, from {{min}} available.', {
-              min: usd(affiliate.payoutMinimumCents),
-            }),
-    },
-  ];
+  // balance needs no details: one save, nothing else to fill in
+  const switchToBalance = async () => {
+    setSwitching(true);
+    try {
+      await savePayout({ preference: 'BALANCE' });
+      toast.show(t('tdw_partners_payout_saved', 'Payout settings saved'));
+      onSaved();
+    } catch (err) {
+      toast.show((err as Error).message, 'warning');
+    } finally {
+      setSwitching(false);
+    }
+  };
+
+  const current = (
+    <Pill tone="ok" icon="check">
+      {t('tdw_partners_pref_current', 'Current')}
+    </Pill>
+  );
+  const cash = saved.preference === 'CASH';
 
   return (
-    <section className={cx('tdw-partners-card tdw-partners-pref', className)} aria-labelledby="tdw-partners-pref-title">
-      <header className="tdw-partners-card-head">
-        <h3 id="tdw-partners-pref-title" className="tdw-partners-card-title">
-          {t('tdw_partners_payout_title', 'How you get paid')}
+    <section className={cx('tdw-ref-panel tdw-ref-payout', className)} aria-labelledby="tdw-ref-payout-title">
+      <header className="tdw-ref-panel-head">
+        <h3 id="tdw-ref-payout-title" className="tdw-ref-panel-title">
+          {t('tdw_ref_payout_title', 'Payout method')}
         </h3>
-        {saved.preference === 'CASH' ? (
-          saved.cashReady ? (
-            <Pill tone="ok" icon="check">
-              {t('tdw_partners_cash_ready', 'Ready for cash payouts')}
-            </Pill>
-          ) : (
-            <Pill tone="warn" icon="triangle-alert">
-              {t('tdw_partners_cash_missing', 'Details missing')}
-            </Pill>
-          )
-        ) : null}
+        <p className="tdw-ref-panel-desc">
+          {canEdit ? `${t('tdw_ref_payout_desc', 'Choose how you want to receive your commission.')} ` : null}
+          {t('tdw_partners_pref_hold', 'Commission becomes available {{days}} days after each payment.', {
+            days: affiliate.holdDays,
+          })}
+        </p>
+        {canEdit ? null : <ReadOnlyNote />}
       </header>
-      <ul className="tdw-partners-pref-list">
-        {options.map((o) => {
-          const current = saved.preference === o.key;
-          return (
-            <li key={o.key} className={cx('tdw-partners-pref-option', current && 'is-current')}>
-              <span className="tdw-partners-pref-icon" aria-hidden="true">
-                <Icon name={o.icon} size={16} />
-              </span>
-              <span className="min-w-0">
-                <span className="tdw-partners-pref-title">
-                  {o.title}
-                  {current ? (
-                    <span className="tdw-partners-pref-current">{t('tdw_partners_pref_current', 'Current')}</span>
-                  ) : null}
-                </span>
-                <span className="tdw-partners-pref-body">{o.body}</span>
-              </span>
-            </li>
-          );
-        })}
+      <ul className="tdw-ref-methods">
+        <li className={cx('tdw-ref-method', !cash && 'is-current')}>
+          <span className="tdw-ref-method-icon" aria-hidden="true">
+            <Icon name="wallet" size={18} />
+          </span>
+          <span className="tdw-ref-method-text">
+            <span className="tdw-ref-method-title">
+              {t('tdw_partners_method_balance', 'Tadween balance')}
+              <span className="tdw-ref-badge">{t('tdw_ref_recommended', 'Recommended')}</span>
+            </span>
+            <span className="tdw-ref-method-desc">
+              {t(
+                'tdw_ref_payout_balance_desc',
+                'Every $1 you earn becomes {{amount}} off your Tadween invoices, applied automatically.',
+                { amount: formatUsd(affiliate.balanceMultiplier) }
+              )}
+            </span>
+          </span>
+          <span className="tdw-ref-method-action">
+            {!cash ? (
+              current
+            ) : canEdit ? (
+              <Button size="sm" variant="primary" loading={switching} onClick={switchToBalance}>
+                {t('tdw_ref_payout_use', 'Use this')}
+              </Button>
+            ) : null}
+          </span>
+        </li>
+        <li className={cx('tdw-ref-method', cash && 'is-current')}>
+          <span className="tdw-ref-method-icon" aria-hidden="true">
+            <Icon name="banknote" size={18} />
+          </span>
+          <span className="tdw-ref-method-text">
+            <span className="tdw-ref-method-title">
+              {t('tdw_ref_payout_cash', 'Cash')}
+              {cash ? (
+                saved.cashReady ? (
+                  <Pill tone="ok" icon="check">
+                    {t('tdw_partners_cash_ready', 'Ready for cash payouts')}
+                  </Pill>
+                ) : (
+                  <Pill tone="warn" icon="triangle-alert">
+                    {t('tdw_partners_cash_missing', 'Details missing')}
+                  </Pill>
+                )
+              ) : null}
+            </span>
+            <span className="tdw-ref-method-desc">
+              {cash && saved.method
+                ? t('tdw_ref_payout_cash_saved', '{{method}}, once a month from {{min}} available. {{details}}', {
+                    method: methodLabel(saved.method),
+                    min,
+                    details: saved.details || '',
+                  }).trim()
+                : t('tdw_ref_payout_cash_desc', 'Once a month by Wise, Payoneer or bank transfer, from {{min}} available.', {
+                    min,
+                  })}
+            </span>
+          </span>
+          <span className="tdw-ref-method-action">
+            {cash ? current : null}
+            {canEdit ? (
+              <Button size="sm" variant={cash ? 'secondary' : 'primary'} onClick={() => setDrawer('CASH')}>
+                {cash ? t('tdw_ref_payout_edit', 'Edit') : t('tdw_ref_payout_setup', 'Set up')}
+              </Button>
+            ) : null}
+          </span>
+        </li>
       </ul>
-      <p className="tdw-partners-pref-hold">
-        {t('tdw_partners_pref_hold', 'Commission becomes available {{days}} days after each payment.', {
-          days: affiliate.holdDays,
-        })}
-      </p>
-      <Button icon="settings" onClick={() => setOpen(true)} className="tdw-partners-pref-btn">
-        {t('tdw_partners_payout_change', 'Change payout settings')}
-      </Button>
 
-      <PayoutSettingsDrawer affiliate={affiliate} open={open} onClose={() => setOpen(false)} onSaved={onSaved} />
+      <PayoutSettingsDrawer
+        affiliate={affiliate}
+        open={!!drawer && canEdit}
+        prefer={drawer || undefined}
+        onClose={() => setDrawer(null)}
+        onSaved={onSaved}
+      />
     </section>
   );
 };

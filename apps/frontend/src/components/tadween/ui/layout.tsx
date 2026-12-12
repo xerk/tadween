@@ -19,7 +19,8 @@ export interface TableColumn<R> {
   key: string;
   label: ReactNode;
   width?: number | string;
-  align?: 'left' | 'right' | 'center';
+  // 'start' / 'end' follow the reading direction (amounts on the end side in Arabic too)
+  align?: 'left' | 'right' | 'center' | 'start' | 'end';
   render?: (row: R) => ReactNode;
 }
 

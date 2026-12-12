@@ -410,33 +410,16 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
   },
 ];
 
-// ── Partners program ("Invite & earn" + affiliates) ──────────────────────────
+// ── Partners program (one program for every workspace) ───────────────────────
 // Owner-approved rules (docs/tadween/partners.md). Behind the `affiliate`
-// feature switch.
-export type LadderReward = 'credits' | 'free_month' | 'next_plan_year' | 'founder_for_life';
-
-// The referrer's ladder: one reward per step, by paying friends who qualified
-// (2nd paid invoice, or 30 days after the 1st on a yearly plan).
-export const REFERRER_LADDER: Array<{
-  step: number;
-  reward: LadderReward;
-  credits?: number;
-  ambassador?: boolean;
-}> = [
-  { step: 1, reward: 'credits', credits: 500 },
-  { step: 3, reward: 'free_month' },
-  { step: 5, reward: 'credits', credits: 1000, ambassador: true },
-  { step: 10, reward: 'next_plan_year' },
-  { step: 25, reward: 'founder_for_life' },
-];
-
+// feature switch. The credits ladder of the first version ended on 2026-12-12:
+// no new ladder rewards are given; the ones already in the ledger stay.
 export const PARTNERS = {
   // the referred workspace's own bonus on its first payment
   friendCredits: 300,
-  // ... when an affiliate brought it, plus a longer trial
-  affiliateAudienceCredits: 500,
-  affiliateTrialDays: 14,
-  // commission and ladder holds
+  // ... and its free trial is at least this long
+  friendTrialDays: 14,
+  // commission hold
   holdDays: 30,
   yearlyQualifyDays: 30,
   // the "second payment" must come from a later billing period: an upgrade's
@@ -446,14 +429,17 @@ export const PARTNERS = {
   claimWindowDays: 7,
   maxCreditRewardsPerMonth: 10,
   // cash payouts: monthly, from this much
-  payoutMinimumCents: 5000,
+  payoutMinimumCents: 2000,
   // commission taken as Tadween balance is worth this much more
   balanceMultiplier: 1.5,
-  // affiliate commission by paying customers they brought
+  // commission by paying customers the partner brought
   tierRates: [
     { tier: 1, minPaying: 0, rate: 30 },
     { tier: 2, minPaying: 10, rate: 35 },
     { tier: 3, minPaying: 30, rate: 40 },
   ],
   commissionMonths: 12,
+  // every partner earns commission on invoices paid from this moment on;
+  // invoices paid before it never earn any (referrers earned none then)
+  commissionFrom: '2026-12-12T00:00:00Z',
 } as const;

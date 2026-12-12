@@ -2044,7 +2044,7 @@ model MediaFolder {
   @@index([deletedAt])
 }
 
-// ── Tadween partners program ("Invite & earn" referrals + affiliates) ────────
+// ── Tadween partners program (one program: referrals, commission, payouts) ──
 // docs/tadween/partners.md. No relations to upstream models (ids only), so the
 // Postiz models stay untouched. Rewards are a ledger with deterministic ids
 // (one row per event), so a webhook delivered twice changes nothing.
@@ -2100,7 +2100,8 @@ enum PartnerPayoutStatus {
 }
 
 // One per workspace. Every workspace gets a REFERRER row (created the first
-// time Invite & earn is opened); a super admin turns it into an AFFILIATE.
+// time Invite & earn is opened); a super admin can mark it AFFILIATE. Since
+// 2026-12-12 the kind is only a label: every partner earns commission.
 model Partner {
   id                String                  @id @default(cuid())
   organizationId    String                  @unique
@@ -2109,7 +2110,7 @@ model Partner {
   kind              PartnerKind             @default(REFERRER)
   status            PartnerStatus           @default(ACTIVE)
   code              String                  @unique
-  /// Affiliates: 1 = 30%, 2 = 35% (10 paying), 3 = 40% (30 paying)
+  /// 1 = 30%, 2 = 35% (10 paying), 3 = 40% (30 paying)
   tier              Int                     @default(1)
   /// Percent set by the admin; null = the tier's rate
   commissionRate    Int?
@@ -2224,6 +2225,16 @@ model PartnerPayout {
   partner     Partner             @relation(fields: [partnerId], references: [id])
 
   @@index([partnerId])
+}
+
+// Visits through a partner's link, one row per partner and UTC day
+// (POST /public/r/:code/click). Only the count: no IP, visitor or browser.
+model ReferralClickDay {
+  partnerId String
+  day       DateTime @db.Date
+  clicks    Int      @default(0)
+
+  @@id([partnerId, day])
 }
 
 // ─── end Tadween ─────────────────────────────────────────────────────────────

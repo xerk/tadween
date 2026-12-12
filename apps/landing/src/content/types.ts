@@ -394,8 +394,8 @@ export interface ReferralCopy {
   title: string;
   sub: string;
   more: string;
-  /** The ladder: `n` paying friends earn `reward`; `unit` is "paying friends" in the right
-      plural form for `n`. */
+  /** The commission tiers: from `n` paying customers the partner earns `reward`; `unit` is
+      "paying customers" in the right plural form for `n`. */
   ladderLabel: string;
   rungs: { n: number; unit: string; reward: string }[];
   /** What the invited friend gets. */

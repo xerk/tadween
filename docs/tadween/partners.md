@@ -1,29 +1,30 @@
-# Partners program (phase 1)
+# Partners program
 
-Two programs on one system, built into Tadween with no paid tools:
+One program for everyone, built into Tadween with no paid tools (**Invite & earn · ادعُ واكسب**). Every workspace has a referral link and code. A friend who joins with it gets a 14-day free trial and 300 AI credits on their first payment. The workspace that invited them earns a share of every paid invoice of that friend for 12 months.
 
-- **Invite & earn · ادعُ واكسب**: every workspace has a referral link and code. The friend gets AI credits on their first payment, and the person who invited them climbs a rewards ladder.
-- **Founding Creators (affiliates)**: invite-only. The super admin turns a creator's workspace into an affiliate. Affiliates earn a share of every paid invoice of the customers they bring, for 12 months.
+Until 2026-12-12 there were two programs: Invite & earn, where a referrer climbed a ladder of credit rewards, and Founding Creators, an invite-only affiliate program with commission. The owner merged them on 2026-12-12. Every partner now earns commission like affiliates did. The ladder gives nothing new, and the rewards it already gave stay in the ledger. `Partner.kind` (REFERRER/AFFILIATE) is still stored, but it is only a label: no rule reads it.
 
-Rewards are paid only out of money customers already paid. Commission is held for 30 days. Default rewards are AI credits and Tadween balance (the Stripe customer balance). Cash goes out by hand once a month (see the runbook below). There is no Stripe Connect.
+Rewards are paid only out of money customers already paid. Commission is held for 30 days. Default rewards are AI credits and Tadween balance (the Stripe customer balance). Cash goes out by hand once a month, from $20 (see the runbook below). There is no Stripe Connect.
 
 Everything sits behind the **`affiliate`** instance feature switch (Admin → Features → Growth → "Invite & earn and partners"), which is off by default.
 - **Off:** nothing shows, and sign-ups are not attributed.
-- **On while payments are off** (`/user/self` → `paymentsEnabled` false): "Invite & earn" still shows in the sidebar, the top bar and Settings (in the Workspace group). The page promises only what works without a payment: friends who join with the link skip the waitlist; the ladder and progress still show, with "Rewards unlock when paid plans launch" (with payments on, a plan with 0 AI credits gets "Rewards unlock on a paid plan"); the partner row (rate and months from `PARTNERS`) links to "Become a partner" with "Starts when paid plans launch".
+- **On while payments are off** (`/user/self` → `paymentsEnabled` false): "Invite & earn" still shows in the sidebar, the top bar and Settings (in the Workspace group). The page promises only what works without a payment: friends who join with the link skip the waitlist, and the commission row (rate and months from `PARTNERS`) says "Starts when paid plans launch".
 - **Switched off after launch:** the program is hidden and no new referrals are attributed. Referrals that already exist keep earning until a super admin rejects them in Admin → Referrals.
 
-## The rules (owner-approved 2026-10-12)
+## The rules (owner-approved 2026-10-12, one program since 2026-12-12)
 
 | | Rule | Where in code |
 |---|---|---|
 | Attribution | `?ref=CODE` link or a typed code. One inviter per workspace, set at sign-up (the newest link before sign-up wins) and never changed. "Who invited you?" accepts a code during the first 7 days. | `PartnersService.attribute`, `claim` |
-| Friend bonus | 300 AI credits on the first paid invoice. When an affiliate brought the friend: 500 credits, and a 14-day trial instead of 7. | `invoicePaid` (`fr_<referralId>`), `trialDaysFor` |
-| When a friend counts | On their 2nd paid invoice, if it falls 20 or more days after the 1st (a day-one upgrade invoice doesn't count). On a yearly plan: 30 days after the 1st payment. Evaluated when data is read or an event arrives; there is no cron or Temporal job. | `invoicePaid`, `settle` |
-| Referrer ladder | 1 friend → 500 credits · 3 → 1 free month (account balance = the current plan's monthly price) · 5 → +1,000 credits and the Ambassador badge · 10 → next plan up free for 12 months · 25 → founder price for life. Each step is given once. At most 10 credit rewards per month per referrer. | `REFERRER_LADDER`, `climbLadder` |
-| Affiliate commission | 30% of what was paid (USD, excluding tax), for invoices within 12 months of the first payment. The rate is set by the number of currently paying customers: 30%, 35% from 10, 40% from 30. An admin can set a fixed rate instead. Held for 30 days (PENDING), then AVAILABLE. | `addCommission`, `PARTNERS.tierRates` |
-| Payout | Default is Tadween balance at 1.5×, applied automatically. Cash, monthly, from $50, needs: the W-8BEN acknowledgement, a country, a method and details, plus a Mawthooq licence number for Saudi Arabia. | `payCommissionAsBalance`, `updatePayoutSettings`, `markPaid` |
+| Friend bonus | The same for everyone: 300 AI credits on the first paid invoice, and, on plans that have a free trial, a trial of at least 14 days (the plan's own trial when it is longer). Any referral that wasn't rejected gets it. | `invoicePaid` (`fr_<referralId>`), `trialDaysFor`, `PARTNERS.friendCredits`, `friendTrialDays` |
+| Commission | Every active partner, whatever its `kind`: 30% of what was paid (USD, excluding tax), for invoices within 12 months of the first payment. The rate is set by the number of currently paying customers: 30%, 35% from 10, 40% from 30. An admin can set a fixed rate instead. Held for 30 days (PENDING), then AVAILABLE. Only invoices paid on or after `PARTNERS.commissionFrom` (2026-12-12 00:00 UTC) earn commission; earlier ones never do, even when their event is replayed. Commission is made only from the paid-invoice event (never by `settle`), and its id is `com_<invoiceId>`, so a manual resend of the event from Stripe adds a commission an earlier run missed and changes nothing otherwise. | `addCommission`, `PARTNERS.tierRates`, `commissionFrom` |
+| When a friend counts | The referral turns QUALIFIED on their 2nd paid invoice, if it falls 20 or more days after the 1st (a day-one upgrade invoice doesn't count). On a yearly plan: 30 days after the 1st payment. It is a status shown in the lists; no reward depends on it since the ladder ended. Evaluated when data is read or an event arrives; there is no cron or Temporal job. | `invoicePaid`, `settle` |
+| Ladder (ended 2026-12-12) | It gave 1 friend → 500 credits · 3 → 1 free month · 5 → +1,000 credits and the Ambassador badge · 10 → next plan up free for 12 months · 25 → founder price for life. No new step is given. Rewards it already gave stay: credits still waiting (at most 10 credit rewards per month) and free months are still applied by `settle`, and the manual upgrades are still marked applied by the admin. | `settle`, `applyFreeMonth`, `markRewardApplied` |
+| Payout | Any partner; the workspace owner or an admin chooses it. Default is Tadween balance at 1.5×, applied automatically. Cash, monthly, from $20, needs: the W-8BEN acknowledgement, a country, a method and details, plus a Mawthooq licence number for Saudi Arabia. | `payCommissionAsBalance`, `updatePayoutSettings`, `markPaid` |
 | Clawback | Refund: held commission is voided, available commission is clawed back, and paid commission becomes a negative row taken from the next payout. Partial refunds cut commission proportionally, and refunds only ever lower it. Chargebacks are treated as a full refund. | `paymentReversed`, `reduceCommission` |
 | Anti-fraud | Refused: your own code in your own workspace, the same login, a member of the referrer's workspace (checked at sign-up and again at the first payment), the same Stripe customer, or the same card fingerprint. Flagged for review (never blocked): the same sign-up IP or browser as a member of the referrer's workspace. | `attribute`, `selfReferralOnPayment` |
+| Clicks | A visit through a partner's link adds 1 to that partner's count for the UTC day. Only the count is stored: no IP, visitor id or browser. Only for an active partner's code while the switch is on; the endpoint answers the same for any code. | `recordClick`, `ReferralClickDay` |
+| Leaderboard | The top 10 partners by commission earned (held, available, being paid or paid; clawbacks subtract, voided and clawed-back rows don't count). Suspended partners and partners with a fraud-flagged referral are left out. Each row shows a rank, the amount and an alias, never an id, a name or a workspace. Hidden while fewer than 3 partners have earned anything. | `leaderboard`, `commissionEarnings` |
 
 Founder spots changed in this PR as well. A spot is now taken on a workspace's **first paid invoice** at a founder price, no longer when a trial starts. A trial started while spots were open keeps the founder price it was sold at when it converts, so the final count can go a little past the cap.
 
@@ -31,11 +32,12 @@ Founder spots changed in this PR as well. A spot is now taken on a workspace's *
 
 | Model | Purpose |
 |---|---|
-| `Partner` | One per workspace (`organizationId` unique). Holds `kind` (REFERRER/AFFILIATE), `status`, `code` (8 characters, no 0/O/1/I/L), `tier`, `commissionRate` (null means the tier rate), `commissionMonths`, `ambassador`, `country`, `mawthooqNumber`, `payoutPreference`, `payoutMethod`, and `payoutDetails`. `payoutDetails` is encrypted with `AuthService.fixedEncryption`. Only the super admin's CSV export decrypts it; the partner sees it masked. |
+| `Partner` | One per workspace (`organizationId` unique). Holds `kind` (REFERRER/AFFILIATE, a label since 2026-12-12), `status`, `code` (8 characters, no 0/O/1/I/L), `tier`, `commissionRate` (null means the tier rate), `commissionMonths`, `ambassador`, `country`, `mawthooqNumber`, `payoutPreference`, `payoutMethod`, and `payoutDetails`. `payoutDetails` is encrypted with `AuthService.fixedEncryption`. Only the super admin's CSV export decrypts it; the partner sees it masked. |
 | `Referral` | The referred workspace (`organizationId` unique), with `source` (LINK/CODE) and `status` (SIGNED_UP, PAID, QUALIFIED, REJECTED, REFUNDED). Also `firstPaidAt`, `qualifiedAt`, `rejectionReason` and `fraudFlags`. |
 | `ReferralInvoice` | Every paid invoice of a referred workspace. The id is the provider invoice id; the row also holds the payment id (to match refunds), the USD amount and `refundedAt`. Counting paid invoices from these rows makes a replayed webhook harmless. |
 | `ReferralReward` | The ledger. Ids are deterministic per event: `com_<invoiceId>`, `ms_<partnerId>_<step>`, `fr_<referralId>`, `cb_<rewardId>`. Types are COMMISSION, CREDITS, ACCOUNT_CREDIT, UPGRADE and BONUS. Statuses are PENDING, AVAILABLE, APPLYING, PAID, CLAWED_BACK and VOID. |
 | `PartnerPayout` | A cash payout the owner sent, or a balance grant: `method`, `reference`, `status` (PENDING/PAID/CANCELLED), `paidAt`, `createdById`. |
+| `ReferralClickDay` | Clicks on a partner's link per UTC day: `partnerId`, `day` (a date), `clicks`. The key is the partner and the day, and a click is an upsert that adds 1. |
 
 There are no foreign keys to upstream Postiz models (only ids), so the Postiz models are untouched and `prisma db push` stays additive.
 
@@ -43,7 +45,7 @@ Credits go through the existing AI credits ledger: an `AiCreditPurchase` row wit
 
 ## How rewards are applied
 
-- **Webhooks** (`StripeService.processWebhook`): `invoice.payment_succeeded` with `amount_paid > 0` takes the founder spot and records the referral invoice, then rewards the friend, the commission and the ladder. `invoice.created` applies the balance a workspace earned before its invoice is finalised. `charge.refunded` and `charge.dispute.created` claw back.
+- **Webhooks** (`StripeService.processWebhook`): `invoice.payment_succeeded` with `amount_paid > 0` takes the founder spot and records the referral invoice, then rewards the friend and adds the commission (invoices paid from `PARTNERS.commissionFrom`; a resent event adds one that is missing and then applies the payment's refunds). `invoice.created` applies the balance a workspace earned before its invoice is finalised. `charge.refunded` and `charge.dispute.created` claw back.
   - Every partner step catches and logs; none of it throws back to the webhook.
   - A refund or dispute that arrives before the paid-invoice event is picked up from the charge when the invoice event is handled.
   - **Production:** the Stripe webhook endpoint must be subscribed to `invoice.created`, `charge.refunded` and `charge.dispute.created`.
@@ -55,12 +57,13 @@ Credits go through the existing AI credits ledger: an `AiCreditPurchase` row wit
   - Unknown outcome (a timeout or error): the row stays APPLYING and is retried with the same key on the next settle, after 10 minutes.
   - Definite refusal (no customer yet, another currency): the row goes back to AVAILABLE.
   - Balance payouts: there is one pending payout per partner, and its id is the key.
-- **Applied by hand:** ladder steps 10 (next plan free for 12 months) and 25 (founder price for life) are recorded as AVAILABLE `UPGRADE` rewards. The super admin applies them in Stripe (a 100% coupon on the next plan for 12 months, or moving the subscription to the founder price), then clicks "Mark applied" in Admin → Growth → Partners.
+- **Applied by hand:** ladder steps 10 (next plan free for 12 months) and 25 (founder price for life) that were reached before the ladder ended are AVAILABLE `UPGRADE` rewards. The super admin applies them in Stripe (a 100% coupon on the next plan for 12 months, or moving the subscription to the founder price), then clicks "Mark applied" in Admin → Growth → Partners.
+- **Emails** (in the member's language, keyed so a replay sends nothing): the partner hears when a friend signs up (`referralSignedUp`) and about commission (pending, cleared, reversed, tier up, payout sent). The friend gets the welcome email's note (14-day trial and 300 credits) or, after typing a code, `referralWelcome`. The ladder's emails (`referralFirstPayment`, `referralRewardEarned`, `referralReversed`) are no longer sent; commission emails cover those events.
 - **Test clocks:** the settle clock is the later of now and the event time. Live events are never ahead of now. Test-clock events can be, so holds release in test mode.
 
 ## Monthly payout runbook (owner)
 
-1. Around the 15th, open **Admin → Growth → Payouts**. "Due this month" lists affiliates who chose cash, with at least $50 available and their details complete ("Ready").
+1. Around the 15th, open **Admin → Growth → Payouts**. "Due this month" lists partners who chose cash, with at least $20 available and their details complete ("Ready").
 2. Click **Export CSV**. It has code, workspace, email, country, Mawthooq number, method, payout details, amount (USD) and ready. Keep the file private; it holds payout details.
 3. Pay each line from the company account in Wise (or Payoneer/bank), in the amount shown.
 4. For each line, click **Mark paid** and paste the transfer id. The amount must match what is available at that moment; if more commission became available since the export, you get a 409 and the new amount.
@@ -70,22 +73,26 @@ Credits go through the existing AI credits ledger: an `AiCreditPurchase` row wit
 
 | Route | Who | What |
 |---|---|---|
-| `GET /partners/me` | any member | Code, ladder, rewards, invited workspaces (initials only), how this workspace was invited and, for affiliates, stats and payout settings with masked details. 404 when the switch is off. |
+| `GET /partners/me` | any member | Code, rewards, invited workspaces (initials only), how this workspace was invited, the friend offer (`friendCredits` 300, `trialDays` 14) and, in `affiliate`, the earnings and payout block (rate, tiers, stats, payout settings with masked details, payouts) for every partner. `ladder` is always `[]` (kept so the current screens don't break). 404 when the switch is off. |
+| `GET /partners/activity` | any member | `{ days: [{ date: 'YYYY-MM-DD', clicks, signups, paying }] }` for the last 30 UTC days, today included, empty days as zeros. Clicks from `ReferralClickDay`, sign-ups from `Referral.createdAt` and paying from `Referral.firstPaidAt` (rejected referrals left out). |
+| `GET /partners/leaderboard` | any member | `{ rows: [{ rank, alias, earnedCents, you }], visible }`. `alias` is a 32-bit number, HMAC-SHA256 of the partner id keyed with `JWT_SECRET`; the screen turns it into a made-up name. `you` marks this workspace's row. `visible` false and no rows while fewer than 3 partners have earned. |
 | `POST /partners/claim {code}` | any member | "Who invited you?" (7 days). |
-| `POST /partners/apply {audience, note?}` | any member | "Become a partner": emails the application to the team's inbox (`TADWEEN_SUPPORT_EMAIL`, else Branding's support email), reply-to the applicant. Once per workspace. The admin approves by adding the affiliate in Admin → Growth → Partners. |
-| `GET /partners/invited` | any member | The longer trial of a workspace an affiliate brought (billing shows "Start 14-day trial"). |
-| `PUT /partners/payout` | the affiliate's own login | Payout preference and details. |
-| `GET/POST /admin/console/partners`, `PUT /admin/console/partners/:id`, `POST …/:id/apply`, `POST …/rewards/:id/applied` | super admin | Partners list, add affiliate by email, edit (status, kind, rate, months, ambassador), grant what's due now, mark manual rewards applied. |
+| `POST /partners/apply {audience, note?}` | any member | No longer does anything (every workspace is a partner): answers `{ applied: true }` for the screens that still send it. |
+| `GET /partners/invited` | any member | The longer trial of a workspace a partner brought (billing shows "Start 14-day trial"). |
+| `PUT /partners/payout` | the workspace owner or an admin | Payout preference and details (cash or balance). Other members get 403 "Only the workspace owner or an admin can change payout settings."; `/partners/me` tells them with `affiliate.payout.canEdit` false, so the screen shows the settings read-only. |
+| `POST /public/r/:code/click` | anyone (no login) | Counts a click for an active partner's code. No body; always 204, whatever the code. Limited to 100 an hour per IP (`ThrottlerRealIpGuard`). |
+| `GET/POST /admin/console/partners`, `PUT /admin/console/partners/:id`, `POST …/:id/apply`, `POST …/rewards/:id/applied` | super admin | Partners list, mark a workspace AFFILIATE by email (a label, optionally with an agreed rate), edit (status, kind, rate, months, ambassador), grant what's due now, mark manual rewards applied. |
 | `GET /admin/console/referrals`, `POST …/:id/reject` | super admin | Referrals with fraud flags; reject (voids held rewards and claws back paid ones). |
 | `GET /admin/console/payouts`, `GET …/payouts/export`, `POST …/payouts/:partnerId {reference, method, amountCents}` | super admin | Payout history, due list, CSV, mark paid. |
 
 ## Website (apps/landing)
 
 - `?ref=` is always stored in the `tdw_ref` cookie: 60 days (`NEXT_PUBLIC_REFERRAL_COOKIE_DAYS`), on `NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN` (e.g. `.tadween.app`, so studio.tadween.app reads it).
-- `ref` is added to every link into the app.
-- The app's sign-up page also reads `?ref=` and the cookie, and sends `ref` with `POST /auth/register`. That covers email and social sign-up.
+- A `?ref=` visit also counts a click: `navigator.sendBeacon(${NEXT_PUBLIC_API_URL}/public/r/CODE/click)`, once per browser session and code (sessionStorage). Nothing is sent when `NEXT_PUBLIC_API_URL` isn't set. Production builds set it to `https://studio.tadween.app/api`, the backend the app calls.
+- `ref` and `ref_src=site` are added to every link into the app.
+- The app's sign-up page also reads `?ref=` and the cookie, and sends `ref` with `POST /auth/register`. That covers email and social sign-up. A `?ref=` that came straight to the app (an invite link without a website, `${origin}/auth?ref=CODE`) counts a click there too, once per session; links from the website carry `ref_src=site` and aren't counted twice.
 - The home section and `/referral` (`/ar/referral`) only show with `NEXT_PUBLIC_REFERRAL_PROGRAM=1`. Turn it on together with the app switch.
-- The Terms have a "Referral program" section (§11).
+- The Terms have a "Referral program" section (§11), updated on 2026-12-12 for the single program: commission and tiers, the hold, balance or cash from $20, the friend's offer, clawbacks, taxes and withholding for fraud. The `/referral` page describes the same program (the ladder component now shows the commission tiers).
 
 ## Design-system pieces
 
@@ -108,8 +115,8 @@ Styles are in `app/tadween/referral.scss` (Invite & earn pieces, including the l
 
 Props:
 - `code: string`
-- `friendCredits: number` (300, or 500 for affiliates)
-- `trialDays?: number | null` (affiliates: 14; it changes the subtitle and the share text)
+- `friendCredits: number` (300)
+- `trialDays?: number | null` (14 for everyone since 2026-12-12; it changes the subtitle and the share text)
 - `className?`
 
 What it shows:
@@ -126,6 +133,8 @@ Theme and direction: the card has a Nile radial tint in the top corner on the en
 
 ### RewardLadder (progress track)
 `components/tadween/referral/reward.ladder.tsx`
+
+Since the ladder ended (2026-12-12), `/partners/me` sends `ladder: []`; the screens are being redesigned for the single program.
 
 Props:
 - `steps: { step, reward: 'credits'|'free_month'|'next_plan_year'|'founder_for_life', credits, reached }[]`
@@ -192,8 +201,7 @@ The button opens `PayoutSettingsDrawer`, a kit `Drawer` (inline end side; left i
 
 ## Phase 2 (not built)
 
-- Applying ladder steps 10 and 25 automatically (a coupon or a price change through the payment provider interface).
-- An admin queue for affiliate applications (today they arrive by email), the leaderboard and contests, launch bonuses, and the creator-kit content.
+- Contests, launch bonuses, and the creator-kit content.
 - A cash payout provider (Wise API or Payoneer), and a signed W-8BEN upload instead of the acknowledgement.
 - Clawing back credits when a qualified friend is refunded; today only commission is clawed back.
 - Converting non-USD Stripe balances: a non-USD customer's free month or balance stays AVAILABLE for the admin to apply.

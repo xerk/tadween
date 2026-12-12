@@ -76,12 +76,36 @@ export function Register() {
 // `tdw_ref` cookie the website (or this page) set; the newest one wins, and
 // the cookie survives the round trip through a social sign-in
 const REF_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
+// A visit through a partner's link that came straight here counts as a
+// click, once per browser session and code (the API keeps a daily count per
+// partner). Links from the website carry ref_src=site: it counted them.
+const countReferralClick = (
+  fetch: ReturnType<typeof useFetch>,
+  code: string
+) => {
+  const key = `tdw_ref_click_${code}`;
+  try {
+    if (sessionStorage.getItem(key)) {
+      return;
+    }
+    sessionStorage.setItem(key, '1');
+  } catch (e) {
+    // storage blocked: count this visit anyway
+  }
+  fetch(`/public/r/${encodeURIComponent(code)}/click`, {
+    method: 'POST',
+  }).catch(() => {});
+};
 const useReferralCode = () => {
   const query = useSearchParams();
+  const fetch = useFetch();
   const [saved, setSaved] = useCookie('tdw_ref', '');
   const fromUrl = query?.get('ref') || '';
   useEffect(() => {
     if (REF_PATTERN.test(fromUrl)) {
+      if (query?.get('ref_src') !== 'site') {
+        countReferralClick(fetch, fromUrl.toUpperCase());
+      }
       setSaved(fromUrl.toUpperCase(), { days: 60, SameSite: 'Lax' });
     }
   }, [fromUrl]);

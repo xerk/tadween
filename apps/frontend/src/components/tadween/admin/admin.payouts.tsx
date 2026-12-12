@@ -233,7 +233,7 @@ export const AdminPayoutsPage = () => {
           value={usd(dueTotal)}
           hint={t('tdw_admin_due_count', 'From {{min}} available · {{n}} listed', {
             n: due.length,
-            min: usd(data?.minimumCents ?? 5000),
+            min: usd(data?.minimumCents ?? 2000),
           })}
         />
         <StatTile
@@ -273,7 +273,7 @@ export const AdminPayoutsPage = () => {
         description={t(
           'tdw_admin_due_desc',
           'Affiliates who chose cash with at least {{min}} available. “Ready” means W-8BEN, country, payout details (and Mawthooq in Saudi Arabia) are on file. Total {{total}}.',
-          { min: usd(data?.minimumCents ?? 5000), total: usd(dueTotal) }
+          { min: usd(data?.minimumCents ?? 2000), total: usd(dueTotal) }
         )}
         action={
           <Button icon="download" loading={exporting} disabled={!due.length} onClick={exportCsv}>

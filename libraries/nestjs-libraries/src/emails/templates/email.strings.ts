@@ -143,10 +143,8 @@ const en = {
       'Pick a time and schedule it. We publish it for you.',
     ],
     button: 'Schedule your first post',
-    referral: (credits: string) =>
-      `You joined with an invite. When you make your first payment, we add ${credits} AI credits to your workspace.`,
-    affiliate: (credits: string, days: string) =>
-      `You joined with a creator’s invite: your trial is ${days} days, and we add ${credits} AI credits on your first payment.`,
+    referral: (credits: string, days: string) =>
+      `You joined with an invite: your free trial is ${days} days, and we add ${credits} AI credits to your workspace on your first payment.`,
   },
   waitlisted: {
     subject: 'You’re on the Tadween waitlist',
@@ -206,10 +204,10 @@ const en = {
 
   referralSignedUp: {
     subject: 'A friend joined Tadween with your link',
-    preheader: 'Your reward counts after their first payment.',
+    preheader: 'You earn commission when they pay.',
     title: 'A friend joined with your link',
-    body: (credits: string) =>
-      `Someone signed up for Tadween with your invite. When they pay for a plan, they get ${credits} AI credits, and after a 30-day hold the invite counts toward your next reward.`,
+    body: (credits: string, days: string, months: string) =>
+      `Someone signed up for Tadween with your invite. They get a ${days}-day free trial and ${credits} AI credits on their first payment. Each time they pay in their first ${months} months, you earn a commission.`,
     button: 'See your invites',
   },
   referralFirstPayment: {
@@ -258,7 +256,7 @@ const en = {
     title: 'Welcome to Founding Creators',
     body: (rate: string) =>
       `You’re in. You earn ${rate} of every paid invoice from the customers you bring, for 12 months. The rate goes to 35% at 10 active customers and 40% at 30.`,
-    audience: 'Your audience gets a 14-day trial and 500 AI credits on their first payment.',
+    audience: 'Your audience gets a 14-day trial and 300 AI credits on their first payment.',
     payout: 'Commission clears after a 30-day hold. Take it as Tadween balance (worth 1.5×) or as cash, paid by Wise once a month.',
     button: 'Get your link',
   },
@@ -453,10 +451,8 @@ const ar: EmailStrings = {
       'اختر الوقت وجدوله، ونحن ننشره عنك.',
     ],
     button: 'جدول أول منشور',
-    referral: (credits: string) =>
-      `انضممت بدعوة من صديق. عند أول دفعة لك نضيف ${credits} رصيد ذكاء اصطناعي إلى مساحة عملك.`,
-    affiliate: (credits: string, days: string) =>
-      `انضممت بدعوة من صانع محتوى: فترتك التجريبية ${days} يومًا، ونضيف ${credits} رصيد ذكاء اصطناعي عند أول دفعة.`,
+    referral: (credits: string, days: string) =>
+      `انضممت بدعوة: فترتك التجريبية ${days} يومًا، ونضيف ${credits} رصيد ذكاء اصطناعي إلى مساحة عملك عند أول دفعة.`,
   },
   waitlisted: {
     subject: 'أنت على قائمة انتظار تدوين',
@@ -516,10 +512,10 @@ const ar: EmailStrings = {
 
   referralSignedUp: {
     subject: 'انضم صديق إلى تدوين عبر رابطك',
-    preheader: 'تُحتسب مكافأتك بعد أول دفعة له.',
+    preheader: 'تكسب عمولة عندما يدفع.',
     title: 'انضم صديق عبر رابطك',
-    body: (credits: string) =>
-      `سجّل شخص في تدوين بدعوتك. عندما يشترك في خطة يحصل على ${credits} رصيد ذكاء اصطناعي، وبعد فترة انتظار 30 يومًا تُحتسب الدعوة نحو مكافأتك التالية.`,
+    body: (credits: string, days: string, months: string) =>
+      `سجّل شخص في تدوين بدعوتك. يحصل على تجربة مجانية لمدة ${days} يومًا و${credits} رصيد ذكاء اصطناعي عند أول دفعة. وتكسب عمولة عن كل دفعة له خلال أول ${months} شهرًا.`,
     button: 'اعرض دعواتك',
   },
   referralFirstPayment: {
@@ -568,7 +564,7 @@ const ar: EmailStrings = {
     title: 'أهلًا بك في صنّاع المحتوى المؤسسين',
     body: (rate: string) =>
       `تم قبولك. تحصل على ${rate} من كل فاتورة مدفوعة للعملاء الذين تجلبهم، لمدة 12 شهرًا. ترتفع النسبة إلى 35% عند 10 عملاء نشطين، وإلى 40% عند 30.`,
-    audience: 'يحصل جمهورك على تجربة مجانية لمدة 14 يومًا و500 رصيد ذكاء اصطناعي عند أول دفعة.',
+    audience: 'يحصل جمهورك على تجربة مجانية لمدة 14 يومًا و300 رصيد ذكاء اصطناعي عند أول دفعة.',
     payout: 'تُتاح العمولة بعد فترة انتظار 30 يومًا. استلمها رصيدًا في تدوين (بقيمة 1.5 ضعف) أو نقدًا عبر Wise مرة كل شهر.',
     button: 'احصل على رابطك',
   },

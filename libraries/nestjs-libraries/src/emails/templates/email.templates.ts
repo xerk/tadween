@@ -306,7 +306,7 @@ const templates = {
     f: Format,
     d: {
       name?: string;
-      referral?: { kind: 'REFERRER' | 'AFFILIATE'; credits: number; trialDays?: number };
+      referral?: { credits: number; trialDays: number };
     }
   ): EmailContent => ({
     subject: t.welcome.subject,
@@ -318,13 +318,10 @@ const templates = {
       ...(d.referral
         ? [
             {
-              note:
-                d.referral.kind === 'AFFILIATE'
-                  ? t.welcome.affiliate(
-                      f.num(d.referral.credits),
-                      f.num(d.referral.trialDays || 14)
-                    )
-                  : t.welcome.referral(f.num(d.referral.credits)),
+              note: t.welcome.referral(
+                f.num(d.referral.credits),
+                f.num(d.referral.trialDays)
+              ),
             },
           ]
         : []),
@@ -452,11 +449,23 @@ const templates = {
     };
   },
 
-  referralSignedUp: (t: EmailStrings, f: Format, d: { credits: number }): EmailContent => ({
+  referralSignedUp: (
+    t: EmailStrings,
+    f: Format,
+    d: { credits: number; trialDays: number; months: number }
+  ): EmailContent => ({
     subject: t.referralSignedUp.subject,
     preheader: t.referralSignedUp.preheader,
     title: t.referralSignedUp.title,
-    blocks: [{ p: t.referralSignedUp.body(f.num(d.credits)) }],
+    blocks: [
+      {
+        p: t.referralSignedUp.body(
+          f.num(d.credits),
+          f.num(d.trialDays),
+          f.num(d.months)
+        ),
+      },
+    ],
     button: { label: t.referralSignedUp.button, url: f.url('/partners') },
     category: 'partners',
     manage: true,

@@ -20,8 +20,17 @@ export class ClaimReferralDto {
   code: string;
 }
 
-// "Become a partner": where the creator's audience is, and an optional note
-// for the team
+// A visit through a partner's link (POST /public/r/:code/click). Any short
+// text passes: the code is checked in the service, so the answer is the same
+// for a code that exists and one that doesn't.
+export class ReferralClickParamsDto {
+  @IsString()
+  @MaxLength(64)
+  code: string;
+}
+
+// "Become a partner" (no longer used: every workspace is a partner): where
+// the creator's audience is, and an optional note for the team
 export class PartnerApplicationDto {
   @IsString()
   @MinLength(2)

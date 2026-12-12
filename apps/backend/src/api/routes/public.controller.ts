@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpException,
   Param,
   Post,
@@ -9,7 +10,9 @@ import {
   Req,
   Res,
   StreamableFile,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
@@ -34,6 +37,9 @@ import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/
 import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
 import { ReviewAskLinkDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
+import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
+import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.service';
+import { ReferralClickParamsDto } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
 
 const pump = promisify(pipeline);
 
@@ -46,7 +52,8 @@ export class PublicController {
     private _agentGraphInsertService: AgentGraphInsertService,
     private _postsService: PostsService,
     private _subscriptionService: SubscriptionService,
-    private _usersService: UsersService
+    private _usersService: UsersService,
+    private _partnersService: PartnersService
   ) {}
   @Post('/agent')
   async createAgent(@Body() body: { text: string; apiKey: string }) {
@@ -72,6 +79,18 @@ export class PublicController {
     }
 
     return opened;
+  }
+
+  // Partners program: a visit through a partner's link, sent by the website
+  // with navigator.sendBeacon (no body, the answer is ignored). Counted per
+  // partner and day; the same empty answer whether or not the code exists
+  // (only a code longer than 64 characters is refused, by the DTO).
+  @UseGuards(ThrottlerRealIpGuard)
+  @Throttle({ default: { limit: 100, ttl: 3600000 } })
+  @HttpCode(204)
+  @Post('/r/:code/click')
+  async referralClick(@Param() params: ReferralClickParamsDto) {
+    await this._partnersService.recordClick(params.code);
   }
 
   @Get(`/posts/:id`)

@@ -1,5 +1,5 @@
 import { HttpException, Injectable } from '@nestjs/common';
-import { randomInt } from 'crypto';
+import { createHmac, randomInt } from 'crypto';
 import {
   PartnerPayoutPreference,
   PartnerStatus,
@@ -17,10 +17,7 @@ import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/pris
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
 import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
-import {
-  PARTNERS,
-  REFERRER_LADDER,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { PARTNERS } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
 import {
   paging,
   sorting,
@@ -28,7 +25,6 @@ import {
 import {
   AdminPartnersQueryDto,
   AdminReferralsQueryDto,
-  PartnerApplicationDto,
 } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
 import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tadween/admin.list.dto';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
@@ -107,6 +103,18 @@ const tierFor = (paying: number) =>
 const startOfMonth = (now: Date) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
+const startOfDay = (now: Date) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+// "2026-12-12" for the UTC day of a date
+const dayKey = (date: Date) => date.toISOString().slice(0, 10);
+
+// The activity chart covers this many UTC days, today included
+const ACTIVITY_DAYS = 30;
+// The leaderboard shows this many partners, and only once this many earned
+const LEADERBOARD_SIZE = 10;
+const LEADERBOARD_MIN_PARTNERS = 3;
+
 const addMonths = (date: Date, months: number) => {
   const d = new Date(date);
   d.setUTCMonth(d.getUTCMonth() + months);
@@ -124,10 +132,11 @@ const mask = (value?: string | null) => {
     : `•••• ${value.replace(/\s+/g, '').slice(-4)}`;
 };
 
-// Tadween partners program: attribution at sign-up, rewards from paid
-// invoices (webhooks), clawback on refunds, the referrer ladder, affiliate
-// commission and payouts. docs/tadween/partners.md has the rules. Everything
-// reached from a payment webhook logs and never throws.
+// Tadween partners program, one program for every workspace: attribution at
+// sign-up, the friend's bonus and commission from paid invoices (webhooks),
+// clawback on refunds, payouts, link clicks and the leaderboard.
+// docs/tadween/partners.md has the rules. Everything reached from a payment
+// webhook logs and never throws.
 @Injectable()
 export class PartnersService {
   constructor(
@@ -167,8 +176,8 @@ export class PartnersService {
     }
   }
 
-  // The welcome email's invite note: what the workspace gets on its first
-  // payment (and an affiliate's longer trial). Never throws.
+  // The welcome email's invite note: the longer trial and what the workspace
+  // gets on its first payment. Never throws.
   async welcomeOffer(organizationId: string) {
     try {
       if (!(await this.enabled())) {
@@ -180,13 +189,9 @@ export class PartnersService {
       if (!referral || referral.status === 'REJECTED') {
         return null;
       }
-      const affiliate = referral.partner.kind === 'AFFILIATE';
       return {
-        kind: referral.partner.kind,
-        credits: affiliate
-          ? PARTNERS.affiliateAudienceCredits
-          : PARTNERS.friendCredits,
-        ...(affiliate ? { trialDays: PARTNERS.affiliateTrialDays } : {}),
+        credits: PARTNERS.friendCredits,
+        trialDays: PARTNERS.friendTrialDays,
       };
     } catch (e) {
       return null;
@@ -312,27 +317,23 @@ export class PartnersService {
       throw e;
     }
 
-    // affiliates follow their audience by commission, not per sign-up
-    if (partner.kind === 'REFERRER') {
-      await this.email(
-        partner.userId,
-        'referralSignedUp',
-        { credits: PARTNERS.friendCredits },
-        `ref_signup_${organizationId}`
-      );
-    }
+    await this.email(
+      partner.userId,
+      'referralSignedUp',
+      {
+        credits: PARTNERS.friendCredits,
+        trialDays: PARTNERS.friendTrialDays,
+        months: partner.commissionMonths,
+      },
+      `ref_signup_${organizationId}`
+    );
     // a link sign-up hears about its bonus in the welcome email; a code is
     // added later, from "Who invited you?"
     if (source === 'CODE') {
       await this.email(
         userId,
         'referralWelcome',
-        {
-          credits:
-            partner.kind === 'AFFILIATE'
-              ? PARTNERS.affiliateAudienceCredits
-              : PARTNERS.friendCredits,
-        },
+        { credits: PARTNERS.friendCredits },
         `ref_welcome_${organizationId}`
       );
     }
@@ -403,7 +404,7 @@ export class PartnersService {
     return { ok: true };
   }
 
-  // Free trial length for a workspace: an affiliate's audience gets longer
+  // Free trial length for a workspace: an invited one gets a longer trial
   async trialDaysFor(organizationId: string, planDays: number) {
     try {
       if (!planDays) {
@@ -412,17 +413,15 @@ export class PartnersService {
       const referral = await this._repository.getReferralByOrganization(
         organizationId
       );
-      return referral &&
-        referral.status !== 'REJECTED' &&
-        referral.partner.kind === 'AFFILIATE'
-        ? Math.max(planDays, PARTNERS.affiliateTrialDays)
+      return referral && referral.status !== 'REJECTED'
+        ? Math.max(planDays, PARTNERS.friendTrialDays)
         : planDays;
     } catch (e) {
       return planDays;
     }
   }
 
-  // What billing shows this workspace: the longer trial when an affiliate
+  // What billing shows this workspace: the longer trial when a partner
   // brought it (no partner row is created)
   async invitedTrial(organizationId: string) {
     if (!(await this.enabled())) {
@@ -443,6 +442,9 @@ export class PartnersService {
 
   // Any paid, non-zero invoice. Only referred workspaces do anything. Every
   // step is keyed by the invoice or the event, so a replay is a no-op.
+  // Commission is created only by the event that records the invoice: a
+  // replay of an invoice recorded earlier (before every partner earned
+  // commission) adds none.
   async invoicePaid(event: PaidInvoiceEvent) {
     try {
       const referral = await this._repository.getReferralByOrganization(
@@ -453,7 +455,7 @@ export class PartnersService {
       }
       const partner = referral.partner;
 
-      await this._repository.addInvoice({
+      const recorded = await this._repository.addInvoice({
         id: event.invoiceId,
         referralId: referral.id,
         paymentId: event.paymentId,
@@ -474,23 +476,10 @@ export class PartnersService {
           return;
         }
         firstPaidAt = event.paidAt;
-        const moved = await this._repository.moveReferral(
-          referral.id,
-          ['SIGNED_UP'],
-          { status: 'PAID', firstPaidAt }
-        );
-        if (moved && partner.kind === 'REFERRER') {
-          await this.email(
-            partner.userId,
-            'referralFirstPayment',
-            {
-              countsFrom: new Date(
-                event.paidAt.getTime() + PARTNERS.holdDays * DAY
-              ),
-            },
-            `ref_paid_${referral.id}`
-          );
-        }
+        await this._repository.moveReferral(referral.id, ['SIGNED_UP'], {
+          status: 'PAID',
+          firstPaidAt,
+        });
         // the referred workspace's own bonus, on its first payment
         const id = `fr_${referral.id}`;
         await this._repository.addReward({
@@ -500,21 +489,18 @@ export class PartnersService {
           referralId: referral.id,
           type: 'CREDITS',
           status: 'AVAILABLE',
-          credits:
-            partner.kind === 'AFFILIATE'
-              ? PARTNERS.affiliateAudienceCredits
-              : PARTNERS.friendCredits,
+          credits: PARTNERS.friendCredits,
           note: 'friend_bonus',
         });
         await this.applyCredits(id);
       }
 
-      if (partner.status === 'ACTIVE' && partner.kind === 'AFFILIATE') {
+      if (recorded && partner.status === 'ACTIVE') {
         await this.addCommission(partner, referral.id, firstPaidAt, event);
       }
 
+      // the friend counts (QUALIFIED) on a paid invoice of a later period
       if (
-        partner.kind === 'REFERRER' &&
         referral.status !== 'QUALIFIED' &&
         firstPaidAt &&
         event.paidAt.getTime() - firstPaidAt.getTime() >=
@@ -579,8 +565,8 @@ export class PartnersService {
     return null;
   }
 
-  // Affiliates: rate × what was paid (USD, no tax), for invoices within the
-  // commission months from the first payment; held 30 days
+  // Rate × what was paid (USD, no tax), for invoices within the commission
+  // months from the first payment; held 30 days
   private async addCommission(
     partner: PartnerRow,
     referralId: string,
@@ -661,14 +647,9 @@ export class PartnersService {
         await this._repository.markInvoiceRefunded(invoice.id, event.at);
         // a referral whose only payments were refunded never counted
         if ((await this._repository.countPaidInvoices(invoice.referralId)) === 0) {
-          const moved = await this._repository.moveReferral(
-            invoice.referralId,
-            ['PAID'],
-            { status: 'REFUNDED' }
-          );
-          if (moved) {
-            await this.referralReversedEmail(invoice.referralId, event.reason);
-          }
+          await this._repository.moveReferral(invoice.referralId, ['PAID'], {
+            status: 'REFUNDED',
+          });
         }
       }
 
@@ -766,33 +747,6 @@ export class PartnersService {
   }
 
 
-  // Never throws: it runs between ledger updates
-  private async referralReversedEmail(referralId: string, reason: string) {
-    try {
-      const referral = await this._repository.getReferral(referralId);
-      const partner = referral
-        ? await this._repository.getPartnerById(referral.partnerId)
-        : null;
-      if (partner?.kind !== 'REFERRER') {
-        return;
-      }
-      await this.email(
-        partner.userId,
-        'referralReversed',
-        {
-          reason:
-            reason === 'dispute' ? 'dispute' : reason === 'refund' ? 'refund' : 'rejected',
-        },
-        `ref_reversed_${referralId}`
-      );
-    } catch (e) {
-      console.error('partners_email_not_sent', {
-        referral_id: referralId,
-        error: e instanceof Error ? e.message : String(e),
-      });
-    }
-  }
-
   // `remaining`: what the commission is now (it keys the email, so a second
   // partial refund of the same size is still told). Never throws.
   private async commissionReversedEmail(
@@ -826,7 +780,7 @@ export class PartnersService {
     }
   }
 
-  // ── Settling: holds, ladder, applying rewards ──────────────────────────────
+  // ── Settling: holds, applying rewards ──────────────────────────────────────
   // Evaluated whenever a partner's data is read or one of its events arrives
   // (no cron). `apply` also grants account balance through the payment
   // provider; reads only do the database part.
@@ -840,7 +794,7 @@ export class PartnersService {
     }
     const now = new Date(Math.max(Date.now(), at?.getTime() || 0));
 
-    // yearly plans count on the ladder 30 days after the first payment
+    // yearly plans count 30 days after the first payment
     for (const r of await this._repository.dueYearlyReferrals(
       partner.id,
       new Date(now.getTime() - PARTNERS.yearlyQualifyDays * DAY)
@@ -872,11 +826,8 @@ export class PartnersService {
       );
     }
 
-    if (partner.kind === 'REFERRER' && partner.status === 'ACTIVE') {
-      await this.climbLadder(partner);
-    }
-
-    // credits: database only, at most N credit rewards a month
+    // credits (ladder rewards earned before it ended): database only, at
+    // most N credit rewards a month
     for (const reward of await this._repository.rewards({
       partnerId: partner.id,
       type: 'CREDITS',
@@ -909,7 +860,6 @@ export class PartnersService {
     // a balance payout still in flight is finished even if the partner has
     // switched to cash since
     if (
-      partner.kind === 'AFFILIATE' &&
       partner.status === 'ACTIVE' &&
       (partner.payoutPreference === 'BALANCE' ||
         (await this._repository.pendingBalancePayout(partner.id)))
@@ -933,57 +883,6 @@ export class PartnersService {
         organization_id: organizationId,
         error: e instanceof Error ? e.message : String(e),
       });
-    }
-  }
-
-  private async climbLadder(partner: PartnerRow) {
-    const qualified = await this._repository.countReferrals(partner.id, [
-      'QUALIFIED',
-    ]);
-    for (const step of REFERRER_LADDER.filter((s) => s.step <= qualified)) {
-      const id = `ms_${partner.id}_${step.step}`;
-      const base = {
-        id,
-        partnerId: partner.id,
-        organizationId: partner.organizationId,
-        step: step.step,
-        status: 'AVAILABLE' as const,
-      };
-      const created =
-        step.reward === 'credits'
-          ? await this._repository.addReward({
-              ...base,
-              type: 'CREDITS',
-              credits: step.credits || 0,
-            })
-          : step.reward === 'free_month'
-          ? await this._repository.addReward({
-              ...base,
-              type: 'ACCOUNT_CREDIT',
-              note: 'free_month',
-            })
-          : // applied by the super admin (Admin → Growth → Partners)
-            await this._repository.addReward({
-              ...base,
-              type: 'UPGRADE',
-              note: step.reward,
-            });
-      if (created && step.ambassador && !partner.ambassador) {
-        await this._repository.updatePartner(partner.id, { ambassador: true });
-      }
-      if (created) {
-        await this.email(
-          partner.userId,
-          'referralRewardEarned',
-          {
-            step: step.step,
-            reward: step.reward,
-            credits: step.credits,
-            ambassador: !!step.ambassador,
-          },
-          id
-        );
-      }
     }
   }
 
@@ -1012,7 +911,8 @@ export class PartnersService {
     );
   }
 
-  // One month of the referrer's current plan, as account balance
+  // One month of the referrer's current plan, as account balance (a ladder
+  // reward earned before the ladder ended)
   private async applyFreeMonth(reward: RewardRow) {
     const subscription =
       await this._subscriptions.getSubscriptionByOrganizationId(
@@ -1091,7 +991,7 @@ export class PartnersService {
     }
   }
 
-  // Affiliates who chose Tadween balance: available commission × 1.5. One
+  // Partners who chose Tadween balance: available commission × 1.5. One
   // balance payout at a time; its id is the grant's idempotency key, so a
   // payout whose grant had an unknown outcome is retried with the same id.
   private async payCommissionAsBalance(partner: PartnerRow) {
@@ -1163,6 +1063,9 @@ export class PartnersService {
   }
 
   // ── The workspace's own view (Invite & earn, /partners) ───────────────────
+  // `ladder` stays in the answer for the current screens and is always empty:
+  // the ladder ended, the rewards it gave are still in `rewards`. `affiliate`
+  // is the earnings and payout block, now there for every partner.
   async getMine(organization: { id: string; createdAt: Date }, userId: string) {
     await this.assertEnabled();
     const partner = await this.ensurePartner(organization.id, userId);
@@ -1207,17 +1110,9 @@ export class PartnersService {
       kind: fresh.kind,
       status: fresh.status,
       ambassador: fresh.ambassador,
-      ladder: REFERRER_LADDER.map((s) => ({
-        step: s.step,
-        reward: s.reward,
-        credits: s.credits || null,
-        reached: qualified >= s.step,
-      })),
-      friendCredits:
-        fresh.kind === 'AFFILIATE'
-          ? PARTNERS.affiliateAudienceCredits
-          : PARTNERS.friendCredits,
-      trialDays: fresh.kind === 'AFFILIATE' ? PARTNERS.affiliateTrialDays : null,
+      ladder: [] as unknown[],
+      friendCredits: PARTNERS.friendCredits,
+      trialDays: PARTNERS.friendTrialDays,
       qualified,
       creditsEarned: rewards
         .filter((r) => r.type === 'CREDITS' && r.status === 'PAID')
@@ -1261,77 +1156,157 @@ export class PartnersService {
           appliedAt: r.appliedAt,
         })),
       },
-      // the affiliate offer, for "Become a partner" (every workspace)
+      // the program's offer, from its config
       program: {
         tierRates: PARTNERS.tierRates,
         commissionMonths: PARTNERS.commissionMonths,
         holdDays: PARTNERS.holdDays,
       },
-      affiliate:
-        fresh.kind === 'AFFILIATE'
-          ? {
-              tier: fresh.commissionRate ? fresh.tier : tier.tier,
-              rate: fresh.commissionRate ?? tier.rate,
-              tiers: PARTNERS.tierRates,
-              commissionMonths: fresh.commissionMonths,
-              holdDays: PARTNERS.holdDays,
-              balanceMultiplier: PARTNERS.balanceMultiplier,
-              payoutMinimumCents: PARTNERS.payoutMinimumCents,
-              stats: {
-                signups: referrals.length,
-                trials: referrals.filter((r) => r.status === 'SIGNED_UP').length,
-                paying,
-                revenueCents: await this.referredRevenue(fresh.id),
-                pendingCents: sum('COMMISSION', ['PENDING']),
-                availableCents: sum('COMMISSION', ['AVAILABLE', 'APPLYING']),
-                paidCents: sum('COMMISSION', ['PAID']),
-              },
-              payout: {
-                preference: fresh.payoutPreference,
-                method: fresh.payoutMethod,
-                details: hasDetails ? this.maskedDetails(hasDetails) : null,
-                country: fresh.country,
-                mawthooqNumber: fresh.mawthooqNumber,
-                taxFormAcceptedAt: fresh.taxFormAcceptedAt,
-                cashReady: this.cashReady(fresh, !!hasDetails),
-              },
-              payouts,
-            }
-          : null,
+      affiliate: {
+        tier: fresh.commissionRate ? fresh.tier : tier.tier,
+        rate: fresh.commissionRate ?? tier.rate,
+        tiers: PARTNERS.tierRates,
+        commissionMonths: fresh.commissionMonths,
+        holdDays: PARTNERS.holdDays,
+        balanceMultiplier: PARTNERS.balanceMultiplier,
+        payoutMinimumCents: PARTNERS.payoutMinimumCents,
+        stats: {
+          signups: referrals.length,
+          trials: referrals.filter((r) => r.status === 'SIGNED_UP').length,
+          paying,
+          revenueCents: await this.referredRevenue(fresh.id),
+          pendingCents: sum('COMMISSION', ['PENDING']),
+          availableCents: sum('COMMISSION', ['AVAILABLE', 'APPLYING']),
+          paidCents: sum('COMMISSION', ['PAID']),
+        },
+        payout: {
+          preference: fresh.payoutPreference,
+          method: fresh.payoutMethod,
+          details: hasDetails ? this.maskedDetails(hasDetails) : null,
+          country: fresh.country,
+          mawthooqNumber: fresh.mawthooqNumber,
+          taxFormAcceptedAt: fresh.taxFormAcceptedAt,
+          cashReady: this.cashReady(fresh, !!hasDetails),
+        },
+        payouts,
+      },
     };
   }
 
-  // "Become a partner": the affiliate program stays invite-only, so an
-  // application is an email to the team's inbox (replies reach the
-  // applicant). One per workspace; a second one sends nothing.
-  async apply(
-    organization: { id: string; name: string },
-    user: { id: string; email: string },
-    body: PartnerApplicationDto
-  ) {
+  // "Become a partner": every workspace is a partner now, so there is
+  // nothing to apply for. Kept for the screens that still send it.
+  async apply(organization: { id: string }, user: { id: string }) {
     await this.assertEnabled();
-    const partner = await this.ensurePartner(organization.id, user.id);
-    if (partner.kind === 'AFFILIATE') {
-      return { applied: true };
-    }
-    const support = await this._emails.supportEmail();
-    if (!support) {
-      console.error('support_email_not_set', { template: 'partnerApplication' });
-      throw new HttpException('Applications can’t be sent right now', 503);
-    }
-    await this._emails.sendTemplate(
-      { email: support, language: null },
-      'partnerApplication',
-      {
-        workspace: organization.name,
-        email: user.email,
-        code: partner.code,
-        audience: body.audience.trim(),
-        note: body.note?.trim() || '',
-      },
-      { replyTo: user.email, dedupeKey: `partner_apply_${organization.id}` }
-    );
+    await this.ensurePartner(organization.id, user.id);
     return { applied: true };
+  }
+
+  // ── Link clicks, activity, leaderboard ─────────────────────────────────────
+  // A visit through a partner's link (POST /public/r/:code/click, sent by the
+  // website). Counts today's UTC day for an active partner; anything else
+  // (unknown code, program off, an error) does nothing. Never throws, so the
+  // answer never tells whether a code exists.
+  async recordClick(rawCode: string) {
+    try {
+      const code = normalizeCode(rawCode);
+      if (!code || !(await this.enabled())) {
+        return;
+      }
+      const partner = await this._repository.getPartnerByCode(code);
+      if (partner?.status !== 'ACTIVE') {
+        return;
+      }
+      await this._repository.addClick(partner.id, startOfDay(new Date()));
+    } catch (e) {
+      console.error('partners_click_not_counted', {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }
+
+  // Clicks, sign-ups and first payments per UTC day for the last 30 days
+  // (today included, empty days as zeros)
+  async activity(organizationId: string) {
+    await this.assertEnabled();
+    const today = startOfDay(new Date());
+    const since = new Date(today.getTime() - (ACTIVITY_DAYS - 1) * DAY);
+    const days = new Map<
+      string,
+      { date: string; clicks: number; signups: number; paying: number }
+    >();
+    for (let i = 0; i < ACTIVITY_DAYS; i++) {
+      const date = dayKey(new Date(since.getTime() + i * DAY));
+      days.set(date, { date, clicks: 0, signups: 0, paying: 0 });
+    }
+    const partner = await this._repository.getPartnerByOrganization(
+      organizationId
+    );
+    if (partner) {
+      const [clicks, referrals] = await Promise.all([
+        this._repository.clickDays(partner.id, since),
+        this._repository.referralActivity(partner.id, since),
+      ]);
+      for (const c of clicks) {
+        const day = days.get(dayKey(c.day));
+        if (day) {
+          day.clicks += c.clicks;
+        }
+      }
+      for (const r of referrals) {
+        const signedUp = days.get(dayKey(r.createdAt));
+        if (signedUp) {
+          signedUp.signups++;
+        }
+        const paid = r.firstPaidAt ? days.get(dayKey(r.firstPaidAt)) : null;
+        if (paid) {
+          paid.paying++;
+        }
+      }
+    }
+    return { days: Array.from(days.values()) };
+  }
+
+  // The top partners by commission earned. Nothing that tells who they are:
+  // each row has an alias, a number keyed on the partner id with a server
+  // secret, that the screen turns into a made-up name. Hidden while fewer
+  // than 3 partners have earned anything (or without the secret).
+  async leaderboard(organizationId: string) {
+    await this.assertEnabled();
+    if (!process.env.JWT_SECRET) {
+      return { rows: [], visible: false };
+    }
+    const [me, earnings] = await Promise.all([
+      this._repository.getPartnerByOrganization(organizationId),
+      this._repository.commissionEarnings(),
+    ]);
+    const ranked = earnings
+      .filter((e) => e.amountCents > 0)
+      .sort(
+        (a, b) =>
+          b.amountCents - a.amountCents ||
+          a.partnerId.localeCompare(b.partnerId)
+      );
+    if (ranked.length < LEADERBOARD_MIN_PARTNERS) {
+      return { rows: [], visible: false };
+    }
+    return {
+      rows: ranked.slice(0, LEADERBOARD_SIZE).map((e, i) => ({
+        rank: i + 1,
+        alias: this.alias(e.partnerId),
+        earnedCents: e.amountCents,
+        you: e.partnerId === me?.id,
+      })),
+      visible: true,
+    };
+  }
+
+  // A 32-bit number from HMAC-SHA256(JWT_SECRET, partner id): stable for a
+  // partner, and the id can't be worked out from it
+  private alias(partnerId: string) {
+    return createHmac('sha256', process.env.JWT_SECRET!)
+      .update(`partner_alias:${partnerId}`)
+      .digest()
+      .readUInt32BE(0);
   }
 
   private maskedDetails(encrypted: string) {
@@ -1386,7 +1361,7 @@ export class PartnersService {
     const partner = await this._repository.getPartnerByOrganization(
       organizationId
     );
-    if (!partner || partner.kind !== 'AFFILIATE') {
+    if (!partner) {
       throw new HttpException('Not found', 404);
     }
     if (partner.userId !== userId) {
@@ -1540,7 +1515,8 @@ export class PartnersService {
     return { total, items };
   }
 
-  // Invite-only affiliates: the user's own workspace becomes an AFFILIATE
+  // The user's own workspace becomes an AFFILIATE: a label (every partner
+  // earns commission), optionally with a rate agreed with the team
   async createAffiliate(
     adminId: string,
     body: { email: string; commissionRate?: number | null }
@@ -1672,9 +1648,6 @@ export class PartnersService {
       status: 'REJECTED' as ReferralStatus,
       rejectionReason: reason || 'rejected_by_admin',
     });
-    if (referral.status !== 'REJECTED') {
-      await this.referralReversedEmail(id, 'rejected');
-    }
     await this._repository.voidReferralRewards(id);
     // commission already paid out (or being paid): taken from the next payout
     for (const reward of await this._repository.rewards({
@@ -1689,7 +1662,7 @@ export class PartnersService {
     return { ok: true };
   }
 
-  // Affiliates who asked for cash with at least the payout minimum available
+  // Partners who asked for cash with at least the payout minimum available
   async payoutList(withDetails: boolean) {
     const balances = (await this._repository.cashBalances()).filter(
       (b) => b.amountCents >= PARTNERS.payoutMinimumCents
@@ -1754,7 +1727,7 @@ export class PartnersService {
     body: { reference: string; method?: string; amountCents: number }
   ) {
     const partner = await this._repository.getPartnerById(partnerId);
-    if (!partner || partner.kind !== 'AFFILIATE') {
+    if (!partner) {
       throw new HttpException('Partner not found', 404);
     }
     if (

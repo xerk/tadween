@@ -78,8 +78,9 @@ export interface NewReward {
 }
 
 // Tadween partners program: partners, referrals, paid invoices of referred
-// workspaces, the rewards ledger and manual payouts. Every write selects only
-// ids; organizations and users are read with explicit selects (no tokens).
+// workspaces, the rewards ledger, manual payouts and daily link clicks. Every
+// write selects only ids; organizations and users are read with explicit
+// selects (no tokens).
 @Injectable()
 export class PartnersRepository {
   constructor(
@@ -88,6 +89,7 @@ export class PartnersRepository {
     private _invoice: PrismaRepository<'referralInvoice'>,
     private _reward: PrismaRepository<'referralReward'>,
     private _payout: PrismaRepository<'partnerPayout'>,
+    private _clickDay: PrismaRepository<'referralClickDay'>,
     private _organization: PrismaRepository<'organization'>,
     private _user: PrismaRepository<'user'>,
     private _userOrganization: PrismaRepository<'userOrganization'>
@@ -438,6 +440,19 @@ export class PartnersRepository {
     });
   }
 
+  // Sign-ups and first payments of a partner's referrals since a day (the
+  // activity chart); rejected ones are left out
+  referralActivity(partnerId: string, since: Date) {
+    return this._referral.model.referral.findMany({
+      where: {
+        partnerId,
+        status: { not: 'REJECTED' },
+        OR: [{ createdAt: { gte: since } }, { firstPaidAt: { gte: since } }],
+      },
+      select: { createdAt: true, firstPaidAt: true },
+    });
+  }
+
   // ── Paid invoices of referred workspaces ──────────────────────────────────
   // true when this invoice is new (a replayed webhook answers false)
   async addInvoice(data: {
@@ -615,6 +630,29 @@ export class PartnersRepository {
     });
   }
 
+  // Commission earned per partner (held, available, being paid or paid; a
+  // clawback row is negative and nets out), for the leaderboard. Suspended
+  // partners and partners with a fraud-flagged referral are left out.
+  async commissionEarnings() {
+    const rows = await this._reward.model.referralReward.groupBy({
+      by: ['partnerId'],
+      where: {
+        type: 'COMMISSION',
+        status: { in: ['PENDING', 'AVAILABLE', 'APPLYING', 'PAID'] },
+        partnerId: { not: null },
+        partner: {
+          status: 'ACTIVE',
+          referrals: { none: { NOT: { fraudFlags: { isEmpty: true } } } },
+        },
+      },
+      _sum: { amountCents: true },
+    });
+    return rows.map((r) => ({
+      partnerId: r.partnerId as string,
+      amountCents: r._sum.amountCents || 0,
+    }));
+  }
+
   // Cash commission ready to pay, per partner that asked for cash
   async cashBalances() {
     const rows = await this._reward.model.referralReward.groupBy({
@@ -623,7 +661,7 @@ export class PartnersRepository {
         type: 'COMMISSION',
         status: 'AVAILABLE',
         payoutId: null,
-        partner: { payoutPreference: 'CASH', kind: 'AFFILIATE' },
+        partner: { payoutPreference: 'CASH' },
       },
       _sum: { amountCents: true },
       _count: { _all: true },
@@ -660,6 +698,23 @@ export class PartnersRepository {
       data: paid
         ? { status: 'PAID', appliedAt: at }
         : { status: 'AVAILABLE', payoutId: null },
+    });
+  }
+
+  // ── Link clicks (counts per partner and UTC day, nothing about the visitor)
+  addClick(partnerId: string, day: Date) {
+    return this._clickDay.model.referralClickDay.upsert({
+      where: { partnerId_day: { partnerId, day } },
+      create: { partnerId, day, clicks: 1 },
+      update: { clicks: { increment: 1 } },
+      select: { partnerId: true },
+    });
+  }
+
+  clickDays(partnerId: string, since: Date) {
+    return this._clickDay.model.referralClickDay.findMany({
+      where: { partnerId, day: { gte: since } },
+      select: { day: true, clicks: true },
     });
   }
 

@@ -10,9 +10,9 @@ import {
   PartnerPayoutSettingsDto,
 } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
 
-// Tadween partners program for the current workspace: Invite & earn (every
-// workspace) and the affiliate dashboard (/partners). 404 while the
-// `affiliate` feature switch is off.
+// Tadween partners program for the current workspace (one program for every
+// workspace): Invite & earn and the partner dashboard (/partners). 404 while
+// the `affiliate` feature switch is off.
 @ApiTags('Partners')
 @Controller('/partners')
 export class PartnersController {
@@ -23,7 +23,19 @@ export class PartnersController {
     return this._partners.getMine(org, user.id);
   }
 
-  // The longer free trial of a workspace an affiliate brought (billing)
+  // Clicks, sign-ups and first payments per day, last 30 days
+  @Get('/activity')
+  activity(@GetOrgFromRequest() org: Organization) {
+    return this._partners.activity(org.id);
+  }
+
+  // Top partners by commission earned, under made-up names
+  @Get('/leaderboard')
+  leaderboard(@GetOrgFromRequest() org: Organization) {
+    return this._partners.leaderboard(org.id);
+  }
+
+  // The longer free trial of a workspace a partner brought (billing)
   @Get('/invited')
   invited(@GetOrgFromRequest() org: Organization) {
     return this._partners.invitedTrial(org.id);
@@ -39,14 +51,15 @@ export class PartnersController {
     return this._partners.claim(org, user.id, body.code);
   }
 
-  // "Become a partner": the application goes to the team's inbox
+  // "Become a partner": a no-op now that every workspace is a partner; the
+  // body is still checked for the screens that send it
   @Post('/apply')
   apply(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
     @Body() body: PartnerApplicationDto
   ) {
-    return this._partners.apply(org, user, body);
+    return this._partners.apply(org, user);
   }
 
   @Put('/payout')

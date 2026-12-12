@@ -439,4 +439,7 @@ export const PARTNERS = {
     { tier: 3, minPaying: 30, rate: 40 },
   ],
   commissionMonths: 12,
+  // every partner earns commission on invoices paid from this moment on;
+  // invoices paid before it never earn any (referrers earned none then)
+  commissionFrom: '2026-12-12T00:00:00Z',
 } as const;

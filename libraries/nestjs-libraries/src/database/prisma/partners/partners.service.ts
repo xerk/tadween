@@ -96,6 +96,8 @@ const initials = (name?: string | null) =>
     .map((w) => Array.from(w)[0]?.toUpperCase() || '')
     .join('') || '?';
 
+const COMMISSION_FROM = new Date(PARTNERS.commissionFrom);
+
 const tierFor = (paying: number) =>
   [...PARTNERS.tierRates].reverse().find((t) => paying >= t.minPaying) ||
   PARTNERS.tierRates[0];
@@ -441,10 +443,9 @@ export class PartnersService {
   }
 
   // Any paid, non-zero invoice. Only referred workspaces do anything. Every
-  // step is keyed by the invoice or the event, so a replay is a no-op.
-  // Commission is created only by the event that records the invoice: a
-  // replay of an invoice recorded earlier (before every partner earned
-  // commission) adds none.
+  // step is keyed by the invoice or the event, so a replay is a no-op, and a
+  // replay (a manual resend from Stripe) adds a commission an earlier run
+  // missed. Invoices paid before PARTNERS.commissionFrom never earn any.
   async invoicePaid(event: PaidInvoiceEvent) {
     try {
       const referral = await this._repository.getReferralByOrganization(
@@ -455,7 +456,7 @@ export class PartnersService {
       }
       const partner = referral.partner;
 
-      const recorded = await this._repository.addInvoice({
+      await this._repository.addInvoice({
         id: event.invoiceId,
         referralId: referral.id,
         paymentId: event.paymentId,
@@ -495,7 +496,7 @@ export class PartnersService {
         await this.applyCredits(id);
       }
 
-      if (recorded && partner.status === 'ACTIVE') {
+      if (partner.status === 'ACTIVE') {
         await this.addCommission(partner, referral.id, firstPaidAt, event);
       }
 
@@ -565,8 +566,10 @@ export class PartnersService {
     return null;
   }
 
-  // Rate × what was paid (USD, no tax), for invoices within the commission
-  // months from the first payment; held 30 days
+  // Rate × what was paid (USD, no tax), for invoices paid from
+  // PARTNERS.commissionFrom and within the commission months from the first
+  // payment; held 30 days. Only from the paid-invoice event, which carries
+  // the payment's refunds (applied right after); `settle` never makes one.
   private async addCommission(
     partner: PartnerRow,
     referralId: string,
@@ -576,6 +579,7 @@ export class PartnersService {
     if (
       !firstPaidAt ||
       event.amountCents <= 0 ||
+      event.paidAt < COMMISSION_FROM ||
       event.paidAt >= addMonths(firstPaidAt, partner.commissionMonths)
     ) {
       return;

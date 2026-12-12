@@ -461,7 +461,7 @@ export const en: Dict = {
       description: 'Share your Tadween link and earn 30% of what each customer you bring pays for 12 months, rising to 40%. Your friend gets a 14-day free trial and 300 AI credits.',
     },
     title: 'Invite friends, earn 30% of what they pay',
-    sub: 'Share your link. For each friend who subscribes, you earn a share of every payment in their first 12 months, and your rate goes up as more of them pay.',
+    sub: 'Share your link. For each friend who subscribes, you earn a share of every subscription payment in their first 12 months, and your rate goes up as more of them pay.',
     more: 'How Invite & earn works',
     ladderLabel: 'Your commission by number of paying customers',
     rungs: [
@@ -473,14 +473,14 @@ export const en: Dict = {
     pricingLink: 'Invite friends and earn 30% commission',
     page: {
       title: 'Invite friends, earn 30% of what they pay',
-      sub: 'Share your link or code. When the people you invite pay for Tadween, you earn a share of each payment for 12 months, as Tadween balance or in cash.',
+      sub: 'Share your link or code. When the people you invite pay for Tadween, you earn a share of each subscription payment for 12 months, as Tadween balance or in cash.',
       signUp: 'Sign up',
       openInvite: 'Open Invite & earn',
       stepsTitle: 'How it works',
       steps: [
         { title: 'Share your link or code', body: 'Find both in the app under Invite & earn. Send them to colleagues, clients or anyone who posts on social media.' },
         { title: 'Your friend signs up and pays', body: 'They sign up through your link or enter your code. They get a 14-day free trial, and 300 AI credits when their first payment goes through.' },
-        { title: 'You earn commission', body: 'You get 30% of every payment they make for 12 months from their first one. We hold each commission for 30 days, then you use it as Tadween balance or take it in cash.' },
+        { title: 'You earn commission', body: 'You get 30% of every subscription payment they make for 12 months from their first one. We hold each commission for 30 days, then you use it as Tadween balance or take it in cash.' },
       ],
       ladderTitle: 'Your rate',
       ladderSub: 'Your rate depends on how many of the customers you brought are paying right now. A higher rate applies to new payments from the day you reach it.',

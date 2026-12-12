@@ -653,7 +653,8 @@ export class PartnersRepository {
     }));
   }
 
-  // Cash commission ready to pay, per partner that asked for cash
+  // Cash commission ready to pay, per active partner that asked for cash
+  // (a suspended partner's commission waits until a super admin restores it)
   async cashBalances() {
     const rows = await this._reward.model.referralReward.groupBy({
       by: ['partnerId'],
@@ -661,7 +662,7 @@ export class PartnersRepository {
         type: 'COMMISSION',
         status: 'AVAILABLE',
         payoutId: null,
-        partner: { payoutPreference: 'CASH' },
+        partner: { payoutPreference: 'CASH', status: 'ACTIVE' },
       },
       _sum: { amountCents: true },
       _count: { _all: true },

@@ -157,7 +157,7 @@ export const legalEn: LegalCopy = {
           'We run a referral program ("Invite & earn"). Every workspace has a referral link and code, and you earn commission when workspaces you refer pay for the Service, as described in the app. If you take part, these terms apply in addition to the rest of these Terms:',
           {
             list: [
-              'You earn 30% of each payment a workspace you referred makes to us, excluding taxes, for 12 months from its first payment. Your rate rises to 35% once 10 workspaces you referred are paying, and to 40% at 30. We may agree a different rate with you in writing.',
+              'You earn 30% of each subscription payment a workspace you referred makes to us, excluding taxes, for 12 months from its first payment. Purchases of extra AI credits don’t earn commission. Your rate is 35% while 10 or more workspaces you referred are paying, and 40% at 30 or more, so it can go back down if fewer of them pay. We may agree a different rate with you in writing.',
               'We hold each commission for 30 days after the payment that earned it before it becomes available to you.',
               'By default, we pay commission as Tadween account balance worth 1.5 times its amount, used on your next invoices. You can choose cash instead, paid once a month when at least $20 is available. Cash payouts require your W-8BEN confirmation, your country and your payout details, and, in Saudi Arabia, your Mawthooq licence number. We may ask for the signed form.',
               'A workspace that signs up with your link or code gets a free trial of at least 14 days on plans that offer one, and 300 AI credits on its first payment.',

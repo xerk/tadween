@@ -1749,6 +1749,10 @@ export class PartnersService {
     if (!partner) {
       throw new HttpException('Partner not found', 404);
     }
+    // a suspended partner's commission waits until a super admin restores it
+    if (partner.status !== 'ACTIVE') {
+      throw new HttpException('This partner is suspended. Restore the partner before paying out.', 400);
+    }
     if (
       partner.payoutPreference !== 'CASH' ||
       !this.cashReady(partner, !!(await this._repository.hasPayoutDetails(partnerId)))

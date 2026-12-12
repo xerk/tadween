@@ -98,6 +98,13 @@ const initials = (name?: string | null) =>
 
 const COMMISSION_FROM = new Date(PARTNERS.commissionFrom);
 
+// The member's role in the workspace (the request's organization)
+export type WorkspaceRole = 'USER' | 'ADMIN' | 'SUPERADMIN' | undefined;
+
+// The workspace owner or an admin sets the payout preference and details
+const canEditPayout = (role: WorkspaceRole) =>
+  role === 'SUPERADMIN' || role === 'ADMIN';
+
 const tierFor = (paying: number) =>
   [...PARTNERS.tierRates].reverse().find((t) => paying >= t.minPaying) ||
   PARTNERS.tierRates[0];
@@ -1070,7 +1077,11 @@ export class PartnersService {
   // `ladder` stays in the answer for the current screens and is always empty:
   // the ladder ended, the rewards it gave are still in `rewards`. `affiliate`
   // is the earnings and payout block, now there for every partner.
-  async getMine(organization: { id: string; createdAt: Date }, userId: string) {
+  async getMine(
+    organization: { id: string; createdAt: Date },
+    userId: string,
+    role: WorkspaceRole
+  ) {
     await this.assertEnabled();
     const partner = await this.ensurePartner(organization.id, userId);
     await this.settle(partner.id, false);
@@ -1191,6 +1202,8 @@ export class PartnersService {
           mawthooqNumber: fresh.mawthooqNumber,
           taxFormAcceptedAt: fresh.taxFormAcceptedAt,
           cashReady: this.cashReady(fresh, !!hasDetails),
+          // other members see the settings read-only
+          canEdit: canEditPayout(role),
         },
         payouts,
       },
@@ -1349,9 +1362,11 @@ export class PartnersService {
     );
   }
 
+  // Payouts are the workspace's money: only its owner or an admin chooses
+  // how it is paid and where cash goes
   async updatePayoutSettings(
     organizationId: string,
-    userId: string,
+    role: WorkspaceRole,
     body: {
       preference: PartnerPayoutPreference;
       method?: string | null;
@@ -1368,9 +1383,9 @@ export class PartnersService {
     if (!partner) {
       throw new HttpException('Not found', 404);
     }
-    if (partner.userId !== userId) {
+    if (!canEditPayout(role)) {
       throw new HttpException(
-        'Only the partner’s own login can change payouts.',
+        'Only the workspace owner or an admin can change payout settings.',
         403
       );
     }

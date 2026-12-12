@@ -43,8 +43,8 @@ export class PartnerApplicationDto {
   note?: string;
 }
 
-// An affiliate's payout preference and details (details are encrypted at rest
-// and only ever returned masked)
+// A partner's payout preference and details, set by the workspace owner or
+// an admin (details are encrypted at rest and only ever returned masked)
 export class PartnerPayoutSettingsDto {
   @IsIn(['BALANCE', 'CASH'])
   preference: 'BALANCE' | 'CASH';

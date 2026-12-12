@@ -20,7 +20,8 @@ export class PartnersController {
 
   @Get('/me')
   me(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User) {
-    return this._partners.getMine(org, user.id);
+    // @ts-ignore
+    return this._partners.getMine(org, user.id, org?.users?.[0]?.role);
   }
 
   // Clicks, sign-ups and first payments per day, last 30 days
@@ -62,12 +63,17 @@ export class PartnersController {
     return this._partners.apply(org, user);
   }
 
+  // The workspace owner or an admin only (403 for other members)
   @Put('/payout')
   payout(
     @GetOrgFromRequest() org: Organization,
-    @GetUserFromRequest() user: User,
     @Body() body: PartnerPayoutSettingsDto
   ) {
-    return this._partners.updatePayoutSettings(org.id, user.id, body);
+    return this._partners.updatePayoutSettings(
+      org.id,
+      // @ts-ignore
+      org?.users?.[0]?.role,
+      body
+    );
   }
 }

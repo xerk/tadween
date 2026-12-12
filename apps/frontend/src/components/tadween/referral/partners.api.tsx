@@ -110,6 +110,8 @@ export interface PartnerAffiliate {
     mawthooqNumber: string | null;
     taxFormAcceptedAt: string | null;
     cashReady: boolean;
+    // the workspace owner or an admin; other members see it read-only
+    canEdit: boolean;
   };
   payouts: PartnerPayout[];
 }

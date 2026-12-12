@@ -107,6 +107,10 @@ export const LEGAL: Record<LegalValueKey, string> = {
   analytics: env(process.env.NEXT_PUBLIC_LEGAL_ANALYTICS),
 };
 
+/** Who founded Tadween and when, as /about says; also in the Organization data. */
+export const FOUNDER = 'Ahmed Mamdouh';
+export const FOUNDED = '2026';
+
 /** Business phone shown in the footer next to the address and support email; left out when unset. */
 export const LEGAL_PHONE = env(process.env.NEXT_PUBLIC_LEGAL_PHONE);
 

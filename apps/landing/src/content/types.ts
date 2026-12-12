@@ -799,6 +799,8 @@ export interface Dict {
   channels: ChannelsDict;
   aiClients: AiClientsDict;
   legal: LegalCopy;
+  /** /about: what Tadween is and the company behind it, laid out like /contact. */
+  about: LegalDoc;
   compare: CompareDict;
   /** Guides exist in one language each; a language without any leaves this out. */
   guides?: GuidesDict;

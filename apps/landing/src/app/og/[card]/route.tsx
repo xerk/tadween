@@ -25,6 +25,7 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   privacy: { eyebrow: 'Legal', title: en.legal.privacy.title },
   refund: { eyebrow: 'Legal', title: en.legal.refund.title },
   contact: { eyebrow: 'Contact', title: en.legal.contact.sub },
+  about: { eyebrow: 'About', title: 'A social media scheduler with an AI agent, made in the United States' },
   'delete-account': { eyebrow: 'Account', title: en.legal.deleteAccount.title },
   referral: { eyebrow: en.referral.name, title: en.referral.title },
   compare: { eyebrow: en.compare.page.crumb, title: en.compare.index.title },

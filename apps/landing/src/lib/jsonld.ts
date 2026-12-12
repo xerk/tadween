@@ -1,5 +1,5 @@
 import type { Dict, Faq } from '@/content/types';
-import { BRAND_PROFILES, BUILT_ON, LEGAL, LEGAL_PHONE, SITE_URL } from './config';
+import { BRAND_PROFILES, BUILT_ON, FOUNDED, FOUNDER, LEGAL, LEGAL_PHONE, SITE_URL } from './config';
 import { PATHS, localePath, siteUrl } from './routes';
 
 // schema.org objects for <script type="application/ld+json">. Only facts the page itself
@@ -21,7 +21,10 @@ export function organization(t: Dict) {
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
     description: t.meta.organization,
-    ...(LEGAL.company ? { parentOrganization: { '@type': 'Organization', name: LEGAL.company } } : {}),
+    foundingDate: FOUNDED,
+    founder: { '@type': 'Person', name: FOUNDER },
+    // the company and its US address, as /about and /contact show them
+    ...(LEGAL.company ? { parentOrganization: { '@type': 'Organization', name: LEGAL.company, ...(LEGAL.address ? { address: LEGAL.address } : {}) } } : {}),
     ...(BRAND_PROFILES.length ? { sameAs: BRAND_PROFILES.map((p) => p.url) } : {}),
     ...(contact
       ? {
@@ -98,6 +101,20 @@ export function webPage({ path, name, description, lang, updated }: { path: stri
     dateModified: updated,
     isPartOf: { '@id': `${SITE_URL}/#website` },
     publisher: { '@id': ORG_ID },
+  };
+}
+
+/** /about: a page about the organization itself, in its language. */
+export function aboutPage(t: Dict) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: t.about.title,
+    description: t.about.metaDescription,
+    inLanguage: t.lang,
+    url: siteUrl(localePath(t.lang, PATHS.about)),
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: { '@id': ORG_ID },
   };
 }
 

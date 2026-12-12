@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalValueKey } from '@/content/types';
+import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalSection, LegalValueKey } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, networkName, otherNetworks, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn, withYear } from '@/lib/guides';
-import { article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
+import { aboutPage, article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView, type Pricing } from '@/lib/plans';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
@@ -1375,6 +1375,48 @@ function legalText(t: Dict, s: string): ReactNode {
 /** /terms, /privacy, /refund and /contact: a long-form document in the reading column, with
     its last-updated date and a table of contents (the Arabic pages also say the English text
     prevails). No motion on the text, so it reads and prints without scripts. */
+/** The sections of a legal page or /about: a heading each, then paragraphs and lists. */
+function DocSections({ t, sections, className }: { t: Dict; sections: LegalSection[]; className: string }) {
+  return (
+    <div className={className}>
+      {sections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+          <h2 id={`${s.id}-title`}>{s.title}</h2>
+          {s.body.map((b, i) =>
+            typeof b === 'string' ? (
+              <p key={i}>{legalText(t, b)}</p>
+            ) : 'text' in b ? (
+              <p key={i}>{legalText(t, b.text)}</p>
+            ) : (
+              <ul key={i}>
+                {b.list.map((item, j) => (
+                  <li key={j}>{legalText(t, item)}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** /about: what Tadween is and the company behind it, laid out like /contact. */
+export function AboutPage({ t }: { t: Dict }) {
+  const doc = t.about;
+  const crumbs = trail(t, { name: doc.title, href: localePath(t.lang, PATHS.about) });
+  return (
+    <Shell t={t} path={PATHS.about} jsonLd={[aboutPage(t), trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={doc.title} sub={legalText(t, doc.sub)} />
+      <section className="pz-sec" aria-label={doc.title}>
+        <div className="pz-container is-narrow">
+          <DocSections t={t} sections={doc.sections} className="pz-legal-body is-contact" />
+        </div>
+      </section>
+    </Shell>
+  );
+}
+
 export function LegalPage({ t, page }: { t: Dict; page: LegalPageKey }) {
   const doc = t.legal[page];
   const isDoc = page !== 'contact';
@@ -1401,26 +1443,7 @@ export function LegalPage({ t, page }: { t: Dict; page: LegalPageKey }) {
               </ol>
             </nav>
           ) : null}
-          <div className={cx('pz-legal-body', !isDoc && 'is-contact')}>
-            {sections.map((s) => (
-              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-                <h2 id={`${s.id}-title`}>{s.title}</h2>
-                {s.body.map((b, i) =>
-                  typeof b === 'string' ? (
-                    <p key={i}>{legalText(t, b)}</p>
-                  ) : 'text' in b ? (
-                    <p key={i}>{legalText(t, b.text)}</p>
-                  ) : (
-                    <ul key={i}>
-                      {b.list.map((item, j) => (
-                        <li key={j}>{legalText(t, item)}</li>
-                      ))}
-                    </ul>
-                  ),
-                )}
-              </section>
-            ))}
-          </div>
+          <DocSections t={t} sections={sections} className={cx('pz-legal-body', !isDoc && 'is-contact')} />
         </div>
       </section>
     </Shell>
